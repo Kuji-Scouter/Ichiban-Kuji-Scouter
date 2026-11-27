@@ -585,7 +585,9 @@ body.below-fold #corner-watermark{
 #controls input[type=text]:focus,
 #controls select:focus,
 #controls input[type=number]:focus{border-color:var(--orange)}
-#controls select option{background:#0d0d15}
+#controls select option{background:#0d0d15;color:#fff}/* explicit colour: options inherit the select's #0d0d15 text colour,
+   which rendered black-on-black on Windows/Linux engines that honour
+   author styling on <option> (macOS draws native popups and hides it) */
 
 /* Range pair — two number inputs share their slot 50/50 with a dash. */
 .price-range{display:flex;gap:6px;align-items:center;width:100%}
@@ -4419,6 +4421,18 @@ const FX_FALLBACK = {USD:1, JPY:JPY_PER_USD, EUR:0.92, GBP:0.78, AUD:1.52};
 // survives RAW_SETS reorderings and additions across site updates.
 // We keep them as Sets in memory for O(1) lookups, and serialise to
 // arrays of strings before writing back to storage.
+// Deferred legacy migrations. Pre-v2 storage held numeric DATA ids that must
+// be mapped through KEY_BY_ID — but KEY_BY_ID is declared thousands of lines
+// below, so reading it during load threw a ReferenceError that loadFigureSet's
+// own catch swallowed, returning an empty Set and silently wiping the user's
+// saved wishlist/collection. loadFigureSet now records the ids here instead,
+// and _flushPendingIdMigrations() completes the work once KEY_BY_ID exists.
+//
+// This array must be declared ABOVE the loadFigureSet() calls below: `const`
+// is not initialised until its declaration is evaluated, so declaring it next
+// to the function (which hoists) would reintroduce the very same bug.
+const _PENDING_ID_MIGRATIONS = [];
+
 const WATCHLIST_KEY = 'kuji.watchlist.v1';
 const COLLECTION_KEY = 'kuji.collection.v1';
 
@@ -4520,23 +4534,35 @@ function loadFigureSet(storeKey){
     if(!raw) return new Set();
     const arr = JSON.parse(raw);
     if(!Array.isArray(arr)) return new Set();
-    // Backwards-compatible migration: pre-v2 storage held numeric DATA
-    // ids. If we detect numbers, we map each one to the figure's
-    // current stable key. Numbers that no longer resolve (data shifted
-    // away from under them) are dropped — that's the cost the legacy
-    // scheme had baked in. The migrated Set is written back so the
-    // next load skips this branch.
     if(arr.length > 0 && typeof arr[0] === 'number'){
-      const migrated = new Set();
-      arr.forEach(n => {
-        const k = KEY_BY_ID[n];
-        if(k) migrated.add(k);
+      // Hand back an empty Set *now* and fill it in place later. Storage is
+      // left untouched until the mapping actually succeeds, so no failure
+      // on this path can destroy saved data.
+      const target = new Set();
+      _PENDING_ID_MIGRATIONS.push({
+        storeKey,
+        ids: arr.filter(n => typeof n === 'number'),
+        target
       });
-      saveFigureSet(storeKey, migrated);
-      return migrated;
+      return target;
     }
     return new Set(arr.filter(x => typeof x === 'string'));
   }catch(e){ return new Set(); }
+}
+
+// Finish any deferred numeric-id migrations. Called once KEY_BY_ID is built.
+// Populates the same Set objects already referenced by `watchlist` and
+// `collection`, then writes storage back — but only if something resolved,
+// so an unrecognised id list is preserved for a future fix rather than lost.
+function _flushPendingIdMigrations(){
+  if(!_PENDING_ID_MIGRATIONS.length) return;
+  _PENDING_ID_MIGRATIONS.forEach(({storeKey, ids, target}) => {
+    try{
+      ids.forEach(n => { const k = KEY_BY_ID[n]; if(k) target.add(k); });
+      if(target.size) saveFigureSet(storeKey, target);
+    }catch(e){}
+  });
+  _PENDING_ID_MIGRATIONS.length = 0;
 }
 function saveFigureSet(storeKey, set){
   try{ localStorage.setItem(storeKey, JSON.stringify([...set])); }catch(e){}
@@ -6406,9 +6432,6 @@ window.addEventListener('popstate', () => {
     'img/art-goku-army-bike.jpg',
     'img/art-goku-astronaut.jpg',
     'img/art-flying-formation-cyan.jpg',
-    'img/art-goku-frieza.jpg',
-    'img/art-bulma-cowboy.jpg',
-    'img/art-gohan-dino.jpg',
     'img/art-trunks.jpg',
 
     // Bulk Toriyama art bucket (art.zip — May 2026 drop).
@@ -7877,6 +7900,9 @@ RAW_SETS.forEach(s=>{
 const KEY_BY_ID = {};
 DATA.forEach(d => { KEY_BY_ID[d.id] = d.key; });
 
+// Legacy numeric-id wishlist/collection data can now be resolved safely.
+_flushPendingIdMigrations();
+
 // Populate the <select> filter dropdowns (Year, Kuji Set, Saga, Anime)
 // with their <option> children. Without this the dropdowns only show
 // their placeholder "All Years" / "All Sagas" / etc. text and clicking
@@ -7907,6 +7933,36 @@ updateCollectorPanelsVisibility();
 // table / sparklines / Top 10 reflect the latest refresh as soon as
 // it lands. If the file is missing or empty the site keeps using
 // whatever is baked into the HTML — graceful degradation.
+// Compute a true trailing-3-month average from a sales history, so the
+// displayed number matches its "Last 3-mo avg" caption.
+//
+// The 90-day window ends at the figure's most recent recorded sale rather
+// than at today. Prices are refreshed in manual batches, so anchoring to
+// today would blank every figure whose last sale predates the window and
+// empty most of the table. Each row already renders its own "Last updated"
+// date next to the price, so the window's end is visible to the reader.
+//
+// Rows are sorted before use: the previous code took history[length-1] as
+// "latest", which silently produced a wrong headline if a back-dated sale
+// was ever appended by hand.
+function trailing3moAvg(history){
+  if(!Array.isArray(history) || !history.length) return null;
+  // Drop unparseable dates up front. Sorting them in would let a single
+  // malformed row sit at the end of the list and blank out the figure's
+  // price entirely, since the window is anchored to the last row's date.
+  const rows = history
+    .filter(r => r && r.price != null && !isNaN(+r.price) && typeof r.date === 'string')
+    .map(r => ({price: +r.price, t: Date.parse(r.date)}))
+    .filter(r => !isNaN(r.t))
+    .sort((a, b) => a.t - b.t);
+  if(!rows.length) return null;
+  const cutoff = rows[rows.length - 1].t - 90 * 864e5;
+  const win = rows.filter(r => r.t >= cutoff);
+  if(!win.length) return null;
+  const mean = win.reduce((sum, r) => sum + r.price, 0) / win.length;
+  return Math.round(mean * 100) / 100;
+}
+
 fetch('data/ebay-prices.json', {cache: 'no-cache'})
   .then(r => r.ok ? r.json() : null)
   .then(prices => {
@@ -7918,10 +7974,13 @@ fetch('data/ebay-prices.json', {cache: 'no-cache'})
       if(!d) return;
       if(Array.isArray(payload.ebayHistory)) d.ebayHistory = payload.ebayHistory;
       if(typeof payload.ebayUpdated === 'string') d.ebayUpdated = payload.ebayUpdated;
-      // Update the headline ebay value too — use the most recent sample.
+      // Headline eBay value = mean of sales in the trailing 3-month window.
+      // This previously took the single most recent sale while the cell was
+      // captioned "Last 3-mo avg", so one unusually high or low bid was shown
+      // to collectors as an average — often 2-3x off the real figure.
       if(Array.isArray(payload.ebayHistory) && payload.ebayHistory.length){
-        const latest = payload.ebayHistory[payload.ebayHistory.length - 1];
-        if(latest && latest.price != null) d.ebay = +latest.price;
+        const avg = trailing3moAvg(payload.ebayHistory);
+        if(avg != null) d.ebay = avg;
       }
       merged++;
     });

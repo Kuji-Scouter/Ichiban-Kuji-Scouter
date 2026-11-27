@@ -1,4 +1,4 @@
-const VERSION = 'kuji-v2';
+const VERSION = 'kuji-v3';
 const SHELL = `${VERSION}-shell`;
 
 const PRECACHE = [
@@ -56,9 +56,15 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Anything that changes when the catalogue is updated must be network-first.
+  // data/raw-sets.js is the figure catalogue itself: served cache-first it
+  // would pin returning visitors to a stale set list until VERSION changed,
+  // pairing new page code with an old catalogue. Art and fonts stay
+  // cache-first because they are effectively immutable.
   const isFreshAsset =
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/data/raw-sets.js') ||
     url.pathname.endsWith('/data/ebay-prices.json');
 
   e.respondWith(isFreshAsset ? networkFirst(req) : cacheFirst(req));
