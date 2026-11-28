@@ -116,10 +116,13 @@ average price, its last sale date and the number sold.
 The goal is a price a collector can trust when buying a **new** figure.
 
 1. Only rows with `"condition":"new"` count.
-2. Use the sales from the 90 days before `ebayUpdated`. If that window
-   has fewer than 3 sales, use every confirmed-new sale since
-   1 January 2026 instead (`PRICE_FLOOR_DATE` in `index.html`; move it
-   forward when a new year starts).
+2. Use the sales from the 90 days before `ebayUpdated` when that window
+   holds 5 or more sales from 3 or more listings. Otherwise use this
+   year's sales (3+ sales from 2+ listings, `PRICE_YEAR_START`).
+   Otherwise use every confirmed-new sale since 1 January 2025
+   (`PRICE_FLOOR_DATE`). The caption under the price says which window
+   was used ("last 3 mo", "since Jan 2026", "since 2025"). Move both
+   dates forward when a new year starts.
 3. The price shown is the **median** (middle sale), not the average, so
    one freak auction cannot drag it.
 4. One listing counts as at most 3 sales, however many units it sold,
@@ -171,6 +174,32 @@ Keep the 40 most recent sales per figure.
 Mercari is the Japanese domestic price and usually runs at about half
 the eBay price for the same figure. That gap is real, not an error.
 
+## Double-checks before any price goes live
+
+The site owner asked for this on 2026-11-27 after spotting prices that
+looked far off. Do all of them on every refresh and tell the owner the
+results:
+
+1. **eBay against Mercari.** Mercari normally sits at 0.4-0.65 of the
+   eBay price. If a figure's ratio is below 0.15 or above 2.0, one side is
+   wrong: read the listings, and do not publish the side with fewer
+   listings until it is explained.
+2. **Named against implied (Mercari).** Sales whose title names the set
+   must agree (within 25%) with sales that only matched through the set
+   search. If they disagree, drop the implied ones.
+3. **Open real listings.** Open a random sample of about 50 matched
+   Mercari listings and confirm the description names the right set and
+   prize. On 2026-11-27 this was 48 of 48.
+4. **Read every big mover.** Any price that changes by more than 2x, or
+   whose low-high range is wider than 3.5x, gets its listings read by eye.
+5. Only one listing, or fewer than 3 sales, never replaces an existing
+   price.
+
+Known and accepted: a US "Ichibansho" box often sells for much less than
+the Japanese prize box of the same figure (the owner counts them as the
+same product), so some eBay prices sit below what the Mercari price would
+suggest and show a wide range.
+
 ## Where the eBay sales come from
 
 eBay's ordinary sold-listings search only reaches back about 90 days and
@@ -179,7 +208,9 @@ tool instead (Seller Hub > Research, the owner's account has it):
 
 `https://www.ebay.com/sh/research?marketplace=EBAY-US&keywords=<words>&dayRange=CUSTOM&startDate=<ms>&endDate=<ms>&conditionId=1000&offset=0&limit=200&tabName=SOLD`
 
-It gives new-condition sales with real sold prices for any date range.
+It gives new-condition sales with real sold prices for any date range,
+but returns at most 4,000 listings per search: split a busy search by
+date or add set-name searches.
 Search broadly (`dragon ball ichiban`, `dragon ball ichibansho`,
 `dragon ball masterlise`, `super master stars piece`, plus each set's
 name), page through with `offset`, then sort the listings into figures
