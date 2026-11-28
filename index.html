@@ -3779,7 +3779,11 @@ table{min-width:920px}
 
 /* ── Top 10: podium for #1-#3, picture cards for #4-#10 ── */
 #top10-body{padding:16px}
-#top10-body::before{opacity:.16}
+/* The Tournament-of-Power backdrop was made for the old short text list.
+   Behind a tall panel of picture cards it is scaled up, cropped and
+   mostly hidden, so it is switched off here. */
+#top10-body::before,#top10-body::after{content:none}
+#top10-body{background:linear-gradient(180deg,#14141d 0%,#0f0f17 100%)}
 .top10-list{display:block}
 .t10-podium-row{
   display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:12px;align-items:end;
