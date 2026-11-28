@@ -146,7 +146,32 @@ Rules agreed with the site owner on 2026-11-27:
 - Within one figure, a listing priced below 0.4x or above 2.5x the middle
   listing is treated as a mismatch and left out (needs 3+ listings).
 
-## Where the sales come from
+## Mercari Japan prices (`data/mercari-prices.json`)
+
+Same idea and same maths as eBay, in yen. The file is keyed by the same
+figure key and holds one row per sale: `{"date","price","id"}` (the
+listing is `https://jp.mercari.com/item/<id>`), plus `mercariUpdated`.
+Every row is a sold listing in Mercari's "new, unused" condition, so the
+site treats all rows as new. Figures missing from the file keep the older
+Mercari number stored in `raw-sets.js`.
+
+How to collect: search `jp.mercari.com/search` with
+`status=sold_out&item_condition_id=1&sort=created_time&order=desc&price_min=1000`
+and the keyword `一番くじ ドラゴンボール <set name in Japanese>`. No sign-in
+is needed. Each result carries its yen price and last-updated date (the
+sale date) in the page's own data. Items whose status is "trading" are
+sold too. Sort listings into figures by the prize letter in the title
+(`A賞` ... `ラストワン賞`), and check the character named in the title
+matches. Titles often leave the set name out; a listing found only by
+the set search must name the right character for that prize letter.
+Leave out sets (`セット`, `まとめ`), listings naming two prize letters,
+opened or box-less items, and small goods (towels, plates, acrylic).
+Keep the 40 most recent sales per figure.
+
+Mercari is the Japanese domestic price and usually runs at about half
+the eBay price for the same figure. That gap is real, not an error.
+
+## Where the eBay sales come from
 
 eBay's ordinary sold-listings search only reaches back about 90 days and
 hides the real price of "Best offer accepted" sales. Use eBay's research
