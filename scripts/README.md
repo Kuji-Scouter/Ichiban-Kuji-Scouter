@@ -244,3 +244,20 @@ Standing instructions:
 6. Report the diff before writing: how many new sales accepted, how
    many rejected, with the rejected titles listed so you can sanity-
    check the filter.
+
+## Sales chart, trend lines and trend arrows (added 2026-11-28)
+
+The pop-up chart, the small trend line beside each price and the ▲▼ arrows all
+read the same confirmed brand-new sales that the price itself is built from
+(`ebayHistory` rows marked `"condition": "new"`, and every row of
+`mercariHistory`), back to 1 January 2025. Nothing else is plotted.
+
+- **Chart:** one mark per sale (eBay circle, Mercari Japan diamond), a line for
+  the typical price over time, a dashed line at the price shown in the table,
+  and the six latest sales with links to the listings.
+- **Trend line / chart line:** month by month when there are 2+ months with 2+
+  sales each, otherwise quarter by quarter; no line when even that is too thin.
+- **Arrow:** typical price of the last 90 days against the 90 days before. Needs
+  3+ sales in each period and a change of 8% or more; otherwise it shows "—".
+- `data/mercari-prices.json` now keeps every kept sale per figure (it used to
+  keep only the latest 40), because the chart plots them all.
