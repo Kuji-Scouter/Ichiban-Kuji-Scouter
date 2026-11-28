@@ -3733,6 +3733,244 @@ table{min-width:920px}
 .cm-col .cm-col-spark{height:30px}
 .cm-col .cm-col-spark .sparkline{width:100%;height:30px}
 
+/* ══ 2026-11 pass, part 2: dragon-ball spin, Top 10 podium, compare,
+      scouter profile ══ */
+
+/* ── Dragon ball "O": one drawn four-star ball, stars orbiting inside it
+   on a steady loop (replaces the five cross-fading stills). ── */
+.db-letter-ball .db-ball-spin{overflow:visible;border-radius:50%}
+.db-letter-ball .db-ball-spin svg{width:100%;height:100%;display:block;overflow:visible}
+.db-star{
+  fill:#d6201f;stroke:#8f0f0f;stroke-width:.6;
+  transform-box:fill-box;transform-origin:center;
+  animation:dbStarOrbit 3.6s linear infinite;
+  animation-delay:calc(var(--k, 0) * -0.9s);
+}
+@keyframes dbStarOrbit{
+  0.000%{transform:translateX(0.00px) scale(1.000);opacity:1.00}
+  4.167%{transform:translateX(5.18px) scale(0.994);opacity:0.99}
+  8.333%{transform:translateX(10.00px) scale(0.975);opacity:0.96}
+  12.500%{transform:translateX(14.14px) scale(0.944);opacity:0.92}
+  16.667%{transform:translateX(17.32px) scale(0.905);opacity:0.86}
+  20.833%{transform:translateX(19.32px) scale(0.859);opacity:0.79}
+  25.000%{transform:translateX(20.00px) scale(0.810);opacity:0.72}
+  29.167%{transform:translateX(19.32px) scale(0.761);opacity:0.65}
+  33.333%{transform:translateX(17.32px) scale(0.715);opacity:0.58}
+  37.500%{transform:translateX(14.14px) scale(0.676);opacity:0.52}
+  41.667%{transform:translateX(10.00px) scale(0.645);opacity:0.48}
+  45.833%{transform:translateX(5.18px) scale(0.626);opacity:0.45}
+  50.000%{transform:translateX(0.00px) scale(0.620);opacity:0.44}
+  54.167%{transform:translateX(-5.18px) scale(0.626);opacity:0.45}
+  58.333%{transform:translateX(-10.00px) scale(0.645);opacity:0.48}
+  62.500%{transform:translateX(-14.14px) scale(0.676);opacity:0.52}
+  66.667%{transform:translateX(-17.32px) scale(0.715);opacity:0.58}
+  70.833%{transform:translateX(-19.32px) scale(0.761);opacity:0.65}
+  75.000%{transform:translateX(-20.00px) scale(0.810);opacity:0.72}
+  79.167%{transform:translateX(-19.32px) scale(0.859);opacity:0.79}
+  83.333%{transform:translateX(-17.32px) scale(0.905);opacity:0.86}
+  87.500%{transform:translateX(-14.14px) scale(0.944);opacity:0.92}
+  91.667%{transform:translateX(-10.00px) scale(0.975);opacity:0.96}
+  95.833%{transform:translateX(-5.18px) scale(0.994);opacity:0.99}
+  100.000%{transform:translateX(-0.00px) scale(1.000);opacity:1.00}
+}
+@media (prefers-reduced-motion: reduce){
+  .db-star{animation-play-state:paused}
+}
+
+/* ── Top 10: podium for #1-#3, picture cards for #4-#10 ── */
+#top10-body{padding:16px}
+#top10-body::before{opacity:.16}
+.top10-list{display:block}
+.t10-podium-row{
+  display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:12px;align-items:end;
+  max-width:980px;margin:0 auto 14px;
+}
+.t10-rest{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.t10-rest .t10-card{flex:1 1 240px;max-width:calc(25% - 8px);min-width:230px}
+.t10-card{
+  position:relative;display:flex;gap:12px;align-items:center;text-align:left;
+  width:100%;padding:10px 12px;border-radius:10px;cursor:pointer;
+  background:rgba(13,13,21,.9);border:1px solid #2a2a3a;color:var(--white);
+  font-family:'Nunito', system-ui, sans-serif;
+  transition:transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.t10-card:hover{transform:translateY(-2px);border-color:var(--orange)}
+.t10-card:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.t10-img{
+  flex:0 0 auto;width:68px;height:68px;border-radius:8px;overflow:hidden;
+  background:#fff;display:block;
+}
+.t10-img img{width:100%;height:100%;object-fit:contain;display:block}
+.t10-body{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.t10-name{font-weight:800;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.t10-meta{font-size:11.5px;line-height:1.3;color:#a9a9b8;overflow-wrap:anywhere}
+.t10-price{
+  font-family:'Bebas Neue', system-ui, sans-serif;font-size:22px;letter-spacing:.5px;
+  color:var(--orange);line-height:1.1;margin-top:2px;
+}
+.t10-basis{font-size:10.5px;color:#8b8b98;line-height:1.3}
+.t10-rank{
+  flex:0 0 auto;min-width:30px;text-align:center;
+  font-family:'Bebas Neue', system-ui, sans-serif;font-size:24px;color:#8b8b98;
+}
+.t10-rank::before{content:"#";font-size:.7em;opacity:.8}
+/* Podium cards: picture on top, medal-coloured frame. */
+.t10-podium{flex-direction:column;align-items:stretch;text-align:center;padding:14px 14px 16px;gap:10px}
+.t10-podium .t10-img{width:100%;height:auto;aspect-ratio:1/1;max-height:240px}
+.t10-podium .t10-body{align-items:center}
+.t10-podium .t10-name{font-size:16px}
+.t10-podium .t10-price{font-size:30px}
+.t10-podium .t10-rank{
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  min-width:44px;padding:2px 10px;border-radius:999px;
+  font-size:20px;color:#14141d;background:var(--t10-medal);
+  box-shadow:0 2px 8px rgba(0,0,0,.6);
+}
+.t10-rank-1{--t10-medal:#ffd700;border-color:rgba(255,215,0,.75);box-shadow:0 0 26px rgba(255,215,0,.22)}
+.t10-rank-2{--t10-medal:#cfd3da;border-color:rgba(207,211,218,.6)}
+.t10-rank-3{--t10-medal:#d08a45;border-color:rgba(208,138,69,.65)}
+.t10-rank-1 .t10-price{color:#ffd700;font-size:38px}
+.t10-rank-1{order:2}
+.t10-rank-2{order:1}
+.t10-rank-3{order:3}
+.t10-rank-1 .t10-img{max-height:290px}
+@media(max-width:760px){
+  .t10-podium-row{grid-template-columns:1fr;gap:16px;align-items:stretch}
+  .t10-rank-1,.t10-rank-2,.t10-rank-3{order:0}
+  .t10-podium{flex-direction:row;text-align:left;align-items:center;padding:16px 12px 12px}
+  .t10-podium .t10-img{width:104px;height:104px;aspect-ratio:auto}
+  .t10-podium .t10-body{align-items:flex-start}
+  .t10-podium .t10-rank{left:14px;transform:none}
+  .t10-rank-1 .t10-price{font-size:32px}
+  .t10-rest .t10-card{flex-basis:100%;max-width:none;min-width:0}
+}
+@media (prefers-reduced-motion: reduce){ .t10-card{transition:none} .t10-card:hover{transform:none} }
+
+/* ── Compare: labelled button in each row ── */
+#main-table .col-actions .cmp-pill{
+  display:block;width:calc(100% - 4px);margin:7px auto 0;padding:4px 2px;
+  border-radius:999px;border:1px solid rgba(127,230,255,.5);
+  background:rgba(127,230,255,.07);color:var(--accent-cyan);
+  font:800 11px/1.2 'Nunito', system-ui, sans-serif;letter-spacing:.2px;
+  cursor:pointer;white-space:nowrap;transition:background .15s, color .15s;
+}
+#main-table .col-actions .cmp-pill:hover{background:rgba(127,230,255,.18)}
+#main-table .col-actions .cmp-pill.is-comparing{background:var(--accent-cyan);color:#06222b;border-color:var(--accent-cyan)}
+#main-table .col-actions .cmp-pill:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media(max-width:1150px){
+  #main-table .col-actions{width:90px;min-width:90px}
+  #main-table .col-actions .cmp-pill{font-size:10.5px}
+}
+
+/* ── Compare window: add box, richer price blocks ── */
+.cm-add{position:relative;margin:0 0 14px;max-width:560px}
+.cm-add-label{display:block;font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--grey);margin-bottom:4px}
+#cm-add-input{
+  width:100%;padding:10px 12px;border-radius:8px;
+  background:#0d0d15;border:1px solid #3a3a4c;color:var(--white);
+  font:600 14px 'Nunito', system-ui, sans-serif;
+}
+#cm-add-input:focus{outline:none;border-color:var(--accent-cyan);box-shadow:0 0 0 2px rgba(127,230,255,.2)}
+#cm-add-input:disabled{opacity:.55}
+.cm-add-count{font-size:11.5px;color:var(--grey);margin-top:4px;min-height:1.3em}
+.cm-add-results{
+  list-style:none;margin:4px 0 0;padding:4px;position:absolute;left:0;right:0;z-index:5;
+  background:#14141d;border:1px solid #3a3a4c;border-radius:8px;
+  box-shadow:0 12px 30px rgba(0,0,0,.6);max-height:340px;overflow-y:auto;
+}
+.cm-add-results[hidden]{display:none}
+.cm-add-results button{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:6px 8px;border-radius:6px;border:0;background:transparent;color:var(--white);
+  font:600 13px/1.3 'Nunito', system-ui, sans-serif;cursor:pointer;
+}
+.cm-add-results button:hover,.cm-add-results button:focus-visible{background:rgba(127,230,255,.12);outline:none}
+.cm-add-results img{width:40px;height:40px;border-radius:5px;object-fit:contain;background:#fff;flex:0 0 auto}
+.cm-add-results .cm-r-text{flex:1;min-width:0}
+.cm-add-results .cm-r-sub{display:block;font-size:11px;color:var(--grey);font-weight:600}
+.cm-add-results .cm-r-price{font-family:'Bebas Neue', system-ui, sans-serif;font-size:16px;color:var(--gold);white-space:nowrap}
+.cm-add-results .cm-r-none{padding:8px;font-size:12.5px;color:var(--grey)}
+.cm-col{position:relative}
+.cm-col-thumb{background:#fff}
+.cm-col-thumb img{object-fit:contain}
+.cm-col-name{font-size:15px;overflow-wrap:anywhere}
+.cm-col-meta{line-height:1.35;overflow-wrap:anywhere}
+.cm-remove{
+  position:absolute;top:6px;right:6px;z-index:2;
+  padding:3px 9px;border-radius:999px;border:1px solid #3a3a4c;
+  background:rgba(13,13,21,.92);color:var(--white);
+  font:700 11px 'Nunito', system-ui, sans-serif;cursor:pointer;
+}
+.cm-remove:hover{border-color:#ff6b6b;color:#ff8f8f}
+.cm-mkt{border-top:1px solid #23232f;padding-top:8px;margin-top:4px}
+.cm-mkt-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.cm-mkt-head .k{font-size:10.5px;color:var(--grey);text-transform:uppercase;letter-spacing:.7px;font-weight:800}
+.cm-trend{font-size:11.5px;font-weight:800;white-space:nowrap}
+.cm-trend.cm-up{color:#4caf50}
+.cm-trend.cm-down{color:#ff5a5a}
+.cm-trend.cm-flat{color:var(--grey);font-weight:700}
+.cm-mkt-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cm-mkt-price{font-family:'Bebas Neue', system-ui, sans-serif;font-size:26px;line-height:1.1;color:var(--gold)}
+.cm-mkt-price.is-empty{color:#555}
+.cm-mkt .sparkline{width:84px;height:24px;margin:0}
+.cm-mkt-note{font-size:11.5px;line-height:1.4;color:#a9a9b8;margin-top:3px}
+.cm-mkt-note .price-lowconf{margin-left:4px}
+.cm-msrp{font-size:11.5px;color:#a9a9b8;line-height:1.4}
+.cm-col-actions button{
+  flex:1 1 100%;font-size:11.5px;padding:6px;border-radius:5px;
+  background:rgba(127,230,255,.08);border:1px solid rgba(127,230,255,.4);color:var(--accent-cyan);
+  font-weight:800;font-family:'Nunito',sans-serif;cursor:pointer;
+}
+.cm-col-actions button:hover{background:rgba(127,230,255,.18)}
+.cm-slot-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  min-height:220px;border:2px dashed #34344a;border-radius:8px;background:transparent;
+  color:var(--grey);font:700 13px 'Nunito', system-ui, sans-serif;cursor:pointer;padding:12px;text-align:center;
+}
+.cm-slot-empty b{font-size:30px;line-height:1;color:var(--accent-cyan);font-weight:400}
+.cm-slot-empty:hover{border-color:var(--accent-cyan);color:var(--white)}
+
+/* ── Scouter profile: power level + collection summary ── */
+#art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
+#art-modal-inner{max-width:min(940px,94vw);max-height:none;overflow:visible;margin:auto}
+#art-modal-img{max-height:38vh}
+#art-modal-stats{max-width:none;padding:14px 16px;gap:10px}
+#art-modal-close{top:-8px;right:-4px}
+@media(min-width:860px){
+  #art-modal-inner{display:grid;grid-template-columns:minmax(0,.85fr) minmax(360px,1.15fr);align-items:start;gap:12px 18px}
+  #art-modal-header,#art-modal-caption{grid-column:1 / -1}
+  #art-modal-img{max-height:74vh;width:100%;object-fit:contain;position:sticky;top:0}
+  #art-modal-stats{margin-top:0}
+}
+.pl-box{
+  text-align:center;padding:12px 12px 10px;border-radius:8px;
+  background:linear-gradient(180deg,#0b1a0f 0%,#061008 100%);
+  border:1px solid rgba(255,196,0,.45);
+}
+.pl-label{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#cfe6cf}
+.pl-value{
+  font-family:'Bebas Neue', system-ui, sans-serif;font-size:clamp(44px,9vw,64px);line-height:1;
+  color:#ffd21f;letter-spacing:2px;margin:2px 0;
+  text-shadow:0 2px 0 rgba(0,0,0,.9), 0 0 18px rgba(255,196,0,.4);
+}
+.pl-rank{font-family:'Bebas Neue', system-ui, sans-serif;font-size:20px;letter-spacing:1.5px;color:var(--white)}
+.pl-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:8px auto 5px;max-width:320px}
+.pl-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb300,#ffe34d)}
+.pl-next{font-size:12px;line-height:1.4;color:#cfe6cf}
+.pl-how{font-size:10.5px;color:#8fa58f;margin-top:4px;line-height:1.35}
+#art-modal-stats .ams-title{margin:4px 0 0;text-align:left;font-size:15px}
+#art-modal-stats .ams-row{font-size:13px}
+#art-modal-stats .ams-row span small{display:block;font-size:10.5px;color:#7d7d8a;letter-spacing:0}
+.pf-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.pf-list li{display:flex;align-items:center;gap:10px;font-size:12.5px;line-height:1.3}
+.pf-list img{width:44px;height:44px;border-radius:6px;object-fit:contain;background:#fff;flex:0 0 auto}
+.pf-list .pf-text{flex:1;min-width:0;color:var(--white);font-weight:700;overflow-wrap:anywhere}
+.pf-list .pf-text small{display:block;font-size:11px;font-weight:600;color:var(--grey)}
+.pf-list .pf-val{font-family:'Bebas Neue', system-ui, sans-serif;font-size:18px;color:var(--gold);white-space:nowrap}
+.pf-set-bar{display:block;height:5px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.pf-set-bar i{display:block;height:100%;background:#4caf50;border-radius:999px}
+.pf-none{font-size:12px;color:var(--grey);line-height:1.45}
+
 /* Reduced-motion: kill compare-bar slide-in transition + cp-section expand transition */
 @media (prefers-reduced-motion: reduce){
   #compare-bar{transition:none}
@@ -3833,14 +4071,28 @@ table{min-width:920px}
       // @keyframes db-ball-cycle) live in the <style> block alongside
       // .db-letter-ball. Stacked inside .db-letter-ball so the ball
       // inherits its existing inline-letter sizing + baseline align.
+      // Drawn four-star ball. The stars sit "inside" the sphere and orbit
+      // its vertical axis on one steady loop (see .db-star / dbStarOrbit
+      // in the stylesheet): each star uses the same keyframes, a quarter
+      // turn apart, so the motion never stops or jumps.
+      var STAR = 'M0,-9 L2.1,-2.9 8.6,-2.8 3.4,1.1 5.3,7.3 0,3.6 -5.3,7.3 -3.4,1.1 -8.6,-2.8 -2.1,-2.9Z';
+      var starAt = function(k, y){
+        return '<g transform="translate(50 ' + y + ')"><path class="db-star" style="--k:' + k + '" d="' + STAR + '"/></g>';
+      };
       var BALL_SVG =
-        '<span class="db-ball-anim" aria-hidden="true">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-1.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-2.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-3.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-4.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-5.jpg" alt="" decoding="async">'
-      + '</span>';
+        '<span class="db-ball-anim db-ball-spin" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">'
+      +   '<defs>'
+      +     '<radialGradient id="dbBallFill" cx="36%" cy="30%" r="80%">'
+      +       '<stop offset="0" stop-color="#ffe680"/><stop offset=".36" stop-color="#ffa51f"/>'
+      +       '<stop offset=".78" stop-color="#ee7300"/><stop offset="1" stop-color="#b24800"/>'
+      +     '</radialGradient>'
+      +     '<clipPath id="dbBallClip"><circle cx="50" cy="50" r="47"/></clipPath>'
+      +   '</defs>'
+      +   '<circle cx="50" cy="50" r="48" fill="url(#dbBallFill)"/>'
+      +   '<g clip-path="url(#dbBallClip)">' + starAt(0, 38) + starAt(1, 62) + starAt(2, 38) + starAt(3, 62) + '</g>'
+      +   '<ellipse cx="32" cy="25" rx="15" ry="8" fill="#fff" opacity=".5" transform="rotate(-30 32 25)"/>'
+      +   '<circle cx="50" cy="50" r="47" fill="none" stroke="rgba(110,36,0,.6)" stroke-width="2.2"/>'
+      + '</svg></span>';
       var words = document.querySelectorAll('#hero-heading .hero-title-text > span');
       var li = 0;   // running letter index, drives the staggered entrance
       words.forEach(function(word){
@@ -3987,12 +4239,12 @@ table{min-width:920px}
 <!-- Top 10 — trophy SVG (1.8 polish) replaces emoji so the icon renders
      identically across platforms. -->
 <section id="top10-section" aria-labelledby="top10-toggle">
-  <button id="top10-toggle" type="button" aria-expanded="false" aria-controls="top10-body">
+  <button id="top10-toggle" class="open" type="button" aria-expanded="true" aria-controls="top10-body">
     <svg class="trophy-svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v2a4 4 0 0 0 4 4 6 6 0 0 0 4 3.93V18H8v2h8v-2h-3v-1.07A6 6 0 0 0 17 13a4 4 0 0 0 4-4V7a2 2 0 0 0-2-2zM5 9V7h2v3.83A2 2 0 0 1 5 9zm14 0a2 2 0 0 1-2 1.83V7h2v2z"/></svg>
     <span>Top 10 Most Valuable Figures</span>
     <span class="chevron" aria-hidden="true">▼</span>
   </button>
-  <div id="top10-body" role="region" aria-label="Top 10 most valuable figures">
+  <div id="top10-body" class="visible" role="region" aria-label="Top 10 most valuable figures">
     <div class="top10-list" id="top10-list"></div>
   </div>
 </section>
@@ -4321,16 +4573,8 @@ table{min-width:920px}
     <!-- Collector profile — populated from the user's collection on
          every modal open. Shown even when the collection is empty so
          first-time visitors see what the profile will look like. -->
-    <div id="art-modal-stats">
-      <div class="ams-title">Your Collection</div>
-      <div class="ams-row"><span>Figures owned</span><b id="ams-figs">—</b></div>
-      <div class="ams-row"><span>Grails owned</span><b id="ams-grails">—</b></div>
-      <div class="ams-row"><span>Total worth</span><b id="ams-worth">—</b></div>
-      <div class="ams-row"><span>Sets in progress</span><b id="ams-prog">—</b></div>
-      <div class="ams-row"><span>Sets complete</span><b id="ams-done">—</b></div>
-      <div class="ams-empty" id="ams-empty" hidden>Start collecting to fill in your scouter card.</div>
-    </div>
-    <div id="art-modal-caption">Tap the art for another piece. Stats above update with your collection.</div>
+    <div id="art-modal-stats"></div>
+    <div id="art-modal-caption">Tap the art for another piece. Your power level updates as you mark figures as owned.</div>
   </div>
 </div>
 
@@ -4378,6 +4622,12 @@ table{min-width:920px}
   <div class="cm-inner" onclick="event.stopPropagation()">
     <button class="cm-close" id="cm-close-btn" type="button" aria-label="Close compare dialog">✕</button>
     <div class="cm-title" id="cm-title">Side-by-side comparison</div>
+    <div class="cm-add">
+      <label class="cm-add-label" for="cm-add-input">Add a figure to compare</label>
+      <input type="search" id="cm-add-input" placeholder="Type a character, set or prize…" autocomplete="off" aria-controls="cm-add-results"/>
+      <ul class="cm-add-results" id="cm-add-results" hidden></ul>
+      <div class="cm-add-count" id="cm-add-count" aria-live="polite"></div>
+    </div>
     <div class="cm-grid" id="cm-grid"></div>
   </div>
 </div>
@@ -5532,6 +5782,17 @@ function renderStats(){
 }
  
 // ── Top 10 ─────────────────────────────────────────────────────────────
+// Open any figure's pop-up (picture, prices, sales chart) by id, from
+// places that aren't a table row: Top 10 cards, the compare window.
+function openFigure(id){
+  const d = DATA.find(x => x.id === +id);
+  if(!d) return;
+  const box = document.createElement('div');
+  box.dataset.figId = d.id;
+  const img = d.dbKujiImg || d.setImg || '';
+  if(img) box.dataset.large = img;
+  openLightbox({currentTarget: box});
+}
 function renderTop10(){
   // Build (figure, value-in-USD, source) triples. Figures with neither an
   // eBay USD nor a Mercari JP price are excluded. eBay wins ties because
@@ -5544,26 +5805,34 @@ function renderTop10(){
     .filter(Boolean)
     .sort((a,b) => b.usd - a.usd)
     .slice(0,10);
-  const medals = {0:'🥇',1:'🥈',2:'🥉'};
-  const list = document.getElementById('top10-list');
-  list.innerHTML = ranked.map(({item, usd, source}, i) => {
-    // Convert from canonical USD to the user's display currency so the
-    // Top 10 list tracks the picker. Mercari-derived USD is approximate
-    // (yen → USD → display), flagged with "~"; eBay-backed is exact.
-    const converted = convertFromTo(usd, 'USD', displayCurrency);
-    const tilde = source === 'mercari' ? '~' : '';
-    const display = tilde + formatCurrency(converted, displayCurrency);
+  const card = ({item, usd, source}, i) => {
+    // Canonical USD → display currency. Mercari-derived values are a yen
+    // conversion, flagged with "~"; eBay-backed values are exact.
+    const display = (source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency);
+    const st = source === 'ebay' ? item.ebayStats : item.mercariStats;
+    const where = source === 'ebay' ? 'eBay' : 'Mercari JP, converted';
+    const basis = st ? `${where} · ${st.n} new sale${st.n === 1 ? '' : 's'}${st.low ? ' · low confidence' : ''}` : `${where} · older average`;
+    const img = item.dbKujiImg || item.setImg || null;
     return `
-    <div class="top10-item ${i<3?'rank-medal-'+(i+1):''}">
-      <div class="top10-rank ${i<3?'rank-'+(i+1):'rank-other'}">${medals[i]||'#'+(i+1)}</div>
-      <div class="top10-info">
-        <div class="top10-char">${esc(item.character)}</div>
-        <div class="top10-meta">${esc(item.set)} · ${esc(item.prize)}</div>
-      </div>
-      <div class="top10-price">${display}</div>
-    </div>`;
-  }).join('');
+    <button type="button" class="t10-card t10-rank-${i+1}${i<3?' t10-podium':''}" data-fig-id="${item.id}" aria-label="Number ${i+1}: ${esc(item.character)}, ${esc(display)}. Open details">
+      <span class="t10-rank">${i+1}</span>
+      <span class="t10-img">${img ? `<img loading="lazy" decoding="async" src="${esc(img)}" alt="" onerror="this.style.display='none'"/>` : ''}</span>
+      <span class="t10-body">
+        <span class="t10-name">${item.isGrail?GRAIL_MARK_HTML:''}${esc(item.character)}</span>
+        <span class="t10-meta">${esc(item.set)} · ${esc(item.prize)}</span>
+        <span class="t10-price">${esc(display)}</span>
+        <span class="t10-basis">${esc(basis)}</span>
+      </span>
+    </button>`;
+  };
+  const list = document.getElementById('top10-list');
+  list.innerHTML = `<div class="t10-podium-row">${ranked.slice(0,3).map(card).join('')}</div>`
+                 + `<div class="t10-rest">${ranked.slice(3).map((r, i) => card(r, i + 3)).join('')}</div>`;
 }
+document.getElementById('top10-list').addEventListener('click', e => {
+  const c = e.target.closest('.t10-card');
+  if(c) openFigure(c.dataset.figId);
+});
 document.getElementById('top10-toggle').addEventListener('click',function(){
   const opened = this.classList.toggle('open');
   document.getElementById('top10-body').classList.toggle('visible');
@@ -5756,7 +6025,7 @@ function buildFigureCard(d, hideSet){
         <button class="watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button" aria-pressed="${watchOn}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
         <button class="own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button" aria-pressed="${ownOn}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
         ${ownershipExtrasHtml(d.id)}
-        <button class="compare-btn ${isComparing(d.id)?'is-comparing':''}" data-fig-id="${d.id}" type="button" aria-pressed="${isComparing(d.id)}">${isComparing(d.id)?'⚖ Comparing':'⚖ Compare'}</button>
+        <button class="compare-btn ${isComparing(d.id)?'is-comparing':''}" data-fig-id="${d.id}" type="button" aria-pressed="${isComparing(d.id)}">${isComparing(d.id)?'✓ Comparing':'⚖ Compare'}</button>
       </div>
     </div>
   </article>`;
@@ -5932,8 +6201,8 @@ function renderTable(){
       <button class="fig-action-btn own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button"
               aria-pressed="${ownOn}" title="${ownOn?'Remove from collection':'Mark as owned'}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"></button>
       ${ownershipExtrasHtml(d.id)}
-      <button class="fig-action-btn compare-btn ${cmpOn?'is-comparing':''}" data-fig-id="${d.id}" type="button"
-              aria-pressed="${cmpOn}" title="${cmpOn?'Remove from compare':'Add to compare'}">⚖</button>
+      <button class="compare-btn cmp-pill ${cmpOn?'is-comparing':''}" data-fig-id="${d.id}" type="button"
+              aria-pressed="${cmpOn}" title="${cmpOn?'Remove from compare':'Add to compare (up to 4 figures)'}">${cmpOn?'✓ Comparing':'⚖ Compare'}</button>
     </td>`;
  
     // Saga / Anime tags (with uncertain marker)
@@ -6254,7 +6523,7 @@ function openLightbox(e){
     <button type="button" class="lb-watch ${watchOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
     <button type="button" class="lb-own ${ownOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
     ${ownershipExtrasHtml(id)}
-    <button type="button" class="lb-compare compare-btn ${cmpOn?'is-comparing':''}" data-fig-id="${id}" aria-pressed="${cmpOn}">${cmpOn?'⚖ Comparing':'⚖ Compare'}</button>
+    <button type="button" class="lb-compare compare-btn ${cmpOn?'is-comparing':''}" data-fig-id="${id}" aria-pressed="${cmpOn}">${cmpOn?'✓ Comparing':'⚖ Compare'}</button>
   `;
   actions.querySelectorAll('.lb-watch').forEach(btn => btn.addEventListener('click', () => {
     toggleWatch(id);
@@ -6625,55 +6894,95 @@ window.addEventListener('popstate', () => {
   // egg. All helpers (figureValueUsd, convertFromTo, formatCurrency,
   // displayCurrency, DATA, collection, getOwnedCount) come from the
   // surrounding script scope.
+  // Power level = what the owned figures are worth in US dollars (kept
+  // in dollars whatever currency is on display, so ranks never shift
+  // with exchange rates). Each rank starts at `min`.
+  const POWER_RANKS = [
+    {min: 0,     name: 'Earthling'},
+    {min: 100,   name: 'Turtle School Student'},
+    {min: 300,   name: 'Z Fighter'},
+    {min: 750,   name: 'Saiyan Elite'},
+    {min: 1500,  name: 'Super Saiyan'},
+    {min: 3000,  name: 'Super Saiyan 2'},
+    {min: 5000,  name: 'Super Saiyan 3'},
+    {min: 9001,  name: 'Super Saiyan God (over 9000!)'},
+    {min: 20000, name: 'Ultra Instinct'},
+  ];
   function populateProfile(){
-    const statsEl = document.getElementById('art-modal-stats');
-    const emptyEl = document.getElementById('ams-empty');
-    if(!statsEl) return;
-    const isEmpty = !collection || collection.size === 0;
-    if(isEmpty){
-      // First-visit state: keep the panel visible so the user sees what
-      // their scouter card will look like once they start collecting.
-      // All numeric slots show "—" and a tiny prompt sits at the bottom.
-      document.getElementById('ams-figs').textContent   = '—';
-      document.getElementById('ams-grails').textContent = '—';
-      document.getElementById('ams-worth').textContent  = '—';
-      document.getElementById('ams-prog').textContent   = '—';
-      document.getElementById('ams-done').textContent   = '—';
-      if(emptyEl) emptyEl.hidden = false;
-      statsEl.hidden = false;
+    const el = document.getElementById('art-modal-stats');
+    if(!el) return;
+    const money = (v, cur) => formatCurrency(convertFromTo(v, cur, displayCurrency), displayCurrency);
+    const owned = (collection && collection.size) ? DATA.filter(d => collection.has(d.key)) : [];
+    if(!owned.length){
+      el.innerHTML = '<div class="pl-box"><div class="pl-label">Power level</div><div class="pl-value">—</div>'
+        + '<div class="pl-rank">No reading yet</div>'
+        + '<div class="pl-next">Tap the dragon ball button on any figure to mark it as owned. Your scouter reads the value of your collection and ranks it, from Earthling up to Ultra Instinct.</div></div>';
+      el.hidden = false;
       return;
     }
-    if(emptyEl) emptyEl.hidden = true;
-    const owned = DATA.filter(d => collection.has(d.key));
-    const figs = owned.reduce((n, d) => n + getOwnedCount(d.key), 0);
-    const grails = owned.filter(d => d.isGrail)
-                        .reduce((n, d) => n + getOwnedCount(d.key), 0);
-    const worthUsd = owned.reduce((sum, d) => {
+    const n = d => getOwnedCount(d.key) || 1;
+    let figs = 0, grails = 0, worthUsd = 0, ebayUsd = 0, ebayN = 0, mercJpy = 0, mercN = 0;
+    const valued = [];
+    owned.forEach(d => {
+      const c = n(d);
+      figs += c;
+      if(d.isGrail) grails += c;
       const v = figureValueUsd(d);
-      return sum + (v && v.usd ? v.usd * getOwnedCount(d.key) : 0);
-    }, 0);
-    const worth = worthUsd > 0
-      ? formatCurrency(convertFromTo(worthUsd, 'USD', displayCurrency), displayCurrency)
-      : '—';
-    // Sets in progress / complete — walk DATA grouped by set.
-    const setCounts = {};
+      if(v && v.usd){ worthUsd += v.usd * c; valued.push({d, usd: v.usd, source: v.source}); }
+      if(+d.ebay > 0){ ebayUsd += d.ebay * c; ebayN += c; }
+      if(+d.mercari > 0){ mercJpy += d.mercari * c; mercN += c; }
+    });
+    // Sets in progress / complete.
+    const sets = {};
     for(const d of DATA){
-      if(!setCounts[d.set]) setCounts[d.set] = {owned: 0, total: 0};
-      setCounts[d.set].total++;
-      if(collection.has(d.key)) setCounts[d.set].owned++;
+      const s = sets[d.set] || (sets[d.set] = {name: d.set, owned: 0, total: 0});
+      s.total++;
+      if(collection.has(d.key)) s.owned++;
     }
-    let inProgress = 0, complete = 0;
-    for(const s of Object.values(setCounts)){
-      if(s.owned === 0) continue;
-      if(s.owned === s.total) complete++;
-      else inProgress++;
-    }
-    document.getElementById('ams-figs').textContent   = figs;
-    document.getElementById('ams-grails').textContent = grails;
-    document.getElementById('ams-worth').textContent  = worth;
-    document.getElementById('ams-prog').textContent   = inProgress;
-    document.getElementById('ams-done').textContent   = complete;
-    statsEl.hidden = false;
+    const started = Object.values(sets).filter(s => s.owned > 0);
+    const complete = started.filter(s => s.owned === s.total).length;
+    const closest = started.filter(s => s.owned < s.total)
+      .sort((a, b) => (a.total - a.owned) - (b.total - b.owned) || b.owned / b.total - a.owned / a.total)
+      .slice(0, 3);
+    // Power level and rank.
+    const power = Math.round(worthUsd);
+    let ri = 0;
+    POWER_RANKS.forEach((r, i) => { if(power >= r.min) ri = i; });
+    const rank = POWER_RANKS[ri], next = POWER_RANKS[ri + 1];
+    const pct = next ? Math.max(3, Math.min(100, (power - rank.min) / (next.min - rank.min) * 100)) : 100;
+    const nextLine = next
+      ? esc(money(next.min - power, 'USD')) + ' more in collection value to reach ' + esc(next.name)
+      : 'Top rank reached.';
+    const top = valued.sort((a, b) => b.usd - a.usd).slice(0, 3);
+    const row = (label, value, small) => '<div class="ams-row"><span>' + label + (small ? '<small>' + small + '</small>' : '') + '</span><b>' + value + '</b></div>';
+    el.innerHTML =
+        '<div class="pl-box"><div class="pl-label">Power level</div>'
+      +   '<div class="pl-value">' + power.toLocaleString('en-US') + '</div>'
+      +   '<div class="pl-rank">' + esc(rank.name) + '</div>'
+      +   '<div class="pl-bar" role="img" aria-label="Progress to the next rank: ' + Math.round(pct) + '%"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
+      +   '<div class="pl-next">' + nextLine + '</div>'
+      +   '<div class="pl-how">Power level = the value of the figures you own, in US dollars.</div></div>'
+      + '<div class="ams-title">Your collection</div>'
+      + row('Figures owned', figs)
+      + row('Grails owned', grails)
+      + row('Value on eBay', ebayN ? esc(money(ebayUsd, 'USD')) : '—', ebayN + ' of ' + figs + ' figures have an eBay price')
+      + row('Value on Mercari Japan', mercN ? esc(money(mercJpy, 'JPY')) : '—', mercN + ' of ' + figs + ' figures have a Mercari price')
+      + row('Sets complete', complete)
+      + row('Sets in progress', started.length - complete)
+      + '<div class="ams-title">Most valuable pieces</div>'
+      + (top.length ? '<ol class="pf-list">' + top.map(({d, usd, source}) => {
+          const img = d.dbKujiImg || d.setImg || null;
+          return '<li>' + (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt=""/>' : '')
+            + '<span class="pf-text">' + esc(d.character) + '<small>' + esc(d.set) + ' · ' + esc(d.prize) + '</small></span>'
+            + '<span class="pf-val">' + (source === 'mercari' ? '~' : '') + esc(money(usd, 'USD')) + '</span></li>';
+        }).join('') + '</ol>' : '<div class="pf-none">None of your figures has a price on file yet.</div>')
+      + '<div class="ams-title">Closest to finishing</div>'
+      + (closest.length ? '<ul class="pf-list">' + closest.map(s => {
+          const left = s.total - s.owned;
+          return '<li><span class="pf-text">' + esc(s.name) + '<small>' + s.owned + ' of ' + s.total + ' owned · ' + left + ' to go</small>'
+            + '<span class="pf-set-bar"><i style="width:' + (s.owned / s.total * 100).toFixed(0) + '%"></i></span></span></li>';
+        }).join('') + '</ul>' : '<div class="pf-none">' + (complete ? 'Every set you have started is complete.' : 'Start a set to see it here.') + '</div>');
+    el.hidden = false;
   }
   function open(){
     img.src = pick();
@@ -7486,7 +7795,8 @@ function syncCompareRowButtons(id){
     } else {
       // Labeled compare button (mobile card + lightbox actions) —
       // text label changes between Compare / Comparing.
-      b.textContent = on ? '⚖ Comparing' : '⚖ Compare';
+      b.textContent = on ? '✓ Comparing' : '⚖ Compare';
+      if(b.classList.contains('cmp-pill')) b.title = on ? 'Remove from compare' : 'Add to compare (up to 4 figures)';
     }
   });
 }
@@ -7538,7 +7848,7 @@ function renderCompareBar(){
       + '</div>';
   }
   slots.innerHTML = html;
-  btn.disabled = compareList.length < 2;
+  btn.disabled = compareList.length < 1;
   btn.textContent = 'Compare (' + compareList.length + ')';
   slots.querySelectorAll('.cb-remove').forEach(rmBtn => {
     rmBtn.addEventListener('click', e => {
@@ -7554,48 +7864,146 @@ function renderCompareBar(){
     });
   });
 }
-function openCompareModal(){
-  if(compareList.length < 2) return;
-  const modal = document.getElementById('compare-modal');
+// One marketplace block inside a compare column: price, trend, how many
+// confirmed-new sales it rests on, the range, and the trend line.
+function cmpMarketHtml(d, market){
+  const meta = SALES_MARKETS[market];
+  const val = market === 'ebay' ? d.ebay : d.mercari;
+  const st  = market === 'ebay' ? d.ebayStats : d.mercariStats;
+  const has = val != null && val !== '' && +val > 0;
+  const money = v => formatCurrency(convertFromTo(+v, meta.cur, displayCurrency), displayCurrency);
+  const tr = salesTrend(d, market);
+  const trend = !tr ? ''
+    : tr.dir === 'flat' ? '<span class="cm-trend cm-flat" title="Last 3 months vs the 3 months before">Steady</span>'
+    : '<span class="cm-trend cm-' + tr.dir + '" title="Last 3 months vs the 3 months before">' + (tr.dir === 'up' ? '▲ +' : '▼ ') + Math.round(tr.pct * 100) + '%</span>';
+  let note;
+  if(st){
+    const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : 'since 2025';
+    const range = st.n > 1 && st.hi > st.lo ? ' · ' + esc(money(st.lo)) + '–' + esc(money(st.hi)) : '';
+    note = st.n + ' new sale' + (st.n === 1 ? '' : 's') + range + ' · ' + span
+         + (st.low ? ' <span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '');
+  } else {
+    note = has ? 'Older average, not from confirmed new sales' : 'No sales data yet';
+  }
+  const native = has && meta.cur !== displayCurrency ? ' <span style="opacity:.75">(' + esc(formatCurrency(+val, meta.cur)) + ')</span>' : '';
+  return '<div class="cm-mkt">'
+    + '<div class="cm-mkt-head"><span class="k">' + meta.label + '</span>' + trend + '</div>'
+    + '<div class="cm-mkt-line"><span class="cm-mkt-price' + (has ? '' : ' is-empty') + '">' + (has ? esc(money(val)) : '—') + '</span>' + salesSparkSvg(d, market) + '</div>'
+    + '<div class="cm-mkt-note">' + note + native + '</div>'
+    + '</div>';
+}
+function renderCompareModal(){
   const grid = document.getElementById('cm-grid');
-  if(!modal || !grid) return;
+  if(!grid) return;
   const figs = compareList.map(k => DATA.find(x => x.key === k)).filter(Boolean);
-  if(figs.length < 2) return;
-  grid.style.setProperty('--cm-cols', Math.min(4, figs.length));
-  grid.innerHTML = figs.map(d => {
+  const cols = Math.min(COMPARE_MAX, figs.length + (figs.length < COMPARE_MAX ? 1 : 0));
+  grid.style.setProperty('--cm-cols', Math.max(2, cols));
+  let html = figs.map(d => {
     const img = d.dbKujiImg || d.setImg || null;
     const thumb = img
       ? '<div class="cm-col-thumb"><img loading="lazy" decoding="async" src="' + esc(img) + '" alt="' + esc(d.character) + '"/></div>'
       : '<div class="cm-col-thumb thumb-empty"></div>';
-    const lopCls = d.isLOP ? 'cm-lop' : '';
-    const mDisp = d.mercari != null ? formatCurrency(convertFromTo(+d.mercari, 'JPY', displayCurrency), displayCurrency) : '—';
-    const eDisp = d.ebay    != null ? formatCurrency(convertFromTo(+d.ebay,    'USD', displayCurrency), displayCurrency) : '—';
-    const msrpDisp = d.bbts != null ? formatCurrency(convertFromTo(+d.bbts,    'USD', displayCurrency), displayCurrency) : '—';
-    const mTrend = computeTrend(d, 'mercari');
-    const eTrend = computeTrend(d, 'ebay');
-    const grailLabel = d.isGrail ? GRAIL_MARK_HTML : '';
-    const sparklineHtml = salesSparkSvg(d, 'ebay') || salesSparkSvg(d, 'mercari') || '<div class="sparkline-empty" title="Not enough sales for a trend line yet"></div>';
-    return '<div class="cm-col ' + lopCls + '">'
+    const msrp = +d.bbts > 0 ? +d.bbts : null;
+    const msrpDisp = msrp ? formatCurrency(convertFromTo(msrp, 'USD', displayCurrency), displayCurrency) : '—';
+    const times = msrp && +d.ebay > 0 ? ' · eBay price is ' + (d.ebay / msrp).toFixed(1) + '× MSRP' : '';
+    return '<div class="cm-col ' + (d.isLOP ? 'cm-lop' : '') + '">'
+      + '<button type="button" class="cm-remove" data-key="' + esc(d.key) + '" aria-label="Remove ' + esc(d.character) + ' from compare">✕ Remove</button>'
       + thumb
-      + '<div class="cm-col-name">' + grailLabel + esc(d.character) + '</div>'
-      + '<div class="cm-col-meta">' + esc(d.prize) + ' · ' + esc(d.set) + '</div>'
-      + '<div class="cm-col-grid">'
-      +   '<div><div class="k">MSRP</div><div class="v">' + msrpDisp + '</div></div>'
-      +   '<div><div class="k">Year</div><div class="v">' + (d.year != null ? d.year : '—') + '</div></div>'
-      +   '<div><div class="k">Mercari JP</div><div class="v ' + (mTrend==='up'?'up':mTrend==='down'?'down':'') + '">' + mDisp + '</div></div>'
-      +   '<div><div class="k">eBay</div><div class="v ' + (eTrend==='up'?'up':eTrend==='down'?'down':'') + '">' + eDisp + '</div></div>'
-      + '</div>'
-      + '<div class="cm-col-spark">' + sparklineHtml + '</div>'
+      + '<div class="cm-col-name">' + (d.isGrail ? GRAIL_MARK_HTML : '') + esc(d.character) + '</div>'
+      + '<div class="cm-col-meta">' + esc(d.prize) + ' · ' + esc(d.set) + (d.year != null ? ' · ' + d.year : '') + '</div>'
+      + '<div class="cm-msrp">MSRP ' + esc(msrpDisp) + times + '</div>'
+      + cmpMarketHtml(d, 'mercari')
+      + cmpMarketHtml(d, 'ebay')
       + '<div class="cm-col-actions">'
+      +   '<button type="button" class="cm-chart" data-fig-id="' + d.id + '">Sales chart and latest sales</button>'
       +   '<a href="' + mfcUrl(d) + '" target="_blank" rel="noopener noreferrer">MFC</a>'
       +   '<a href="' + ebaySearchUrl(d) + '" target="_blank" rel="noopener noreferrer">eBay</a>'
       +   '<a href="' + mercariJpSearchUrl(d) + '" target="_blank" rel="noopener noreferrer">Mercari</a>'
       + '</div>'
       + '</div>';
   }).join('');
+  if(figs.length < COMPARE_MAX){
+    html += '<button type="button" class="cm-slot-empty" id="cm-slot-add"><b>+</b>Add a figure<span style="font-weight:600;font-size:11.5px">Search by character, set or prize</span></button>';
+  }
+  grid.innerHTML = html;
+  const input = document.getElementById('cm-add-input');
+  const count = document.getElementById('cm-add-count');
+  const full = figs.length >= COMPARE_MAX;
+  if(input){ input.disabled = full; input.placeholder = full ? 'Remove a figure to add another' : 'Type a character, set or prize…'; }
+  if(count) count.textContent = figs.length + ' of ' + COMPARE_MAX + ' figures' + (full ? ' · remove one to add another' : '');
+}
+function renderCompareSearch(){
+  const input = document.getElementById('cm-add-input');
+  const list = document.getElementById('cm-add-results');
+  if(!input || !list) return;
+  const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+  if(!terms.length){ list.hidden = true; list.innerHTML = ''; return; }
+  const hits = [];
+  for(const d of DATA){
+    if(compareList.indexOf(d.key) !== -1) continue;
+    const hay = (d.character + ' ' + d.set + ' ' + d.prize + ' ' + d.year).toLowerCase();
+    if(terms.every(t => hay.indexOf(t) !== -1)){ hits.push(d); if(hits.length >= 8) break; }
+  }
+  list.innerHTML = hits.length ? hits.map(d => {
+    const img = d.dbKujiImg || d.setImg || null;
+    const {usd, source} = figureValueUsd(d);
+    const price = usd === null ? '' : (source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency);
+    return '<li><button type="button" data-fig-id="' + d.id + '">'
+      + (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt=""/>' : '')
+      + '<span class="cm-r-text">' + esc(d.character) + '<span class="cm-r-sub">' + esc(d.set) + ' · ' + esc(d.prize) + '</span></span>'
+      + '<span class="cm-r-price">' + esc(price) + '</span></button></li>';
+  }).join('') : '<li class="cm-r-none">No figures match that search.</li>';
+  list.hidden = false;
+}
+function openCompareModal(){
+  if(compareList.length < 1) return;
+  const modal = document.getElementById('compare-modal');
+  if(!modal) return;
+  renderCompareModal();
+  const input = document.getElementById('cm-add-input');
+  if(input) input.value = '';
+  renderCompareSearch();
   modal.classList.add('open');
   modal.setAttribute('aria-hidden','false');
 }
+// Compare window: search-and-add, remove, and "sales chart" buttons.
+(function wireCompareModal(){
+  const modal = document.getElementById('compare-modal');
+  const input = document.getElementById('cm-add-input');
+  const list = document.getElementById('cm-add-results');
+  if(!modal || !input || !list) return;
+  input.addEventListener('input', renderCompareSearch);
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ const first = list.querySelector('button'); if(first){ e.preventDefault(); first.click(); } }
+    if(e.key === 'Escape' && input.value){ e.stopPropagation(); input.value = ''; renderCompareSearch(); }
+  });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button[data-fig-id]');
+    if(!b || compareList.length >= COMPARE_MAX) return;
+    toggleCompare(+b.dataset.figId);
+    input.value = '';
+    renderCompareSearch();
+    renderCompareModal();
+    input.focus();
+  });
+  // Listen on the inner panel: it stops clicks from reaching the backdrop
+  // (which closes the window), so a listener on the backdrop never fires.
+  (modal.querySelector('.cm-inner') || modal).addEventListener('click', e => {
+    const rm = e.target.closest('.cm-remove');
+    if(rm){
+      e.stopPropagation();
+      const fig = DATA.find(x => x.key === rm.dataset.key);
+      if(fig) toggleCompare(fig.id);
+      if(!compareList.length){ closeCompareModal(); return; }
+      renderCompareModal();
+      renderCompareSearch();
+      return;
+    }
+    const ch = e.target.closest('.cm-chart');
+    if(ch){ e.stopPropagation(); closeCompareModal(); openFigure(ch.dataset.figId); return; }
+    if(e.target.closest('#cm-slot-add')){ e.stopPropagation(); input.focus(); input.scrollIntoView({block: 'center'}); }
+  });
+})();
 function closeCompareModal(){
   const modal = document.getElementById('compare-modal');
   if(!modal) return;
