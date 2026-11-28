@@ -107,6 +107,59 @@ Collectors Edition", and BWFC 10th — Son Goku "Daimatsuri Ver.".
 Every sale added from now on carries `"condition":"new"`. Rows without a
 `condition` field are older sales whose condition was never checked;
 replace them with verified new sales when that figure is next refreshed.
+A row may also carry `"qty"`: eBay's research tool reports one row per
+listing, so a listing that sold several units appears once with its
+average price, its last sale date and the number sold.
+
+## How the site turns sales into a price (since November 2026)
+
+The goal is a price a collector can trust when buying a **new** figure.
+
+1. Only rows with `"condition":"new"` count.
+2. Use the sales from the 90 days before `ebayUpdated`. If that window
+   has fewer than 3 sales, use every confirmed-new sale since
+   1 January 2026 instead (`PRICE_FLOOR_DATE` in `index.html`; move it
+   forward when a new year starts).
+3. The price shown is the **median** (middle sale), not the average, so
+   one freak auction cannot drag it.
+4. One listing counts as at most 3 sales, however many units it sold,
+   and a price needs at least 2 different listings behind it. The same
+   test decides whether the 90-day window has "enough" sales.
+5. The site shows the number of sales and the low-high range under the
+   price, and a "Low confidence" tag when there are fewer than 3 sales
+   or only one listing.
+
+Rules agreed with the site owner on 2026-11-27:
+
+- **Ichibansho is the same product.** A US-release "Ichibansho" box is
+  treated as the same figure as its Ichiban Kuji prize.
+- **Not enough data means no change.** A figure that already has a price
+  is only updated when 3 or more confirmed-new sales from at least 2
+  listings are found. Otherwise its existing price stays as it is (still captioned "Last 3-mo
+  avg") and it goes on a list for the owner to check by hand if needed.
+- A figure with **no** price at all may be shown from 1-2 sales, with the
+  "Low confidence" tag.
+- Prices are the sold price **without shipping**. Listings that move the
+  price into shipping ($40 or more shipping on an item under $300, and
+  the $1-start auction sellers whose titles begin with a code such as
+  "F79 BANDAI") are left out.
+- Within one figure, a listing priced below 0.4x or above 2.5x the middle
+  listing is treated as a mismatch and left out (needs 3+ listings).
+
+## Where the sales come from
+
+eBay's ordinary sold-listings search only reaches back about 90 days and
+hides the real price of "Best offer accepted" sales. Use eBay's research
+tool instead (Seller Hub > Research, the owner's account has it):
+
+`https://www.ebay.com/sh/research?marketplace=EBAY-US&keywords=<words>&dayRange=CUSTOM&startDate=<ms>&endDate=<ms>&conditionId=1000&offset=0&limit=200&tabName=SOLD`
+
+It gives new-condition sales with real sold prices for any date range.
+Search broadly (`dragon ball ichiban`, `dragon ball ichibansho`,
+`dragon ball masterlise`, `super master stars piece`, plus each set's
+name), page through with `offset`, then sort the listings into figures
+by set name, prize letter and character. When a title does not make the
+figure certain, leave the sale out.
 
 `index.html` fetches this file at boot and merges it onto the in-HTML
 catalog. If the fetch fails or the file is empty, the site keeps using
@@ -119,7 +172,8 @@ Standing instructions:
 
 1. Exclude obvious mismatches: lots, multi-figure bundles, broken /
    parts / repair listings, empty-box-only, accessory-only, and any
-   title that doesn't pair "ichiban kuji" with the figure's character.
+   title that doesn't pair "Ichiban Kuji", "Ichibansho" or "Masterlise"
+   with the figure's set or character.
 2. **New figures only.** The site tracks new/sealed prices because used
    prices vary too much with the figure's condition. Search with eBay's
    "New" condition filter (`LH_ItemCondition=1000`) and reject any listing
