@@ -54,13 +54,17 @@ so you always see how stale the feed is across the catalogue.
 {
   "Dragon Ball Memories|LOP|Super Saiyan Blue Vegeta": {
     "ebayHistory": [
-      {"date":"2026-05-12","price":268.99,"title":"...","url":"..."},
-      {"date":"2026-05-13","price":245.00,"title":"...","url":"..."}
+      {"date":"2026-05-12","price":268.99,"title":"...","url":"...","condition":"new"},
+      {"date":"2026-05-13","price":245.00,"title":"...","url":"...","condition":"new"}
     ],
     "ebayUpdated": "2026-05-15"
   }
 }
 ```
+
+Every sale added from now on carries `"condition":"new"`. Rows without a
+`condition` field are older sales whose condition was never checked;
+replace them with verified new sales when that figure is next refreshed.
 
 `index.html` fetches this file at boot and merges it onto the in-HTML
 catalog. If the fetch fails or the file is empty, the site keeps using
@@ -74,10 +78,17 @@ Standing instructions:
 1. Exclude obvious mismatches: lots, multi-figure bundles, broken /
    parts / repair listings, empty-box-only, accessory-only, and any
    title that doesn't pair "ichiban kuji" with the figure's character.
-2. Resolve sale dates to YYYY-MM-DD. Drop anything missing a clear date.
-3. Dedupe by listing URL on every refresh so a re-run is idempotent.
-4. Trim each figure's history to the most recent ~60 sales so the file
+2. **New figures only.** The site tracks new/sealed prices because used
+   prices vary too much with the figure's condition. Search with eBay's
+   "New" condition filter (`LH_ItemCondition=1000`) and reject any listing
+   whose condition or title says used, pre-owned, opened, displayed,
+   loose, no box, or damaged box. If the condition can't be confirmed as
+   new, leave the sale out. Record `"condition":"new"` on every accepted
+   sale.
+3. Resolve sale dates to YYYY-MM-DD. Drop anything missing a clear date.
+4. Dedupe by listing URL on every refresh so a re-run is idempotent.
+5. Trim each figure's history to the most recent ~60 sales so the file
    stays small and the sparkline range stays meaningful.
-5. Report the diff before writing: how many new sales accepted, how
+6. Report the diff before writing: how many new sales accepted, how
    many rejected, with the rejected titles listed so you can sanity-
    check the filter.
