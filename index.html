@@ -102,8 +102,6 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link rel="preconnect" href="https://static.myfigurecollection.net" crossorigin/>
-<link rel="preconnect" href="https://www.kuji-collection.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
 <!-- Preload the Dragon-Ball-styled title font so the hero heading paints
      in the right face on first frame instead of swapping mid-render. -->
@@ -1319,7 +1317,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
 .price-tier-mid{color:var(--white)}
 .price-tier-low{color:#aaa}
  
-/* BBTS column (link + plain-text variants) */
+/* MSRP column (link + plain-text variants) */
 .bbts-link{
   display:inline-block;padding:4px 10px;
   font-family:'Bebas Neue', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;font-size:clamp(17px,0.85vw + 12px,21px);
@@ -1825,9 +1823,9 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
 }
 .footer-link:hover .link-favicon{opacity:1}
 /* Affiliate marker — small orange star after the link text. Used on
-   any link the FTC affiliate-disclosure paragraph below covers (BBTS
-   today; add the is-affiliate class to additional links as they
-   appear). */
+   any link an affiliate-disclosure paragraph covers. No link uses it
+   at present; add the is-affiliate class (and a disclosure paragraph in
+   the footer) if an affiliate link is ever added. */
 .footer-link.is-affiliate::after{
   content:" ★";
   font-size:9px;
@@ -3958,7 +3956,7 @@ tr.set-header:hover .set-badge,
           <th class="sortable" data-col="character">Character <span class="sort-icon" aria-hidden="true"></span></th>
           <th>MFC</th>
           <th class="sortable" data-col="year">Year <span class="sort-icon" aria-hidden="true"></span></th>
-          <th class="sortable" data-col="bbts" style="text-align:right">BBTS / MSRP <span class="sort-icon" aria-hidden="true"></span></th>
+          <th class="sortable" data-col="bbts" style="text-align:right">MSRP <span class="sort-icon" aria-hidden="true"></span></th>
           <th class="sortable" data-col="mercari" style="text-align:right">Mercari JP — Avg <span class="sort-icon" aria-hidden="true"></span></th>
           <th class="sortable" data-col="ebay" style="text-align:right">eBay — Avg <span class="sort-icon" aria-hidden="true"></span></th>
           <th aria-label="Save / own"><img class="copy-icon" src="img/radar.png" alt=""/><img class="copy-icon" src="img/dragonball.png" alt=""/></th>
@@ -4012,7 +4010,6 @@ tr.set-header:hover .set-badge,
   <div class="footer-section">
     <div class="footer-title">Buy Direct</div>
     <div class="footer-links">
-      <a class="footer-link is-affiliate" href="https://www.bigbadtoystore.com/Search?SearchText=ichiban+kuji+dragon+ball&utm_source=advertiser&utm_medium=link+&utm_campaign=Ad+program+&utm_content=matchespeaches" target="_blank" rel="noopener sponsored"><img class="link-favicon" src="favicons/bbts.png" alt="" onerror="this.style.display='none'"/>Big Bad Toy Store</a>
       <a class="footer-link" href="https://www.amazon.com/s?k=ichiban+kuji+dragon+ball" target="_blank" rel="noopener"><img class="link-favicon" src="favicons/amazon.png" alt="" onerror="this.style.display='none'"/>Amazon</a>
       <a class="footer-link" href="https://www.baitme.com/collectibles?p=9" target="_blank" rel="noopener"><img class="link-favicon" src="favicons/baitme.png" alt="" onerror="this.style.display='none'"/>Bait Me</a>
       <a class="footer-link" href="https://jumpichiban.com/en-us" target="_blank" rel="noopener"><img class="link-favicon" src="favicons/jumpichiban.png" alt="" onerror="this.style.display='none'"/>Jump Ichiban</a>
@@ -4104,8 +4101,7 @@ tr.set-header:hover .set-badge,
   </div>
 
   <div class="disclaimer">
-    <p>Mercari Japan and eBay prices are <strong>read-only snapshots</strong> of recent sold-listing averages, not live data. BBTS cells link to the live product page when the figure is currently listed and otherwise show MSRP as plain text; cells without a recorded MSRP are left blank. Reference data originally compiled by Myk; figure-image catalogue courtesy of <a href="https://db-kuji.com" style="color:var(--orange)" target="_blank" rel="noopener">db-kuji.com</a>.</p>
-    <p>Some links on this site (notably to Big Bad Toy Store) are affiliate links. If you click through and make a purchase, MatchesPeaches may earn a small commission at no extra cost to you. This helps support the channel and keeps this tracker free.</p>
+    <p>Mercari Japan and eBay prices are <strong>read-only snapshots</strong> of recent sold-listing averages, not live data. MSRP cells link to a retail product page where one is on file and otherwise show the price as plain text; cells without a recorded MSRP are left blank. Reference data originally compiled by Myk; figure-image catalogue courtesy of <a href="https://db-kuji.com" style="color:var(--orange)" target="_blank" rel="noopener">db-kuji.com</a>.</p>
     <p>Unofficial fan site &mdash; not affiliated with Bandai, BANDAI SPIRITS, BANPRESTO, Toei, Shueisha, or Bird Studio. All character art and trademarks remain &copy; their respective owners. <a href="disclaimer.html" style="color:var(--orange)">Full disclaimer</a> &middot; <a href="privacy.html" style="color:var(--orange)">Privacy policy</a></p>
   </div>
 </footer>
@@ -4373,7 +4369,7 @@ function isGrailFigure(setName, prizeName){
 
  
  
-// User edits store (Mercari JP / eBay / BBTS overrides — local only)
+// User edits store (Mercari JP / eBay / MSRP overrides — local only)
 const userEdits = {}; // {id: {mercari:'', ebay:'', bbts:''}}
 
 // Build slug → set lookup for hash routing (2.2). Also expose the inverse
@@ -4616,11 +4612,6 @@ function ebaySearchUrl(d){
   const q = 'ichiban kuji '+d.set+' '+d.character.replace(/\s*\(.*?\)\s*/g,' ').trim();
   return 'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&LH_Sold=1&LH_Complete=1';
 }
-function bbtsSearchUrl(d){
-  // BBTS site search — finds the live listing if it still exists (sold-out included)
-  const q = 'ichiban kuji '+d.set+' '+d.character.replace(/\s*\(.*?\)\s*/g,' ').trim();
-  return 'https://www.bigbadtoystore.com/Search?SearchText='+encodeURIComponent(q)+'&utm_source=advertiser&utm_medium=link&utm_campaign=Ad+program&utm_content=matchespeaches';
-}
 function buyeeMercariUrl(d){
   // Buyee proxies Mercari Japan listings for buyers outside of Japan. Use the
   // same JP-title-when-available strategy as mercariJpSearchUrl so we hit the
@@ -4634,11 +4625,6 @@ function mercariUsaSearchUrl(d){
   // Mercari USA is English-only, so the romanised set name + character works.
   const q = 'ichiban kuji '+d.set+' '+d.character.replace(/\s*\(.*?\)\s*/g,' ').trim();
   return 'https://www.mercari.com/search/?keyword='+encodeURIComponent(q);
-}
-function bbtsArchiveUrl(d){
-  // Google site-restricted search — reliably surfaces archived/sold-out BBTS pages
-  const q = 'site:bigbadtoystore.com ichiban kuji '+d.set+' '+d.character.replace(/\s*\(.*?\)\s*/g,' ').trim();
-  return 'https://www.google.com/search?q='+encodeURIComponent(q);
 }
 
 // ── 2.6 Currency conversion ───────────────────────────────────────────
@@ -5180,7 +5166,7 @@ function exportCollectionCsv(){
       d.saga || '',
       d.anime || '',
       d.year || '',
-      d.bbts == null ? '' : d.bbts,         // MSRP / BBTS list price (USD)
+      d.bbts == null ? '' : d.bbts,         // MSRP list price (USD)
       d.mercari == null ? '' : d.mercari,   // Mercari Japan 3-mo avg (JPY)
       d.ebay == null ? '' : d.ebay,         // eBay 3-mo avg sold (USD)
       d.id != null ? d.id : '',
@@ -5587,7 +5573,6 @@ function buildFigureCard(d, hideSet){
         <a href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener">Mercari JP ↗</a>
         <a href="${mercariUsaSearchUrl(d)}" target="_blank" rel="noopener">Mercari US ↗</a>
         <a href="${buyeeMercariUrl(d)}" target="_blank" rel="noopener">Buyee ↗</a>
-        <a href="${bbtsSearchUrl(d)}" target="_blank" rel="noopener sponsored">BBTS ↗</a>
         <button class="watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button" aria-pressed="${watchOn}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
         <button class="own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button" aria-pressed="${ownOn}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
         ${ownershipExtrasHtml(d.id)}
@@ -5684,13 +5669,12 @@ function renderTable(){
     const mfcLabel = d.mfcId ? 'MFC ↗' : 'Search ↗';
     const mfcHref = mfcUrl(d);
  
-    // BBTS column — link if listing exists, plain text if MSRP only,
-    // search-button cluster if no original price is on file (live BBTS + Google
-    // site-search for archived/sold-out listings + click-to-enter)
+    // MSRP column — link if a product page is on file, plain text if
+    // MSRP only, empty click-to-enter cell if no price is on file.
     let bbtsCell;
     const userBbts = ed.bbts;
     const bbtsValRaw = userBbts || d.bbts || '';
-    // MSRP / BBTS values are stored in USD, but we render them in the
+    // MSRP values are stored in USD, but we render them in the
     // user's selected display currency (same conversion path used by
     // Mercari and eBay above) so the column matches the currency
     // picker at the top of the page.
@@ -6028,8 +6012,7 @@ function startEdit(e){
 // Now an aria-modal=true dialog with backdrop-click + ESC dismissal,
 // basic focus-trap (Tab cycles through visible buttons), and richer
 // per-figure content inside the modal: MSRP, Mercari ¥, eBay $ in the
-// user's display currency, plus deep-links to MFC, the BBTS listing
-// where one exists, eBay search, Mercari search, and watch/own toggles.
+// user's display currency, plus deep-links to MFC, eBay search, Mercari search, and watch/own toggles.
 let _lastFocusBeforeLightbox = null;
 let _lightboxFigureId = null;
 
@@ -6084,12 +6067,10 @@ function openLightbox(e){
   const watchOn = isWatching(id);
   const ownOn = isOwned(id);
   const cmpOn = isComparing(id);
-  const bbtsActionLink = d.bbtsLink ? `<a href="${esc(d.bbtsLink)}" target="_blank" rel="noopener">BBTS Listing ↗</a>` : '';
   actions.innerHTML = `
     <a href="${mfcUrl(d)}" target="_blank" rel="noopener">MFC ↗</a>
     <a href="${ebaySearchUrl(d)}" target="_blank" rel="noopener">eBay Sold ↗</a>
     <a href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener">Mercari JP ↗</a>
-    ${bbtsActionLink}
     <button type="button" class="lb-watch ${watchOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
     <button type="button" class="lb-own ${ownOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
     ${ownershipExtrasHtml(id)}
@@ -8005,7 +7986,7 @@ window.addEventListener('unhandledrejection', ev => {
 // Manually-bumped on each deploy so visitors see when the static site
 // itself was last refreshed (distinct from the price-data refresh,
 // which comes from DATA's per-prize ebayUpdated / mercariUpdated).
-const SITE_BUILD_DATE = '2026-05-23';
+const SITE_BUILD_DATE = '2026-11-27';
 
 // Populate the footer "Site status" strip: Mercari JP + eBay refresh
 // pills with staleness-tiered dot color, plus the latest set name
