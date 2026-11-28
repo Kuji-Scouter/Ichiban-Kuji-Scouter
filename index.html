@@ -80,7 +80,7 @@
     "priceCurrency": "USD"
   },
   "featureList": [
-    "Live Mercari Japan and eBay 3-month average sold prices",
+    "Mercari Japan averages and eBay typical prices for brand-new figures",
     "MSRP, grail, and Last One Prize tagging",
     "Per-set EV-per-ticket calculator",
     "Wishlist and Collection tracking (local-only, exportable as JSON or CSV)",
@@ -1365,6 +1365,12 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
   display:block;font-size:clamp(9px,0.4vw + 6px,11px);color:#555;
   font-family:'Nunito',sans-serif;letter-spacing:.2px;
   font-weight:600;margin-top:1px;
+}
+.price-lowconf{
+  display:inline-block;margin-top:3px;padding:1px 6px;border-radius:3px;
+  font-family:'Nunito',sans-serif;font-size:clamp(9px,0.4vw + 6px,11px);
+  font-weight:700;letter-spacing:.3px;text-transform:uppercase;
+  color:#e0a030;background:#2a1f05;border:1px solid #5a4410;cursor:help;
 }
 .price-updated-note.price-updated-none{color:#3a3a44;font-style:italic;font-weight:400}
 /* Trend arrow — sits immediately to the left of the price. Up/down get
@@ -4082,7 +4088,7 @@ tr.set-header:hover .set-badge,
           </div>
         </div>
         <div class="legend-notes">
-          <p><strong>Prices</strong>: Mercari Japan and eBay show the rolling 3-month average sold price; MSRP is the original retail. Use the currency picker (top right) to switch USD / JPY / EUR / GBP / AUD. Click <span role="img" aria-label="zoom to marketplace search">🔍</span> next to a price to open a fresh sold-listings search on that marketplace.</p>
+          <p><strong>Prices</strong>: eBay shows the typical price for a <strong>brand-new</strong> figure: the middle sale among confirmed-new eBay sales from the last 3 months, or since January 2026 when fewer than 3 sold recently. Under each price you can see how many sales it rests on and the low&ndash;high range; a &ldquo;Low confidence&rdquo; tag means fewer than 3 sales. Prices still captioned &ldquo;Last 3-mo avg&rdquo; are older estimates that have not been re-checked yet. Mercari Japan shows a 3-month average sold price; MSRP is the original retail. Use the currency picker (top right) to switch USD / JPY / EUR / GBP / AUD. Click <span role="img" aria-label="zoom to marketplace search">🔍</span> next to a price to open a fresh sold-listings search on that marketplace.</p>
           <p><strong>Prize Filter</strong>: LOP shows only Last-One-Prize figures (the consolation prize for the last sealed ticket); Grail shows only the rare-value figures. Toggling both shows the union.</p>
           <p><strong>Set pages</strong>: click any Kuji set name to open a focused page with all its prizes plus an EV-per-ticket calculator comparing average secondary value to average MSRP.</p>
           <p><strong>Backups</strong>: saved Wishlist and Collection data lives in this browser only. Use &darr; Export to back it up as a JSON file; &uarr; Import to restore on another browser.</p>
@@ -5288,6 +5294,21 @@ function trendArrowHtml(history){
   return             '<span class="price-trend price-trend-neutral" aria-label="trend unavailable" title="Insufficient history or trend within ±2%">—</span>';
 }
  
+// Caption under the eBay price. Figures priced from confirmed-new sales
+// (d.ebayStats, set when data/ebay-prices.json is merged) say so and show
+// how many sales and the low-high range; fewer than 3 sales gets a
+// "Low confidence" tag. Everything else keeps the older caption.
+function ebayStatsNoteHtml(d){
+  const st = d && d.ebayStats;
+  if(!st) return '<span class="price-avg-note">Last 3-mo avg (eBay)</span>';
+  const money = v => formatCurrency(convertFromTo(v, 'USD', displayCurrency), displayCurrency);
+  const span = st.window === '3mo' ? 'last 3 mo' : 'since Jan 2026';
+  const range = st.n > 1 && st.hi > st.lo ? ` · ${esc(money(st.lo))}–${esc(money(st.hi))}` : '';
+  const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller, since January 2026. Treat this price as a rough guide.">Low confidence</span>' : '';
+  return `<span class="price-avg-note">Typical new price · ${span}</span>`
+       + `<span class="price-updated-note">${st.n} new sale${st.n === 1 ? '' : 's'}${range}</span>${low}`;
+}
+
 // HTML for the "Last updated: …" line that sits below the existing
 // "Last 3-mo avg" label. Falls back to a neutral em-dash when no
 // timestamp is recorded for that figure-site.
@@ -5737,7 +5758,7 @@ function renderTable(){
     // Chunk 2: 60-day eBay sparkline. ebaySparkSvg() returns '' when
     // there are fewer than 2 in-window points so rows with no history
     // don't sprout an empty box.
-    const ebayCell = `${ebayArrow}${ebayDisplay}${ebaySparkSvg(d.ebayHistory, d.id)}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a><span class="price-avg-note">Last 3-mo avg (eBay)</span>${ebayNativeNote}${updatedNoteHtml(d.ebayUpdated)}`;
+    const ebayCell = `${ebayArrow}${ebayDisplay}${ebaySparkSvg(d.ebayHistory, d.id)}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a>${ebayStatsNoteHtml(d)}${ebayNativeNote}${updatedNoteHtml(d.ebayUpdated)}`;
 
     // 2.1/2.9 actions cell — star + own toggle. Pressing either one
     // updates the in-memory Set, persists to localStorage, and re-renders
@@ -7944,6 +7965,53 @@ function trailing3moAvg(history){
   return Math.round(mean * 100) / 100;
 }
 
+// "Freshest typical price" for CONFIRMED-NEW eBay sales (rows carrying
+// condition:"new" in data/ebay-prices.json).
+//   - Prefer sales from the 90 days before the figure's last refresh.
+//   - If that window holds fewer than 3 sales, widen to every confirmed-new
+//     sale since PRICE_FLOOR_DATE (never further back than that).
+//   - The headline is the MEDIAN (middle sale), so one freak auction can't
+//     drag it. Sale count and low-high range travel with it; fewer than 3
+//     sales is flagged low confidence.
+// A row may carry qty (several sales of one listing, at its average price);
+// one listing counts as at most 3 sales, and a price needs at least 2 listings
+// behind it, so a single seller cannot set the price.
+// Figures with no confirmed-new rows return null and keep their old price.
+const PRICE_FLOOR_DATE = '2026-01-01';
+const PRICE_FRESH_DAYS = 90;
+const PRICE_MIN_SALES  = 3;
+function typicalNewPrice(history, anchorIso){
+  if(!Array.isArray(history)) return null;
+  const floor = Date.parse(PRICE_FLOOR_DATE);
+  const listings = [];
+  history.forEach(r => {
+    if(!r || r.condition !== 'new' || r.price == null || isNaN(+r.price) || typeof r.date !== 'string') return;
+    const t = Date.parse(r.date);
+    if(isNaN(t) || t < floor) return;
+    // one listing counts as 3 sales at most, so a single seller cannot set the price
+    listings.push({price: +r.price, t, q: Math.max(1, Math.min(3, Math.round(+r.qty || 1)))});
+  });
+  if(!listings.length) return null;
+  let anchor = Date.parse(anchorIso || '');
+  if(isNaN(anchor)) anchor = Math.max.apply(null, listings.map(r => r.t));
+  const count = arr => arr.reduce((n, r) => n + r.q, 0);
+  const fresh = listings.filter(r => r.t >= anchor - PRICE_FRESH_DAYS * 864e5);
+  // the recent window needs 3+ sales from at least 2 different listings
+  const isFresh = count(fresh) >= PRICE_MIN_SALES && fresh.length >= 2;
+  const use = isFresh ? fresh : listings;
+  const p = [];
+  use.forEach(r => { for(let i = 0; i < r.q; i++) p.push(r.price); });
+  p.sort((a, b) => a - b);
+  const mid = p.length >> 1;
+  const median = p.length % 2 ? p[mid] : (p[mid - 1] + p[mid]) / 2;
+  return {
+    price: Math.round(median * 100) / 100,
+    n: p.length, lo: p[0], hi: p[p.length - 1],
+    window: isFresh ? '3mo' : 'ytd',
+    low: p.length < PRICE_MIN_SALES || use.length < 2
+  };
+}
+
 fetch('data/ebay-prices.json', {cache: 'no-cache'})
   .then(r => r.ok ? r.json() : null)
   .then(prices => {
@@ -7960,8 +8028,15 @@ fetch('data/ebay-prices.json', {cache: 'no-cache'})
       // captioned "Last 3-mo avg", so one unusually high or low bid was shown
       // to collectors as an average — often 2-3x off the real figure.
       if(Array.isArray(payload.ebayHistory) && payload.ebayHistory.length){
-        const avg = trailing3moAvg(payload.ebayHistory);
-        if(avg != null) d.ebay = avg;
+        const tp = typicalNewPrice(payload.ebayHistory, payload.ebayUpdated);
+        if(tp){
+          d.ebay = tp.price;
+          d.ebayStats = tp;
+        } else {
+          // No confirmed-new sales on file: keep the older trailing average.
+          const avg = trailing3moAvg(payload.ebayHistory);
+          if(avg != null) d.ebay = avg;
+        }
       }
       merged++;
     });
