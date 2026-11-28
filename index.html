@@ -4088,7 +4088,7 @@ tr.set-header:hover .set-badge,
           </div>
         </div>
         <div class="legend-notes">
-          <p><strong>Prices</strong>: eBay shows the typical price for a <strong>brand-new</strong> figure: the middle sale among confirmed-new eBay sales from the last 3 months, or since January 2026 when fewer than 3 sold recently. Under each price you can see how many sales it rests on and the low&ndash;high range; a &ldquo;Low confidence&rdquo; tag means fewer than 3 sales. Prices still captioned &ldquo;Last 3-mo avg&rdquo; are older estimates that have not been re-checked yet. Mercari Japan works the same way, from brand-new (&ldquo;new, unused&rdquo;) sold listings in yen, and is usually well below eBay because it is the domestic Japanese price before export costs. MSRP is the original retail. Use the currency picker (top right) to switch USD / JPY / EUR / GBP / AUD. Click <span role="img" aria-label="zoom to marketplace search">🔍</span> next to a price to open a fresh sold-listings search on that marketplace.</p>
+          <p><strong>Prices</strong>: eBay shows the typical price for a <strong>brand-new</strong> figure: the middle sale among confirmed-new eBay sales from the last 3 months. When too few sold recently it uses sales since January 2026, and for rarely-sold figures since January 2025; the caption under the price says which. Under each price you can see how many sales it rests on and the low&ndash;high range; a &ldquo;Low confidence&rdquo; tag means fewer than 3 sales. Prices still captioned &ldquo;Last 3-mo avg&rdquo; are older estimates that have not been re-checked yet. Mercari Japan works the same way, from brand-new (&ldquo;new, unused&rdquo;) sold listings in yen, and is usually well below eBay because it is the domestic Japanese price before export costs. MSRP is the original retail. Use the currency picker (top right) to switch USD / JPY / EUR / GBP / AUD. Click <span role="img" aria-label="zoom to marketplace search">🔍</span> next to a price to open a fresh sold-listings search on that marketplace.</p>
           <p><strong>Prize Filter</strong>: LOP shows only Last-One-Prize figures (the consolation prize for the last sealed ticket); Grail shows only the rare-value figures. Toggling both shows the union.</p>
           <p><strong>Set pages</strong>: click any Kuji set name to open a focused page with all its prizes plus an EV-per-ticket calculator comparing average secondary value to average MSRP.</p>
           <p><strong>Backups</strong>: saved Wishlist and Collection data lives in this browser only. Use &darr; Export to back it up as a JSON file; &uarr; Import to restore on another browser.</p>
@@ -5301,9 +5301,9 @@ function trendArrowHtml(history){
 function priceStatsNoteHtml(st, fromCurrency, fallbackLabel){
   if(!st) return `<span class="price-avg-note">${fallbackLabel}</span>`;
   const money = v => formatCurrency(convertFromTo(v, fromCurrency, displayCurrency), displayCurrency);
-  const span = st.window === '3mo' ? 'last 3 mo' : 'since Jan 2026';
+  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : 'since 2025';
   const range = st.n > 1 && st.hi > st.lo ? ` · ${esc(money(st.lo))}–${esc(money(st.hi))}` : '';
-  const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller, since January 2026. Treat this price as a rough guide.">Low confidence</span>' : '';
+  const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
   return `<span class="price-avg-note">Typical new price · ${span}</span>`
        + `<span class="price-updated-note">${st.n} new sale${st.n === 1 ? '' : 's'}${range}</span>${low}`;
 }
@@ -7972,17 +7972,19 @@ function trailing3moAvg(history){
 
 // "Freshest typical price" for CONFIRMED-NEW eBay sales (rows carrying
 // condition:"new" in data/ebay-prices.json).
-//   - Prefer sales from the 90 days before the figure's last refresh.
-//   - If that window holds fewer than 3 sales, widen to every confirmed-new
-//     sale since PRICE_FLOOR_DATE (never further back than that).
+//   - Prefer sales from the 90 days before the figure's last refresh
+//     (needs 5+ sales from 3+ listings).
+//   - Otherwise use this year's sales (3+ sales from 2+ listings).
+//   - Otherwise use every confirmed-new sale since PRICE_FLOOR_DATE.
 //   - The headline is the MEDIAN (middle sale), so one freak auction can't
-//     drag it. Sale count and low-high range travel with it; fewer than 3
-//     sales is flagged low confidence.
+//     drag it. Sale count, low-high range and the window used are shown;
+//     fewer than 3 sales, or a single listing, is flagged low confidence.
 // A row may carry qty (several sales of one listing, at its average price);
 // one listing counts as at most 3 sales, and a price needs at least 2 listings
 // behind it, so a single seller cannot set the price.
 // Figures with no confirmed-new rows return null and keep their old price.
-const PRICE_FLOOR_DATE = '2026-01-01';
+const PRICE_FLOOR_DATE = '2025-01-01';   // never look further back than this
+const PRICE_YEAR_START = '2026-01-01';   // "this year" window
 const PRICE_FRESH_DAYS = 90;
 const PRICE_MIN_SALES  = 3;
 function typicalNewPrice(history, anchorIso){
@@ -8000,10 +8002,14 @@ function typicalNewPrice(history, anchorIso){
   let anchor = Date.parse(anchorIso || '');
   if(isNaN(anchor)) anchor = Math.max.apply(null, listings.map(r => r.t));
   const count = arr => arr.reduce((n, r) => n + r.q, 0);
+  // 1) last 90 days, if it holds 5+ sales from 3+ listings
+  // 2) otherwise this year, if it holds 3+ sales from 2+ listings
+  // 3) otherwise everything since PRICE_FLOOR_DATE
   const fresh = listings.filter(r => r.t >= anchor - PRICE_FRESH_DAYS * 864e5);
-  // the recent window needs 3+ sales from at least 2 different listings
-  const isFresh = count(fresh) >= PRICE_MIN_SALES && fresh.length >= 2;
-  const use = isFresh ? fresh : listings;
+  const year  = listings.filter(r => r.t >= Date.parse(PRICE_YEAR_START));
+  let use = listings, win = 'y25';
+  if(count(fresh) >= 5 && fresh.length >= 3){ use = fresh; win = '3mo'; }
+  else if(count(year) >= PRICE_MIN_SALES && year.length >= 2){ use = year; win = 'ytd'; }
   const p = [];
   use.forEach(r => { for(let i = 0; i < r.q; i++) p.push(r.price); });
   p.sort((a, b) => a - b);
@@ -8012,7 +8018,7 @@ function typicalNewPrice(history, anchorIso){
   return {
     price: Math.round(median * 100) / 100,
     n: p.length, lo: p[0], hi: p[p.length - 1],
-    window: isFresh ? '3mo' : 'ytd',
+    window: win,
     low: p.length < PRICE_MIN_SALES || use.length < 2
   };
 }
