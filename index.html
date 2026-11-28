@@ -2774,7 +2774,7 @@ tr.set-header:hover .set-badge,
      • Wishlist priority + target editor (lightbox)
      • Set completion progress panel
      • Now-in-range panel
-     • Per-figure 60-day eBay sparkline
+     • Per-figure sales sparkline (monthly typical price)
      • Persistent compare bottom bar + side-by-side modal
    Self-contained block. Reverting any single feature is one contiguous
    diff hunk to delete here + the matching block in the main script.
@@ -3234,10 +3234,9 @@ tr.set-header:hover .set-badge,
   .sc-chip{padding:5px 12px;font-size:12px}
 }
 
-/* ── eBay 60-day sparkline ──
-   Inline SVG sized to fit inside the existing eBay column without
-   reflowing the layout. Renders only when there are ≥2 history points
-   in the last 60 days. */
+/* ── Row sparkline (monthly typical price) ──
+   Inline SVG that sits beside the price in the Mercari and eBay cells.
+   Renders only when there is enough sales history for a trend line. */
 .sparkline{
   display:inline-block;vertical-align:middle;
   width:72px;height:20px;margin-left:6px;
@@ -3267,7 +3266,7 @@ tr.set-header:hover .set-badge,
   display:block;margin:3px 0 0;width:100%;height:18px;
 }
 
-/* Clickable sparkline — when ebaySparkSvg() is called with a figure id,
+/* Clickable sparkline — when salesSparkSvg() is called with a figure id,
    it adds data-fig-id and a role=button so the row sparkline becomes an
    alternate entry point into the lightbox chart. */
 .sparkline[data-fig-id]{
@@ -3417,6 +3416,185 @@ tr.set-header:hover .set-badge,
   .lc-stat{padding:3px 8px;min-width:56px}
   .lc-stat .lc-stat-value{font-size:14px}
   .lc-annot-label{display:none}
+}
+
+/* ══ 2026-11 pass: sales chart v2, readable stat tiles, livelier logo,
+      table that fits its container ══
+   Kept in one block, after the rules it overrides, so it can be read
+   (or removed) as a unit. */
+
+/* ── Sales chart (lightbox) ── */
+.lightbox-chart{width:min(720px, 92vw)}
+.lc-head{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 4px 8px}
+.lc-head .lc-range{margin:0}
+.lc-title{font-family:'Bebas Neue', system-ui, sans-serif;font-size:17px;letter-spacing:.8px;color:var(--white)}
+.lc-title span{
+  font-family:'Nunito', system-ui, sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.4px;text-transform:uppercase;color:var(--grey);margin-left:6px;
+}
+.lc-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 4px 8px}
+.lc-key{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+  border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;
+  color:var(--white);font:700 12px 'Nunito', system-ui, sans-serif;
+}
+button.lc-key{cursor:pointer;min-height:28px}
+button.lc-key:hover{border-color:rgba(255,255,255,.45)}
+button.lc-key:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.lc-key.is-off{opacity:.45}
+.lc-key.is-off span:first-of-type{text-decoration:line-through}
+.lc-key-n{color:var(--grey);font-weight:600}
+.lc-key-mark{flex-shrink:0}
+.lc-legend-note{flex-basis:100%;font-size:11px;line-height:1.4;color:var(--grey);text-align:left}
+.lightbox-chart svg.lc-svg{max-width:720px;margin:0 auto}
+.lc-axis-label{font-size:11px}
+.lc-dot{stroke:#12121a;stroke-width:1.5}
+.lc-med{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.lc-typ{stroke-width:1.2;stroke-dasharray:5 4;opacity:.8}
+.lc-typ-label{
+  fill:#c9c9d6;font-size:11px;font-weight:700;
+  paint-order:stroke;stroke:#12121a;stroke-width:3px;stroke-linejoin:round;
+}
+.lc-hl{fill:none;stroke-width:2;opacity:0;pointer-events:none}
+.lc-hl.is-visible{opacity:1}
+.lc-hit{touch-action:pan-y}
+.lc-stats{align-items:stretch}
+.lc-stat{justify-content:flex-start}
+.lc-stat .lc-stat-sub{
+  font-size:10.5px;line-height:1.3;color:var(--grey);margin-top:2px;
+  text-align:center;max-width:200px;
+}
+.lc-sales-title{
+  margin:10px 4px 2px;text-align:left;
+  font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--grey);
+}
+.lc-sales-title span{font-weight:600;letter-spacing:.2px;text-transform:none}
+.lc-sales{list-style:none;margin:0 4px 2px;padding:0;text-align:left}
+.lc-sales li{
+  display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;
+  padding:7px 2px;border-top:1px solid rgba(255,255,255,.08);
+  font-size:12.5px;color:var(--white);
+}
+.lc-sale-date{color:#c9c9d6;min-width:86px}
+.lc-sale-mkt{color:var(--grey)}
+.lc-sale-price{margin-left:auto;font-weight:800}
+.lc-sale-native{color:var(--grey);font-weight:600;margin-left:4px}
+.lc-sale-link{color:var(--accent-cyan);font-weight:700;text-decoration:none;white-space:nowrap}
+.lc-sale-link:hover{text-decoration:underline}
+.lc-sale-title{order:9;flex-basis:100%;padding-left:22px;font-size:11px;line-height:1.35;color:var(--grey);overflow-wrap:anywhere}
+.lc-empty{padding:16px 12px;text-align:center;font-size:12.5px;line-height:1.5;color:var(--grey)}
+.chart-tooltip{white-space:normal;width:max-content;max-width:240px;text-align:left}
+.figure-card .fc-grid .v .fc-note{
+  display:block;margin-top:2px;font-family:'Nunito', system-ui, sans-serif;
+  font-size:10.5px;font-weight:600;letter-spacing:.2px;line-height:1.3;color:#8b8b98;
+}
+.figure-card .fc-grid .v .price-lowconf{font-size:9.5px}
+.chart-tooltip.is-below{transform:translate(-50%, 14px)}
+.chart-tooltip .ct-title{font-size:11px;line-height:1.35;color:#c9c9d6;margin-top:3px}
+.chart-tooltip .ct-date{margin-top:1px}
+
+/* ── Table: fit the container instead of spilling off the right edge ──
+   Same columns, same rows. Long prize names and the price cell's extras
+   now wrap inside their own cell rather than forcing the whole table
+   wider than the screen. */
+table{min-width:920px}
+.col-prize{white-space:normal;min-width:72px;max-width:150px;overflow-wrap:break-word}
+.col-price-cell .price-main{white-space:nowrap}
+.col-price-cell .sparkline{margin-left:4px}
+/* Below 1440px there isn't room for everything on one line: the price
+   cells may wrap, the sparkline drops under the price, and cell padding
+   tightens, so the eBay column and the save/own buttons stay on screen. */
+@media(max-width:1439px){
+  #main-table thead th,#main-table tbody td{padding-left:6px;padding-right:6px}
+  .col-price-cell{white-space:normal;min-width:164px}
+  .col-price-cell .sparkline{display:block;margin:4px 0 2px auto}
+}
+@media(max-width:1150px){
+  #main-table thead th,#main-table tbody td{padding-left:4px;padding-right:4px}
+  .col-thumb{width:64px;min-width:64px}
+  .thumb-box{width:56px;height:56px}
+  .col-set{max-width:170px}
+  .col-char{max-width:150px}
+  .col-actions{width:86px;min-width:86px}
+  .col-price-cell{min-width:132px}
+  .col-prize{min-width:58px}
+  .col-mfc a,.bbts-link{padding:4px 6px}
+  thead th{letter-spacing:.6px}
+  .fig-action-btn{width:26px;height:26px;margin:0}
+}
+.price-avg-note{color:#8b8b98}
+.price-updated-note{color:#767684}
+.price-updated-note.price-updated-none{color:#4a4a56}
+
+/* ── Stat tiles: numbers first ──
+   The scouter artwork stays, but sits further back: a darker scrim under
+   the text, larger figures, and a dark edge on every glyph so the yellow
+   never has to compete with a yellow-green screencap behind it. */
+.stat-card::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 85% 95% at 50% 55%, rgba(3,8,5,.82) 0%, rgba(3,8,5,.66) 55%, rgba(3,8,5,.3) 100%);
+}
+.stat-card .stat-char{opacity:.2}
+.stat-card{display:flex;flex-direction:column;justify-content:center;min-height:clamp(84px,7vw,118px)}
+.stat-label{
+  font-size:clamp(11px,0.6vw + 7px,14px);color:#f1f8f1;letter-spacing:1.6px;
+  text-shadow:0 1px 2px #000, 0 0 6px rgba(0,0,0,.9);
+}
+.stat-value{
+  font-size:clamp(30px,1.9vw + 16px,48px);line-height:1.1;margin-top:3px;color:#ffd21f;
+  text-shadow:0 2px 0 rgba(0,0,0,.95), 0 0 3px #000, 0 0 12px rgba(0,0,0,.85), 0 0 16px rgba(255,196,0,.3);
+  overflow-wrap:anywhere;
+}
+.stat-sub{
+  font-size:clamp(12px,0.5vw + 8px,14px);font-weight:700;color:#eef6ee;line-height:1.25;margin-top:2px;
+  text-shadow:0 1px 2px #000, 0 0 6px rgba(0,0,0,.9);
+  overflow-wrap:anywhere;
+}
+@media(max-width:700px){
+  .stat-card .stat-char{opacity:.26}
+}
+@media(max-width:600px){
+  #stats-bar{display:grid;grid-template-columns:1fr 1fr}
+  .stat-card{min-width:0;max-width:none;padding:10px 8px;min-height:86px}
+  .stat-value{font-size:30px}
+}
+
+/* ── Hero: scouter, title and dragon ball in motion ──
+   Letters drop in once, then a small wave runs along the title every few
+   seconds; the scouter hovers with a green lens glow; the dragon ball
+   spins faster and pulses. All of it is skipped for visitors who ask
+   their device for reduced motion. */
+@media (prefers-reduced-motion: no-preference){
+  .hero-logo{animation:heroScouter 4.5s ease-in-out infinite;transform-origin:60% 60%}
+  @keyframes heroScouter{
+    0%,100%{transform:translateY(0) rotate(0deg);filter:drop-shadow(0 0 18px rgba(255,107,0,.35))}
+    50%    {transform:translateY(-7px) rotate(-2deg);filter:drop-shadow(0 0 26px rgba(110,255,140,.6))}
+  }
+  #hero h1 .db-letter{
+    animation:heroLetterIn .55s cubic-bezier(.2,1.5,.4,1) both, heroLetterWave 5.5s ease-in-out infinite;
+    animation-delay:calc(var(--i, 0) * 45ms), calc(1.4s + var(--i, 0) * 75ms);
+  }
+  @keyframes heroLetterIn{
+    0%  {opacity:0;transform:translateY(-.55em) scale(1.3)}
+    100%{opacity:1;transform:translateY(0) scale(1)}
+  }
+  @keyframes heroLetterWave{
+    0%,14%,100%{translate:0 0}
+    7%         {translate:0 -.09em}
+  }
+  .db-letter-ball .db-ball-anim{animation:heroBallPulse 2.4s ease-in-out infinite}
+  @keyframes heroBallPulse{
+    0%,100%{box-shadow:0 0 0 rgba(255,170,0,0);scale:1}
+    50%    {box-shadow:0 0 .22em rgba(255,170,0,.9), 0 0 .5em rgba(255,120,0,.45);scale:1.08}
+  }
+  .db-letter-ball .db-ball-frame{animation-duration:2.5s}
+  .db-letter-ball .db-ball-frame:nth-child(1){animation-delay:0s}
+  .db-letter-ball .db-ball-frame:nth-child(2){animation-delay:.5s}
+  .db-letter-ball .db-ball-frame:nth-child(3){animation-delay:1s}
+  .db-letter-ball .db-ball-frame:nth-child(4){animation-delay:1.5s}
+  .db-letter-ball .db-ball-frame:nth-child(5){animation-delay:2s}
+  #hero p{animation:heroSubIn .7s ease-out .9s both}
+  @keyframes heroSubIn{from{opacity:0;letter-spacing:6px}to{opacity:1;letter-spacing:2px}}
 }
 
 /* ── Compare: persistent bottom bar + side-by-side modal ── */
@@ -3664,6 +3842,7 @@ tr.set-header:hover .set-badge,
       +   '<img class="db-ball-frame" src="img/art-ball-frame-5.jpg" alt="" decoding="async">'
       + '</span>';
       var words = document.querySelectorAll('#hero-heading .hero-title-text > span');
+      var li = 0;   // running letter index, drives the staggered entrance
       words.forEach(function(word){
         var text = word.textContent;
         var isScouter = text === 'SCOUTER';
@@ -3673,9 +3852,9 @@ tr.set-header:hover .set-badge,
           if(c === ' '){
             out += ' ';
           } else if(c === 'O' && isScouter){
-            out += '<span class="db-letter db-letter-ball" aria-label="O">' + BALL_SVG + '</span>';
+            out += '<span class="db-letter db-letter-ball" style="--i:' + (li++) + '" aria-label="O">' + BALL_SVG + '</span>';
           } else {
-            out += '<span class="db-letter">' + c + '</span>';
+            out += '<span class="db-letter" style="--i:' + (li++) + '">' + c + '</span>';
           }
         }
         word.innerHTML = out;
@@ -4055,11 +4234,11 @@ tr.set-header:hover .set-badge,
             <h4>Trend arrows</h4>
             <dl>
               <dt><span class="legend-up" role="img" aria-label="upward trend">&#9650;</span></dt>
-              <dd>30-day avg &ge; +2% vs prior 60-day avg</dd>
+              <dd>typical new price over the last 3 months is 8%+ higher than in the 3 months before</dd>
               <dt><span class="legend-down" role="img" aria-label="downward trend">&#9660;</span></dt>
-              <dd>30-day avg &le; -2% vs prior 60-day avg</dd>
+              <dd>typical new price over the last 3 months is 8%+ lower than in the 3 months before</dd>
               <dt><span class="legend-flat" role="img" aria-label="flat trend">&mdash;</span></dt>
-              <dd>flat or insufficient history</dd>
+              <dd>steady, or fewer than 3 sales in either 3-month period</dd>
             </dl>
           </div>
           <div class="legend-grid">
@@ -5240,58 +5419,25 @@ function formatUpdatedDate(iso){
   return d.toLocaleDateString('en-US', {year:'numeric', month:'short', day:'numeric'});
 }
  
-// Compute a trend direction for a per-site sales history.
-// Approach: compare the average price in the most recent 30-day window
-// against the average price in the prior 60-day window (i.e. the rest of
-// the trailing 90 days). Returns:
-//   'up'      — recent avg is ≥ +TREND_FLAT_PCT vs prior avg
-//   'down'    — recent avg is ≤ -TREND_FLAT_PCT vs prior avg
-//   'neutral' — flat OR insufficient data (see thresholds)
-//
-// We picked recent-vs-prior windowed averaging over a linear-regression
-// slope because the figure data is sparse and irregular: a few high-value
-// outliers inside a small sample destabilise a slope estimator far more
-// than they perturb a 30/60-day mean. The windowed approach also matches
-// the "Last 3-mo avg" framing already on the card.
-const TREND_RECENT_DAYS = 30;
-const TREND_WINDOW_DAYS = 90;
-const TREND_FLAT_PCT    = 0.02;  // ±2% counts as flat
-const TREND_MIN_SAMPLES = 4;     // fewer than this → neutral
- 
-function computeTrend(history){
-  if(!Array.isArray(history) || history.length < TREND_MIN_SAMPLES) return 'neutral';
-  const now = Date.now();
-  const cutoffWindow = now - TREND_WINDOW_DAYS * 86400000;
-  const cutoffRecent = now - TREND_RECENT_DAYS * 86400000;
-  let recentSum = 0, recentN = 0, priorSum = 0, priorN = 0;
-  for(const sample of history){
-    if(!sample || sample.price == null || !sample.date) continue;
-    const t = new Date(sample.date).getTime();
-    if(isNaN(t) || t < cutoffWindow) continue;
-    const p = +sample.price;
-    if(!isFinite(p)) continue;
-    if(t >= cutoffRecent){ recentSum += p; recentN++; }
-    else                 { priorSum  += p; priorN++; }
-  }
-  // Need at least one sample in each window AND TREND_MIN_SAMPLES total.
-  if(recentN === 0 || priorN === 0) return 'neutral';
-  if(recentN + priorN < TREND_MIN_SAMPLES) return 'neutral';
-  const recentAvg = recentSum / recentN;
-  const priorAvg  = priorSum  / priorN;
-  if(priorAvg <= 0) return 'neutral';
-  const delta = (recentAvg - priorAvg) / priorAvg;
-  if(Math.abs(delta) < TREND_FLAT_PCT) return 'neutral';
-  return delta > 0 ? 'up' : 'down';
+// Trend direction for one marketplace ('ebay' or 'mercari'): 'up', 'down'
+// or 'neutral'. Uses the same confirmed brand-new sales as the price and
+// the chart: the median of the last 90 days against the median of the 90
+// days before. Medians rather than means because the data is sparse and
+// one outlier in a small sample would otherwise flip the arrow.
+// (Windows and thresholds live with salesTrend(), further down.)
+function computeTrend(d, market){
+  const tr = salesTrend(d, market);
+  return !tr || tr.dir === 'flat' ? 'neutral' : tr.dir;
 }
  
 // HTML for the directional arrow that sits immediately to the LEFT of the
 // price. Always rendered (even in the neutral case) so columns stay
 // aligned across the whole table.
-function trendArrowHtml(history){
-  const t = computeTrend(history);
-  if(t === 'up')   return '<span class="price-trend price-trend-up"   aria-label="trending up"  title="Recent 30-day avg is higher than prior 60-day avg">▲</span>';
-  if(t === 'down') return '<span class="price-trend price-trend-down" aria-label="trending down" title="Recent 30-day avg is lower than prior 60-day avg">▼</span>';
-  return             '<span class="price-trend price-trend-neutral" aria-label="trend unavailable" title="Insufficient history or trend within ±2%">—</span>';
+function trendArrowHtml(d, market){
+  const t = computeTrend(d, market);
+  if(t === 'up')   return '<span class="price-trend price-trend-up"   aria-label="trending up"  title="Typical price over the last 3 months is higher than in the 3 months before">▲</span>';
+  if(t === 'down') return '<span class="price-trend price-trend-down" aria-label="trending down" title="Typical price over the last 3 months is lower than in the 3 months before">▼</span>';
+  return             '<span class="price-trend price-trend-neutral" aria-label="no clear trend" title="Steady, or not enough recent sales to call a trend">—</span>';
 }
  
 // Caption under the eBay price. Figures priced from confirmed-new sales
@@ -5304,8 +5450,16 @@ function priceStatsNoteHtml(st, fromCurrency, fallbackLabel){
   const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : 'since 2025';
   const range = st.n > 1 && st.hi > st.lo ? ` · ${esc(money(st.lo))}–${esc(money(st.hi))}` : '';
   const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
-  return `<span class="price-avg-note">Typical new price · ${span}</span>`
+  return `<span class="price-avg-note">Typical new · ${span}</span>`
        + `<span class="price-updated-note">${st.n} new sale${st.n === 1 ? '' : 's'}${range}</span>${low}`;
+}
+// Phone-card version of the caption: sale count and window on one short
+// line, plus the same "Low confidence" tag the table shows.
+function cardStatsNoteHtml(st){
+  if(!st) return '';
+  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : 'since 2025';
+  const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
+  return `<span class="fc-note">${st.n} new sale${st.n === 1 ? '' : 's'} · ${span}</span>${low}`;
 }
 function ebayStatsNoteHtml(d){
   return priceStatsNoteHtml(d && d.ebayStats, 'USD', 'Last 3-mo avg (eBay)');
@@ -5566,10 +5720,10 @@ function buildFigureCard(d, hideSet){
 
   const mNative = (ed.mercari || d.mercari) || null;
   const mDisp = mNative ? formatCurrency(convertFromTo(+mNative, 'JPY', displayCurrency), displayCurrency) : '—';
-  const mTrend = computeTrend(d.mercariHistory);
+  const mTrend = computeTrend(d, 'mercari');
   const eNative = (ed.ebay || d.ebay) || null;
   const eDisp = eNative ? formatCurrency(convertFromTo(+eNative, 'USD', displayCurrency), displayCurrency) : '—';
-  const eTrend = computeTrend(d.ebayHistory);
+  const eTrend = computeTrend(d, 'ebay');
   const msrpRaw = ed.bbts || d.bbts || null;
   const msrpDisp = msrpRaw ? formatCurrency(convertFromTo(+msrpRaw, 'USD', displayCurrency), displayCurrency) : '—';
 
@@ -5590,8 +5744,8 @@ function buildFigureCard(d, hideSet){
       <div class="fc-grid">
         <div><div class="k">MSRP</div><div class="v">${msrpDisp}</div></div>
         <div><div class="k">Year</div><div class="v">${d.year}</div></div>
-        <div><div class="k">Mercari ${mTrend==='up'?'▲':mTrend==='down'?'▼':''}</div><div class="v ${mTrend==='up'?'up':mTrend==='down'?'down':''}">${mDisp}</div></div>
-        <div><div class="k">eBay ${eTrend==='up'?'▲':eTrend==='down'?'▼':''}</div><div class="v ${eTrend==='up'?'up':eTrend==='down'?'down':''}">${eDisp}${ebaySparkSvg(d.ebayHistory, d.id)}</div></div>
+        <div><div class="k">Mercari ${mTrend==='up'?'▲':mTrend==='down'?'▼':''}</div><div class="v ${mTrend==='up'?'up':mTrend==='down'?'down':''}">${mDisp}${salesSparkSvg(d, 'mercari', d.id)}${cardStatsNoteHtml(d.mercariStats)}</div></div>
+        <div><div class="k">eBay ${eTrend==='up'?'▲':eTrend==='down'?'▼':''}</div><div class="v ${eTrend==='up'?'up':eTrend==='down'?'down':''}">${eDisp}${salesSparkSvg(d, 'ebay', d.id)}${cardStatsNoteHtml(d.ebayStats)}</div></div>
       </div>
       <div class="fc-actions">
         <a href="${mfcUrl(d)}" target="_blank" rel="noopener">MFC ↗</a>
@@ -5727,8 +5881,8 @@ function renderTable(){
     const mercariNative = mercariValRaw ? Number(mercariValRaw) : null;
     const mercariConverted = mercariNative != null
       ? convertFromTo(mercariNative, 'JPY', displayCurrency) : null;
-    const mercariTrend = computeTrend(d.mercariHistory);
-    const mercariArrow = trendArrowHtml(d.mercariHistory);
+    const mercariTrend = computeTrend(d, 'mercari');
+    const mercariArrow = trendArrowHtml(d, 'mercari');
     const mercariColorClass = mercariTrend === 'up' ? 'price-text-up'
                             : mercariTrend === 'down' ? 'price-text-down'
                             : 'price-text-neutral';
@@ -5740,7 +5894,7 @@ function renderTable(){
     const mercariNativeNote = mercariNative != null && displayCurrency !== 'JPY'
       ? `<span class="price-avg-note" style="opacity:.7">≈ ¥${mercariNative.toLocaleString()}</span>` : '';
     const mercariSearchBtn = `<a class="price-search-btn" title="Search Mercari Japan (sold listings)" href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search Mercari Japan for ${esc(d.character)}">🔍</a>`;
-    const mercariCell = `${mercariArrow}${mercariDisplay}${mercariSearchBtn}${mercariStatsNoteHtml(d)}${mercariNativeNote}${updatedNoteHtml(d.mercariUpdated)}`;
+    const mercariCell = `<span class="price-main">${mercariArrow}${mercariDisplay}${mercariSearchBtn}</span>${salesSparkSvg(d, 'mercari', d.id)}${mercariStatsNoteHtml(d)}${mercariNativeNote}${updatedNoteHtml(d.mercariUpdated)}`;
 
     // eBay — directional arrow + avg price + 🔍 search button + per-site refresh timestamp.
     // 2.6: same currency-conversion treatment as Mercari above.
@@ -5748,8 +5902,8 @@ function renderTable(){
     const ebayNative = ebayValRaw ? Number(ebayValRaw) : null;
     const ebayConverted = ebayNative != null
       ? convertFromTo(ebayNative, 'USD', displayCurrency) : null;
-    const ebayTrend = computeTrend(d.ebayHistory);
-    const ebayArrow = trendArrowHtml(d.ebayHistory);
+    const ebayTrend = computeTrend(d, 'ebay');
+    const ebayArrow = trendArrowHtml(d, 'ebay');
     const ebayColorClass = ebayTrend === 'up' ? 'price-text-up'
                          : ebayTrend === 'down' ? 'price-text-down'
                          : 'price-text-neutral';
@@ -5760,10 +5914,10 @@ function renderTable(){
       : `<span class="price-display placeholder" data-id="${d.id}" data-field="ebay">${esc(ebayPlaceholder)}</span>`;
     const ebayNativeNote = ebayNative != null && displayCurrency !== 'USD'
       ? `<span class="price-avg-note" style="opacity:.7">≈ $${ebayNative.toLocaleString()}</span>` : '';
-    // Chunk 2: 60-day eBay sparkline. ebaySparkSvg() returns '' when
+    // Chunk 2: sales sparkline. salesSparkSvg() returns '' when
     // there are fewer than 2 in-window points so rows with no history
     // don't sprout an empty box.
-    const ebayCell = `${ebayArrow}${ebayDisplay}${ebaySparkSvg(d.ebayHistory, d.id)}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a>${ebayStatsNoteHtml(d)}${ebayNativeNote}${updatedNoteHtml(d.ebayUpdated)}`;
+    const ebayCell = `<span class="price-main">${ebayArrow}${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${salesSparkSvg(d, 'ebay', d.id)}${ebayStatsNoteHtml(d)}${ebayNativeNote}${updatedNoteHtml(d.ebayUpdated)}`;
 
     // 2.1/2.9 actions cell — star + own toggle. Pressing either one
     // updates the in-memory Set, persists to localStorage, and re-renders
@@ -6088,7 +6242,7 @@ function openLightbox(e){
     <div class="lightbox-stat"><div class="ls-label">Year</div><div class="ls-value">${d.year}</div></div>
   `;
 
-  renderLightboxChart(id, d.ebayHistory);
+  renderLightboxChart(id, d);
 
   const watchOn = isWatching(id);
   const ownOn = isOwned(id);
@@ -6772,427 +6926,485 @@ document.querySelector('label[for="import-data-input"]').addEventListener('keydo
 
 /* ════════════════════════════════════════════════════════════════════════
    CHUNK 2: FEATURES — sparklines / set-completion / compare
-   Defines: ebaySparkSvg, isComparing/toggleCompare, renderCompareBar,
+   Defines: salesSparkSvg, isComparing/toggleCompare, renderCompareBar,
    openCompareModal/closeCompareModal, renderSetCompletion,
    updateCollectorPanelsVisibility. Wires event listeners and runs
    initial renders.
    ════════════════════════════════════════════════════════════════════════ */
 
-// ── 60-day eBay sparkline ──
-// Reads d.ebayHistory (sparse, irregular daily samples), filters to the
-// 60-day window, scales to a 72×20 SVG box, and colours the line by
-// first-vs-last delta. Returns '' for figures with <2 in-window points
-// so rows without history don't sprout an empty box.
-const SPARKLINE_WINDOW_DAYS = 60;
-function ebaySparkSvg(history, figId){
-  if(!Array.isArray(history) || history.length < 2) return '';
-  const cutoff = Date.now() - SPARKLINE_WINDOW_DAYS * 86400000;
-  const points = [];
-  for(const sample of history){
-    if(!sample || sample.price == null || !sample.date) continue;
-    const t = new Date(sample.date).getTime();
-    if(isNaN(t) || t < cutoff) continue;
-    const p = +sample.price;
-    if(!isFinite(p)) continue;
-    points.push({t, p});
-  }
-  if(points.length < 2) return '';
-  points.sort((a,b) => a.t - b.t);
-  const W = 72, H = 20, PAD = 1;
-  const tMin = points[0].t, tMax = points[points.length-1].t;
-  let pMin = Infinity, pMax = -Infinity;
-  points.forEach(({p}) => { if(p < pMin) pMin = p; if(p > pMax) pMax = p; });
-  const xRange = Math.max(1, tMax - tMin);
-  const yRange = Math.max(1, pMax - pMin);
-  const xs = points.map(({t,p}) => ({
-    x: PAD + ((t - tMin)/xRange) * (W - 2*PAD),
-    y: PAD + (1 - (p - pMin)/yRange) * (H - 2*PAD),
-  }));
-  const linePath = xs.map((pt,i) => (i===0?'M':'L') + pt.x.toFixed(2) + ' ' + pt.y.toFixed(2)).join(' ');
-  const areaPath = linePath
-    + ' L ' + xs[xs.length-1].x.toFixed(2) + ' ' + H
-    + ' L ' + xs[0].x.toFixed(2) + ' ' + H
-    + ' Z';
-  const first = points[0].p, last = points[points.length-1].p;
-  const delta = (last - first) / Math.max(0.01, first);
-  const cls = Math.abs(delta) < 0.02 ? 'sl-flat' : (delta > 0 ? 'sl-up' : 'sl-down');
-  const endX = xs[xs.length-1].x.toFixed(2);
-  const endY = xs[xs.length-1].y.toFixed(2);
-  // When called with a figure id, the sparkline becomes an alternate
-  // entry point into the lightbox chart: keyboard-focusable, exposed
-  // as a button to assistive tech, and routed through a global click
-  // delegate that finds the matching thumbnail.
-  const interactive = (figId != null && !isNaN(+figId));
-  const a11y = interactive
-    ? 'role="button" tabindex="0" data-fig-id="' + (+figId) + '" aria-label="Open price history"'
-    : 'aria-hidden="true"';
-  return '<svg class="sparkline ' + cls + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" ' + a11y + '>'
-    + '<path class="sl-area" d="' + areaPath + '"/>'
-    + '<path class="sl-line" d="' + linePath + '"/>'
-    + '<circle class="sl-end" cx="' + endX + '" cy="' + endY + '"/>'
-    + '</svg>';
+// ── Sales history: one shared source for the row sparkline, the trend
+//    arrow and the lightbox chart ──
+// Everything here reads the same confirmed brand-new sales the headline
+// price is built from (see typicalNewPrice), for both marketplaces, back
+// to SALES_FLOOR_ISO. Older unverified rows are never plotted, so the
+// chart, the arrow and the price can't disagree about what was sold.
+const SALES_FLOOR_ISO = '2025-01-01';
+const SALES_YEAR_ISO  = '2026-01-01';
+const SALES_MARKETS = {
+  ebay:    {label: 'eBay',       color: '#3a9fd6', cur: 'USD'},
+  mercari: {label: 'Mercari JP', color: '#d07f24', cur: 'JPY'},
+};
+const SALES_TREND_DAYS = 90;      // recent window, compared with the 90 days before it
+const SALES_TREND_MIN  = 3;       // sales needed in EACH window
+const SALES_TREND_FLAT = 0.08;    // within ±8% counts as flat
+
+function _median(arr){
+  if(!arr.length) return null;
+  const s = arr.slice().sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
-// ── Lightbox interactive eBay price chart ──
-// Rendered inside #lightbox-chart when a figure is opened. Hand-rolled
-// inline SVG (no library) to keep the site a single static file. Reads
-// the same {date,price} history as the row sparkline but with real
-// axes, hover tooltips, range selector, and stat strip.
-const LIGHTBOX_CHART_RANGES = [
-  {key: '30',  label: '30D', days: 30},
-  {key: '60',  label: '60D', days: 60},
-  {key: '90',  label: '90D', days: 90},
-  {key: 'all', label: 'ALL', days: Infinity},
-];
-const LIGHTBOX_CHART_DEFAULT_RANGE = '60';
-let _lightboxChartState = null;
-
-function _historyPointsInWindow(history, days){
-  if(!Array.isArray(history)) return [];
-  const cutoff = (days === Infinity) ? -Infinity : (Date.now() - days * 86400000);
+const _salesCache = new WeakMap();
+function salesPoints(d, market){
+  if(!d) return [];
+  const src = market === 'ebay' ? d.ebayHistory : (d.mercariStats ? d.mercariHistory : null);
+  if(!Array.isArray(src) || !src.length) return [];
+  const hit = _salesCache.get(src);
+  if(hit) return hit;
+  const floor = Date.parse(SALES_FLOOR_ISO);
   const out = [];
-  for(const s of history){
-    if(!s || s.price == null || !s.date) continue;
-    const t = new Date(s.date).getTime();
-    if(isNaN(t) || t < cutoff) continue;
-    const p = +s.price;
-    if(!isFinite(p)) continue;
-    // Carry provenance through. A point is "verified" if it has a
-    // listing url AND a real title (not the migration baseline marker).
-    // For inline data that only has {date, price}, every point is baseline.
-    const url = s.url || null;
-    const title = s.title || null;
-    const verified = !!(url && title && title !== '(from index.html baseline)');
-    out.push({t, p, date: s.date, url, title, verified});
-  }
-  out.sort((a,b) => a.t - b.t);
+  src.forEach(r => {
+    if(!r || r.price == null || typeof r.date !== 'string') return;
+    if(market === 'ebay' && r.condition !== 'new') return;
+    const t = Date.parse(r.date), p = +r.price;
+    if(isNaN(t) || t < floor || !isFinite(p) || p <= 0) return;
+    let url = '';
+    if(market === 'ebay'){
+      if(typeof r.url === 'string' && /^https:\/\/www\.ebay\.com\//.test(r.url)) url = r.url;
+    } else if(r.id && /^[A-Za-z0-9]+$/.test(String(r.id))){
+      url = 'https://jp.mercari.com/' + (/^m\d+$/.test(String(r.id)) ? 'item/' : 'shops/product/') + r.id;
+    }
+    out.push({t, p, date: r.date, market, url,
+              title: market === 'ebay' && typeof r.title === 'string' ? r.title : '',
+              qty: market === 'ebay' ? Math.max(1, Math.round(+r.qty || 1)) : 1});
+  });
+  out.sort((a, b) => a.t - b.t);
+  _salesCache.set(src, out);
   return out;
 }
+function salesAnchor(d, market, pts){
+  const t = Date.parse((market === 'ebay' ? d.ebayUpdated : d.mercariUpdated) || '');
+  const last = pts && pts.length ? pts[pts.length - 1].t : NaN;
+  if(isNaN(t)) return last;
+  return isNaN(last) ? t : Math.max(t, last);
+}
+// One median per period. A period only counts once it has `minN` sales,
+// so a single odd sale can't bend the trend line.
+function monthlyMedians(points, minN, byQuarter){
+  const by = new Map();
+  points.forEach(pt => {
+    const k = byQuarter ? pt.date.slice(0, 4) + 'Q' + Math.floor((+pt.date.slice(5, 7) - 1) / 3) : pt.date.slice(0, 7);
+    if(!by.has(k)) by.set(k, []);
+    by.get(k).push(pt);
+  });
+  return Array.from(by.keys()).sort().map(k => {
+    const a = by.get(k);
+    return {key: k, t: a.reduce((s, x) => s + x.t, 0) / a.length, p: _median(a.map(x => x.p)), n: a.length};
+  }).filter(m => m.n >= (minN || 1));
+}
+// Trend-line points: month by month where sales are frequent enough (2+
+// months with 2+ sales each), otherwise quarter by quarter. Returns
+// {pts, quarterly} or null when even quarters are too thin.
+function trendLinePoints(points){
+  const m = monthlyMedians(points, 2);
+  if(m.length >= 2) return {pts: m, quarterly: false};
+  const q = monthlyMedians(points, 2, true);
+  return q.length >= 2 ? {pts: q, quarterly: true} : null;
+}
+// Typical price in the last 90 days against the 90 days before. Returns
+// null unless both windows hold at least SALES_TREND_MIN sales.
+function salesTrend(d, market){
+  const pts = salesPoints(d, market);
+  if(pts.length < SALES_TREND_MIN * 2) return null;
+  const anchor = salesAnchor(d, market, pts);
+  const c1 = anchor - SALES_TREND_DAYS * 864e5, c0 = anchor - 2 * SALES_TREND_DAYS * 864e5;
+  const recent = [], prior = [];
+  pts.forEach(x => { if(x.t >= c1) recent.push(x.p); else if(x.t >= c0) prior.push(x.p); });
+  if(recent.length < SALES_TREND_MIN || prior.length < SALES_TREND_MIN) return null;
+  const a = _median(recent), b = _median(prior);
+  if(!(b > 0)) return null;
+  const pct = (a - b) / b;
+  return {pct, dir: Math.abs(pct) < SALES_TREND_FLAT ? 'flat' : (pct > 0 ? 'up' : 'down')};
+}
 
-// Round a value up/down to a "nice" axis boundary so the y-axis labels
-// land on readable numbers (e.g. 137 → 150, not 137.42).
-function _niceCeil(n){
-  if(!isFinite(n) || n <= 0) return 1;
-  const mag = Math.pow(10, Math.floor(Math.log10(n)));
-  const f = n / mag;
-  const nice = f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10;
-  return nice * mag;
-}
-function _niceFloor(n){
-  if(!isFinite(n) || n <= 0) return 0;
-  const mag = Math.pow(10, Math.floor(Math.log10(n)));
-  const f = n / mag;
-  const nice = f >= 5 ? 5 : f >= 2.5 ? 2.5 : f >= 2 ? 2 : 1;
-  return nice * mag;
-}
-
-// eBay history prices are stored in USD; respect the user's display
-// currency just like the row prices do.
-function _fmtChartCurrency(usdPrice){
-  try{
-    const converted = convertFromTo(+usdPrice, 'USD', displayCurrency);
-    return formatCurrency(converted, displayCurrency);
-  }catch(e){
-    return '$' + (+usdPrice).toFixed(0);
-  }
-}
-function _fmtChartDate(iso, opts){
-  const d = new Date(iso);
-  if(isNaN(d.getTime())) return iso || '';
-  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const m = months[d.getMonth()], day = d.getDate();
-  if(opts && opts.withYear) return m + ' ' + day + ', ' + d.getFullYear();
-  return m + ' ' + day;
-}
-
-// Returns SVG markup or '' if the window has <2 points (caller hides).
-function ebayChartSvg(history, opts){
-  opts = opts || {};
-  const W = 720, H = 280;
-  const padL = 56, padR = 16, padT = 16, padB = 36;
-  const days = opts.days != null ? opts.days : 60;
-  const points = _historyPointsInWindow(history, days);
-  if(points.length < 2) return '';
+// Row sparkline: the typical price over time for one marketplace (by
+// month, or by quarter when sales are sparse). Returns '' when there
+// isn't enough history, so those rows don't sprout an empty box.
+function salesSparkSvg(d, market, figId){
+  const pts = salesPoints(d, market);
+  if(pts.length < 4) return '';
+  const tl = trendLinePoints(pts);
+  if(!tl) return '';
+  const mm = tl.pts;
+  const W = 72, H = 20, PAD = 2;
+  const tMin = mm[0].t, tMax = mm[mm.length - 1].t;
   let pMin = Infinity, pMax = -Infinity;
-  for(const pt of points){ if(pt.p < pMin) pMin = pt.p; if(pt.p > pMax) pMax = pt.p; }
-  const span = Math.max(1, pMax - pMin);
-  const yLo = Math.max(0, _niceFloor(pMin - span * 0.08));
-  const yHi = _niceCeil(pMax + span * 0.08);
-  const yRange = Math.max(1, yHi - yLo);
-  const tMin = points[0].t, tMax = points[points.length-1].t;
-  const tSpan = Math.max(1, tMax - tMin);
-  const innerW = W - padL - padR;
-  const innerH = H - padT - padB;
-  const xPx = t => padL + ((t - tMin)/tSpan) * innerW;
-  const yPx = p => padT + (1 - (p - yLo)/yRange) * innerH;
-  const first = points[0].p, last = points[points.length-1].p;
-  const delta = (last - first) / Math.max(0.01, first);
-  const cls = Math.abs(delta) < 0.02 ? 'lc-flat' : (delta > 0 ? 'lc-up' : 'lc-down');
-
-  // Y-axis: 4 evenly spaced gridlines.
-  let yTickStr = '';
-  const yTickN = 4;
-  for(let i = 0; i <= yTickN; i++){
-    const v = yLo + (yRange * i/yTickN);
-    const y = yPx(v);
-    yTickStr += '<line class="lc-grid-line" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '"/>';
-    yTickStr += '<text class="lc-axis-label" x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end">' + _fmtChartCurrency(v) + '</text>';
-  }
-
-  // X-axis: 5 evenly spaced date ticks.
-  let xTickStr = '';
-  const xTickN = 4;
-  for(let i = 0; i <= xTickN; i++){
-    const t = tMin + (tSpan * i/xTickN);
-    const x = xPx(t);
-    xTickStr += '<line class="lc-axis-tick" x1="' + x.toFixed(1) + '" y1="' + (H - padB) + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB + 4) + '"/>';
-    xTickStr += '<text class="lc-axis-label" x="' + x.toFixed(1) + '" y="' + (H - padB + 16) + '" text-anchor="middle">' + _fmtChartDate(new Date(t).toISOString().slice(0,10)) + '</text>';
-  }
-
-  // Line + filled area. Carry the `verified` flag through so the
-  // per-point circle can be styled differently for baseline samples.
-  const xs = points.map(pt => ({x: xPx(pt.t), y: yPx(pt.p), verified: pt.verified}));
-  const linePath = xs.map((pt,i) => (i===0?'M':'L') + pt.x.toFixed(2) + ' ' + pt.y.toFixed(2)).join(' ');
-  const areaPath = linePath
-    + ' L ' + xs[xs.length-1].x.toFixed(2) + ' ' + (H - padB)
-    + ' L ' + xs[0].x.toFixed(2) + ' ' + (H - padB)
-    + ' Z';
-
-  // Min / median / max annotation lines.
-  const sortedP = points.map(pt => pt.p).slice().sort((a,b) => a - b);
-  const median = sortedP.length % 2 === 1
-    ? sortedP[(sortedP.length - 1) / 2]
-    : (sortedP[sortedP.length/2 - 1] + sortedP[sortedP.length/2]) / 2;
-  let annot = '';
-  function annotLine(value, kind, labelText){
-    const y = yPx(value);
-    annot += '<line class="lc-annot lc-annot-' + kind + '" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '"/>';
-    annot += '<text class="lc-annot-label lc-lab-' + kind + '" x="' + (W - padR - 4) + '" y="' + (y - 3).toFixed(1) + '" text-anchor="end">' + labelText + ' ' + _fmtChartCurrency(value) + '</text>';
-  }
-  annotLine(pMax, 'max', 'Max');
-  annotLine(median, 'median', 'Med');
-  annotLine(pMin, 'min', 'Min');
-
-  let pts = '';
-  for(const pt of xs){
-    // Baseline points (no verified eBay listing URL) render dimmed so
-    // the user can see at a glance which samples have click-through
-    // provenance. Real scraped entries get full opacity.
-    const ptCls = pt.verified ? 'lc-point' : 'lc-point lc-point-baseline';
-    pts += '<circle class="' + ptCls + '" cx="' + pt.x.toFixed(2) + '" cy="' + pt.y.toFixed(2) + '" r="3"/>';
-  }
-
-  // Invisible hit-area for mouse/touch hover tracking, plus the
-  // vertical guideline + highlighted point that the JS toggles on.
-  const hit = '<rect class="lc-hit" x="' + padL + '" y="' + padT + '" width="' + innerW + '" height="' + innerH + '"/>';
-  const guide = '<line class="lc-guide" x1="0" y1="' + padT + '" x2="0" y2="' + (H - padB) + '"/>';
-  const hover = '<circle class="lc-hover-point" cx="0" cy="0" r="4"/>';
-
-  return '<svg class="lc-svg ' + cls + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="eBay sale price history">'
-    + yTickStr
-    + '<path class="lc-area" d="' + areaPath + '"/>'
-    + '<path class="lc-line" d="' + linePath + '"/>'
-    + annot
-    + pts
-    + '<line class="lc-axis-tick" x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '"/>'
-    + xTickStr
-    + guide
-    + hover
-    + hit
+  mm.forEach(m => { if(m.p < pMin) pMin = m.p; if(m.p > pMax) pMax = m.p; });
+  const xRange = Math.max(1, tMax - tMin);
+  const flat = pMax - pMin < pMax * 0.005;
+  const yRange = Math.max(pMax * 0.005, pMax - pMin);
+  const xs = mm.map(m => ({
+    x: PAD + ((m.t - tMin) / xRange) * (W - 2 * PAD),
+    y: flat ? H / 2 : PAD + (1 - (m.p - pMin) / yRange) * (H - 2 * PAD),
+  }));
+  const linePath = xs.map((pt, i) => (i === 0 ? 'M' : 'L') + pt.x.toFixed(2) + ' ' + pt.y.toFixed(2)).join(' ');
+  const areaPath = linePath + ' L ' + xs[xs.length - 1].x.toFixed(2) + ' ' + H + ' L ' + xs[0].x.toFixed(2) + ' ' + H + ' Z';
+  const tr = salesTrend(d, market);
+  const cls = !tr || tr.dir === 'flat' ? 'sl-flat' : (tr.dir === 'up' ? 'sl-up' : 'sl-down');
+  const end = xs[xs.length - 1];
+  const name = SALES_MARKETS[market].label;
+  const interactive = (figId != null && !isNaN(+figId));
+  const a11y = interactive
+    ? 'role="button" tabindex="0" data-fig-id="' + (+figId) + '" aria-label="Open ' + name + ' sales chart"'
+    : 'aria-hidden="true"';
+  return '<svg class="sparkline ' + cls + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" ' + a11y + '>'
+    + '<title>' + name + ': typical price by ' + (tl.quarterly ? 'quarter' : 'month') + ', ' + pts.length + ' brand-new sales</title>'
+    + '<path class="sl-area" d="' + areaPath + '"/>'
+    + '<path class="sl-line" d="' + linePath + '"/>'
+    + '<circle class="sl-end" cx="' + end.x.toFixed(2) + '" cy="' + end.y.toFixed(2) + '"/>'
     + '</svg>';
 }
 
-// Compact stats under the chart: latest sale, trailing 30-day average,
-// and 30d/60d Δ% vs. the prior equivalent window.
-function _lightboxChartStats(history){
-  const all = _historyPointsInWindow(history, Infinity);
-  if(all.length === 0) return null;
-  const now = Date.now();
-  const c30 = now - 30 * 86400000;
-  const c60 = now - 60 * 86400000;
-  const c120 = now - 120 * 86400000;
-  let s30 = 0, n30 = 0, s30p = 0, n30p = 0;
-  let s60 = 0, n60 = 0, s60p = 0, n60p = 0;
-  for(const pt of all){
-    if(pt.t >= c30){ s30 += pt.p; n30++; }
-    else if(pt.t >= c60){ s30p += pt.p; n30p++; }
-    if(pt.t >= c60){ s60 += pt.p; n60++; }
-    else if(pt.t >= c120){ s60p += pt.p; n60p++; }
+// ── Lightbox sales chart ──
+// Every confirmed brand-new sale is one dot (eBay = circle, Mercari Japan
+// = diamond), a line follows the month-by-month typical price, and a
+// dashed line marks the headline price shown in the table. Hand-rolled
+// inline SVG (no library) so the site stays a single static file. Drawn
+// at the container's real pixel width so text stays readable on phones.
+const LC_RANGES = [
+  {key: '3m',  label: '3 MO'},
+  {key: 'ytd', label: SALES_YEAR_ISO.slice(0, 4)},
+  {key: 'all', label: 'ALL'},
+];
+const LC_SURFACE = '#12121a';
+let _lightboxChartState = null;
+
+function _lcMoney(value, cur){
+  try{ return formatCurrency(convertFromTo(+value, cur, displayCurrency), displayCurrency); }
+  catch(e){ return String(Math.round(+value)); }
+}
+function _lcDisp(value, cur){
+  try{ return convertFromTo(+value, cur, displayCurrency); }catch(e){ return +value; }
+}
+function _lcDate(t, withYear){
+  const d = new Date(t);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[d.getUTCMonth()] + ' ' + d.getUTCDate() + (withYear ? ', ' + d.getUTCFullYear() : '');
+}
+function _lcNiceStep(x){
+  if(!isFinite(x) || x <= 0) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(x)));
+  const f = x / mag;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag;
+}
+function _lcMarker(market, x, y, r, extra){
+  if(market === 'mercari'){
+    const k = r * 1.25;
+    return '<path ' + (extra || '') + ' d="M' + x.toFixed(1) + ' ' + (y - k).toFixed(1)
+      + ' L' + (x + k).toFixed(1) + ' ' + y.toFixed(1)
+      + ' L' + x.toFixed(1) + ' ' + (y + k).toFixed(1)
+      + ' L' + (x - k).toFixed(1) + ' ' + y.toFixed(1) + ' Z"/>';
   }
-  const avg30 = n30 ? s30 / n30 : null;
-  const avg30p = n30p ? s30p / n30p : null;
-  const avg60 = n60 ? s60 / n60 : null;
-  const avg60p = n60p ? s60p / n60p : null;
-  const d30 = (avg30 != null && avg30p != null && avg30p > 0) ? (avg30 - avg30p) / avg30p * 100 : null;
-  const d60 = (avg60 != null && avg60p != null && avg60p > 0) ? (avg60 - avg60p) / avg60p * 100 : null;
-  return {latest: all[all.length-1].p, avg30, delta30Pct: d30, delta60Pct: d60};
+  return '<circle ' + (extra || '') + ' cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '"/>';
+}
+function _lcKeySvg(market){
+  const c = SALES_MARKETS[market].color;
+  return '<svg class="lc-key-mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">'
+    + _lcMarker(market, 6, 6, 4, 'fill="' + c + '"') + '</svg>';
 }
 
-function _renderLightboxChartStats(stats){
-  if(!stats) return '';
-  function chip(label, value, kind){
-    const cls = kind ? 'lc-stat lc-stat-' + kind : 'lc-stat';
-    return '<div class="' + cls + '"><div class="lc-stat-label">' + label + '</div><div class="lc-stat-value">' + value + '</div></div>';
-  }
-  function fmtDelta(d){
-    if(d == null) return {text: '—', kind: null};
-    const arrow = d > 0 ? '▲' : (d < 0 ? '▼' : '–');
-    const kind = Math.abs(d) < 2 ? null : (d > 0 ? 'up' : 'down');
-    const sign = d > 0 ? '+' : '';
-    return {text: arrow + ' ' + sign + d.toFixed(1) + '%', kind};
-  }
-  const d30 = fmtDelta(stats.delta30Pct);
-  const d60 = fmtDelta(stats.delta60Pct);
-  return chip('Latest', _fmtChartCurrency(stats.latest), null)
-    + chip('30D avg', stats.avg30 != null ? _fmtChartCurrency(stats.avg30) : '—', null)
-    + chip('30D Δ', d30.text, d30.kind)
-    + chip('60D Δ', d60.text, d60.kind);
-}
-
-function renderLightboxChart(figureId, history){
+function renderLightboxChart(figureId, d){
   const container = document.getElementById('lightbox-chart');
   if(!container) return;
   _disposeLightboxChartListeners();
-  const allPts = _historyPointsInWindow(history, Infinity);
-  if(allPts.length < 2){
-    container.hidden = true;
-    container.innerHTML = '';
+  const series = Object.keys(SALES_MARKETS)
+    .map(k => ({key: k, meta: SALES_MARKETS[k], all: salesPoints(d, k)}))
+    .filter(s => s.all.length);
+  container.hidden = false;
+  if(!series.length){
+    container.innerHTML = '<div class="lc-empty">No confirmed brand-new sales on file for this figure yet, so there is nothing to chart.</div>';
     return;
   }
-  container.hidden = false;
-  const state = {figId: figureId, range: LIGHTBOX_CHART_DEFAULT_RANGE, listeners: []};
+  const state = {figId: figureId, range: 'all', hidden: {}, listeners: [], geo: null};
   _lightboxChartState = state;
 
-  function buildHtml(){
-    let days = (LIGHTBOX_CHART_RANGES.find(r => r.key === state.range) || {days: 60}).days;
-    let chart = ebayChartSvg(history, {days});
-    // If the requested window is empty, fall back to ALL so the chart
-    // still renders — e.g. a figure whose only sale was 90 days ago.
-    if(!chart && state.range !== 'all'){
+  let anchor = -Infinity;
+  series.forEach(s => { anchor = Math.max(anchor, salesAnchor(d, s.key, s.all)); });
+  const typical = {
+    ebay:    d.ebayStats    ? {price: d.ebayStats.price,    st: d.ebayStats}    : null,
+    mercari: d.mercariStats ? {price: d.mercariStats.price, st: d.mercariStats} : null,
+  };
+
+  function rangeStart(key){
+    if(key === '3m')  return anchor - 90 * 864e5;
+    if(key === 'ytd') return Date.parse(SALES_YEAR_ISO);
+    return Math.min.apply(null, series.map(s => s.all[0].t));
+  }
+  function visible(){
+    let start = rangeStart(state.range);
+    let vis = series.filter(s => !state.hidden[s.key]).map(s => ({key: s.key, meta: s.meta, pts: s.all.filter(p => p.t >= start)}));
+    if(!vis.some(s => s.pts.length) && state.range !== 'all'){
       state.range = 'all';
-      days = Infinity;
-      chart = ebayChartSvg(history, {days});
+      start = rangeStart('all');
+      vis = series.filter(s => !state.hidden[s.key]).map(s => ({key: s.key, meta: s.meta, pts: s.all.slice()}));
     }
-    const rangeBtns = LIGHTBOX_CHART_RANGES.map(r =>
+    return {start, vis};
+  }
+
+  function chartSvg(start, vis){
+    const cw = container.clientWidth || 640;
+    const W = Math.max(280, Math.min(720, Math.round(cw - 16)));
+    const H = W < 460 ? 230 : 280;
+    const padL = 50, padR = 46, padT = 14, padB = 30;
+    const innerW = W - padL - padR, innerH = H - padT - padB;
+    let tMin = start, tMax = anchor;
+    if(tMax - tMin < 14 * 864e5) tMin = tMax - 14 * 864e5;
+    const tPad = (tMax - tMin) * 0.03;
+    tMin -= tPad; tMax += tPad;
+    const vals = [];
+    vis.forEach(s => {
+      s.pts.forEach(p => vals.push(_lcDisp(p.p, s.meta.cur)));
+      if(typical[s.key] && s.pts.length) vals.push(_lcDisp(typical[s.key].price, s.meta.cur));
+    });
+    let vMin = Math.min.apply(null, vals), vMax = Math.max.apply(null, vals);
+    if(!isFinite(vMin) || !isFinite(vMax)){ vMin = 0; vMax = 1; }
+    if(vMax - vMin < vMax * 0.1){ vMin = vMin * 0.9; vMax = vMax * 1.1; }
+    const step = _lcNiceStep((vMax - vMin) / 4);
+    const yLo = Math.max(0, Math.floor((vMin - step * 0.15) / step) * step);
+    const yHi = Math.ceil((vMax + step * 0.15) / step) * step;
+    const xPx = t => padL + ((t - tMin) / (tMax - tMin)) * innerW;
+    const yPx = v => padT + (1 - (v - yLo) / (yHi - yLo)) * innerH;
+
+    let grid = '';
+    for(let v = yLo; v <= yHi + step * 0.001; v += step){
+      const y = yPx(v);
+      grid += '<line class="lc-grid-line" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '"/>'
+            + '<text class="lc-axis-label" x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end">'
+            + esc(formatCurrency(v, displayCurrency)) + '</text>';
+    }
+    // Month ticks.
+    const months = [];
+    const c = new Date(tMin);
+    let cur = Date.UTC(c.getUTCFullYear(), c.getUTCMonth() + 1, 1);
+    while(cur <= tMax){ months.push(cur); const n = new Date(cur); cur = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1); }
+    const maxTicks = Math.max(3, Math.floor(innerW / 58));
+    const every = Math.max(1, Math.ceil(months.length / maxTicks));
+    const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    let xt = '', firstTick = true;
+    months.forEach((m, i) => {
+      if(i % every) return;
+      const x = xPx(m), dt = new Date(m);
+      const label = names[dt.getUTCMonth()] + (firstTick || dt.getUTCMonth() === 0 ? " '" + String(dt.getUTCFullYear()).slice(2) : '');
+      firstTick = false;
+      xt += '<line class="lc-axis-tick" x1="' + x.toFixed(1) + '" y1="' + (H - padB) + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB + 4) + '"/>'
+          + '<text class="lc-axis-label" x="' + x.toFixed(1) + '" y="' + (H - padB + 17) + '" text-anchor="middle">' + label + '</text>';
+    });
+
+    // Headline ("typical") reference lines, labelled at the right edge.
+    let typ = '';
+    const labels = [];
+    vis.forEach(s => {
+      const tp = typical[s.key];
+      if(!tp || !s.pts.length) return;
+      const y = yPx(_lcDisp(tp.price, s.meta.cur));
+      typ += '<line class="lc-typ" stroke="' + s.meta.color + '" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '"/>';
+      labels.push({y, ly: y + 4, text: _lcMoney(tp.price, s.meta.cur)});
+    });
+    labels.sort((a, b) => a.y - b.y);
+    if(labels.length === 2 && labels[1].ly - labels[0].ly < 13){
+      const mid = (labels[0].ly + labels[1].ly) / 2;
+      labels[0].ly = mid - 6.5; labels[1].ly = mid + 6.5;
+    }
+    labels.forEach(l => {
+      const ly = Math.max(padT + 9, Math.min(H - padB, l.ly));
+      typ += '<text class="lc-typ-label" x="' + (W - padR + 5) + '" y="' + ly.toFixed(1) + '">' + esc(l.text) + '</text>';
+    });
+
+    // Month-by-month typical-price line, then the individual sales on top.
+    let lines = '', dots = '';
+    const flatPts = [];
+    vis.forEach(s => {
+      const tl = trendLinePoints(s.pts);
+      const mm = tl ? tl.pts : [];
+      if(mm.length >= 2){
+        lines += '<path class="lc-med" stroke="' + s.meta.color + '" d="'
+          + mm.map((m, i) => (i ? 'L' : 'M') + xPx(m.t).toFixed(1) + ' ' + yPx(_lcDisp(m.p, s.meta.cur)).toFixed(1)).join(' ') + '"/>';
+      }
+      s.pts.forEach(p => {
+        const x = xPx(p.t), y = yPx(_lcDisp(p.p, s.meta.cur));
+        dots += _lcMarker(s.key, x, y, 4, 'class="lc-dot" fill="' + s.meta.color + '"');
+        flatPts.push({x, y, p, meta: s.meta, key: s.key});
+      });
+    });
+    state.geo = {W, H, padL, padT, innerW, innerH, pts: flatPts};
+
+    const nSales = flatPts.length;
+    return '<svg class="lc-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="'
+      + nSales + ' brand-new sold listings plotted by date and price">'
+      + grid + typ
+      + '<line class="lc-axis-tick" x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '"/>'
+      + xt + lines + dots
+      + '<circle class="lc-hl" cx="0" cy="0" r="8"/>'
+      + '<rect class="lc-hit" x="' + padL + '" y="' + padT + '" width="' + innerW + '" height="' + innerH + '"/>'
+      + '</svg>';
+  }
+
+  function chipsHtml(){
+    function chip(label, value, sub, kind){
+      return '<div class="lc-stat' + (kind ? ' lc-stat-' + kind : '') + '"><div class="lc-stat-label">' + label + '</div>'
+        + '<div class="lc-stat-value">' + value + '</div>' + (sub ? '<div class="lc-stat-sub">' + sub + '</div>' : '') + '</div>';
+    }
+    let out = '';
+    series.forEach(s => {
+      const tp = typical[s.key];
+      if(tp){
+        const st = tp.st;
+        const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan ' + SALES_YEAR_ISO.slice(0, 4) : 'since 2025';
+        const range = st.n > 1 && st.hi > st.lo ? ' · ' + esc(_lcMoney(st.lo, s.meta.cur)) + '–' + esc(_lcMoney(st.hi, s.meta.cur)) : '';
+        out += chip(s.meta.label + ' typical', esc(_lcMoney(tp.price, s.meta.cur)),
+                    st.n + ' sale' + (st.n === 1 ? '' : 's') + range + ' · ' + span + (st.low ? ' · low confidence' : ''));
+      }
+      const tr = salesTrend(d, s.key);
+      if(tr){
+        const pct = Math.round(tr.pct * 100);
+        const txt = tr.dir === 'flat' ? 'Steady' : (tr.dir === 'up' ? '▲ +' : '▼ ') + pct + '%';
+        out += chip(s.meta.label + ' 3-mo trend', txt, 'vs the 3 months before', tr.dir === 'flat' ? null : tr.dir);
+      }
+    });
+    const msrp = +d.bbts;
+    if(msrp > 0 && typical.ebay && typical.ebay.price > 0){
+      out += chip('vs MSRP', (typical.ebay.price / msrp).toFixed(1) + '×', 'eBay typical ÷ ' + esc(_lcMoney(msrp, 'USD')) + ' MSRP');
+    }
+    return out;
+  }
+
+  function salesListHtml(vis){
+    const rows = [];
+    vis.forEach(s => s.pts.forEach(p => rows.push({p, s})));
+    rows.sort((a, b) => b.p.t - a.p.t);
+    if(!rows.length) return '';
+    const top = rows.slice(0, 6);
+    return '<div class="lc-sales-title">Latest brand-new sales' + (rows.length > top.length ? ' <span>(' + top.length + ' of ' + rows.length + ')</span>' : '') + '</div>'
+      + '<ul class="lc-sales">' + top.map(({p, s}) => {
+        const native = s.meta.cur !== displayCurrency
+          ? ' <span class="lc-sale-native">' + esc(formatCurrency(p.p, s.meta.cur)) + '</span>' : '';
+        const title = p.title ? '<span class="lc-sale-title">' + esc(p.title) + '</span>' : '';
+        const link = p.url ? '<a class="lc-sale-link" href="' + esc(p.url) + '" target="_blank" rel="noopener" aria-label="Open this ' + s.meta.label + ' listing">View ↗</a>' : '';
+        return '<li>' + _lcKeySvg(s.key)
+          + '<span class="lc-sale-date">' + _lcDate(p.t, true) + '</span>'
+          + '<span class="lc-sale-mkt">' + s.meta.label + (p.qty > 1 ? ' ×' + p.qty : '') + '</span>'
+          + '<span class="lc-sale-price">' + esc(_lcMoney(p.p, s.meta.cur)) + native + '</span>'
+          + title + link + '</li>';
+      }).join('') + '</ul>';
+  }
+
+  function buildHtml(){
+    const {start, vis} = visible();
+    const rangeBtns = LC_RANGES.map(r =>
       '<button type="button" data-range="' + r.key + '" class="' + (r.key === state.range ? 'is-active' : '') + '" aria-pressed="' + (r.key === state.range) + '">' + r.label + '</button>'
     ).join('');
-    const stats = _lightboxChartStats(history);
-    // Render a provenance disclaimer if any sample in the visible window
-    // lacks click-through (i.e. is a baseline estimate rather than a
-    // verified eBay listing). Currently every inline-data sample is
-    // baseline; future real scrapes will carry url+title and render at
-    // full opacity, distinguishing themselves visually.
-    const visiblePts = _historyPointsInWindow(history, days);
-    const hasBaseline = visiblePts.some(p => !p.verified);
-    const disclaimer = hasBaseline
-      ? '<div class="lc-disclaimer" role="note">Some early data points are baseline estimates pending re-verification.</div>'
-      : '';
-    return '<div class="lc-range" role="group" aria-label="Chart time range">' + rangeBtns + '</div>'
-      + chart
-      + disclaimer
-      + '<div class="lc-stats">' + _renderLightboxChartStats(stats) + '</div>'
-      + '<div class="chart-tooltip" role="tooltip" aria-hidden="true"><div class="ct-date"></div><div class="ct-price"></div></div>';
+    const keys = series.map(s => {
+      const on = !state.hidden[s.key];
+      const nS = s.all.reduce((n, p) => n + Math.min(3, p.qty), 0);
+      const inner = _lcKeySvg(s.key) + '<span>' + s.meta.label + '</span><span class="lc-key-n">' + nS + ' sale' + (nS === 1 ? '' : 's') + '</span>';
+      return series.length > 1
+        ? '<button type="button" class="lc-key' + (on ? '' : ' is-off') + '" data-series="' + s.key + '" aria-pressed="' + on + '" title="Show or hide ' + s.meta.label + '">' + inner + '</button>'
+        : '<span class="lc-key">' + inner + '</span>';
+    }).join('');
+    return '<div class="lc-head"><div class="lc-title">Sold prices <span>brand-new only</span></div>'
+      + '<div class="lc-range" role="group" aria-label="Chart time range">' + rangeBtns + '</div></div>'
+      + '<div class="lc-legend">' + keys + '<span class="lc-legend-note">Each mark is one sale · line = typical price over time · dashes = price shown in the table</span></div>'
+      + chartSvg(start, vis)
+      + '<div class="lc-stats">' + chipsHtml() + '</div>'
+      + salesListHtml(vis)
+      + '<div class="chart-tooltip" role="tooltip" aria-hidden="true"><div class="ct-price"></div><div class="ct-date"></div><div class="ct-title"></div></div>';
   }
+
+  function rerender(){
+    _disposeListenersOnly(state);
+    container.innerHTML = buildHtml();
+    attach();
+  }
+  function on(el, ev, fn, opts){ el.addEventListener(ev, fn, opts); state.listeners.push([el, ev, fn]); }
 
   function attach(){
     const svg = container.querySelector('svg.lc-svg');
     const tooltip = container.querySelector('.chart-tooltip');
-    const guide = container.querySelector('.lc-guide');
-    const hover = container.querySelector('.lc-hover-point');
+    const hl = container.querySelector('.lc-hl');
     const hit = container.querySelector('.lc-hit');
-    if(!svg || !hit || !tooltip || !guide || !hover) return;
-
-    const days = (LIGHTBOX_CHART_RANGES.find(r => r.key === state.range) || {days: 60}).days;
-    const pts = _historyPointsInWindow(history, days);
-    if(pts.length >= 2){
-      const W = 720, H = 280, padL = 56, padR = 16, padT = 16, padB = 36;
-      let pMin = Infinity, pMax = -Infinity;
-      for(const pt of pts){ if(pt.p < pMin) pMin = pt.p; if(pt.p > pMax) pMax = pt.p; }
-      const span = Math.max(1, pMax - pMin);
-      const yLo = Math.max(0, _niceFloor(pMin - span * 0.08));
-      const yHi = _niceCeil(pMax + span * 0.08);
-      const yRange = Math.max(1, yHi - yLo);
-      const tMin = pts[0].t, tMax = pts[pts.length-1].t;
-      const tSpan = Math.max(1, tMax - tMin);
-      const innerW = W - padL - padR, innerH = H - padT - padB;
-      const xPx = t => padL + ((t - tMin)/tSpan) * innerW;
-      const yPx = p => padT + (1 - (p - yLo)/yRange) * innerH;
-
-      function nearest(tx){
-        // Binary-search insertion point, then compare with neighbor.
-        let lo = 0, hi = pts.length - 1;
-        while(lo < hi){
-          const mid = (lo + hi) >> 1;
-          if(pts[mid].t < tx) lo = mid + 1; else hi = mid;
-        }
-        let best = pts[lo];
-        if(lo > 0 && Math.abs(pts[lo-1].t - tx) < Math.abs(best.t - tx)) best = pts[lo-1];
-        return best;
-      }
-      function onMove(ev){
+    const geo = state.geo;
+    if(svg && tooltip && hl && hit && geo && geo.pts.length){
+      const show = ev => {
         const rect = svg.getBoundingClientRect();
-        if(rect.width <= 0 || rect.height <= 0) return;
-        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-        const xView = (clientX - rect.left) / rect.width * W;
-        const tx = tMin + ((xView - padL) / innerW) * tSpan;
-        const best = nearest(tx);
-        const sx = xPx(best.t), sy = yPx(best.p);
-        guide.setAttribute('x1', sx.toFixed(2));
-        guide.setAttribute('x2', sx.toFixed(2));
-        guide.classList.add('is-visible');
-        hover.setAttribute('cx', sx.toFixed(2));
-        hover.setAttribute('cy', sy.toFixed(2));
-        hover.classList.add('is-visible');
+        if(rect.width <= 0) return;
+        const sx = geo.W / rect.width, sy = geo.H / rect.height;
+        const px = (ev.clientX - rect.left) * sx, py = (ev.clientY - rect.top) * sy;
+        let best = null, bd = Infinity;
+        geo.pts.forEach(q => { const dd = (q.x - px) * (q.x - px) + (q.y - py) * (q.y - py); if(dd < bd){ bd = dd; best = q; } });
+        if(!best) return;
+        hl.setAttribute('cx', best.x.toFixed(1));
+        hl.setAttribute('cy', best.y.toFixed(1));
+        hl.setAttribute('stroke', best.meta.color);
+        hl.classList.add('is-visible');
         const cRect = container.getBoundingClientRect();
-        const scaleX = rect.width / W, scaleY = rect.height / H;
-        let pxX = rect.left - cRect.left + sx * scaleX;
-        let pxY = rect.top - cRect.top + sy * scaleY;
-        // Clamp tooltip horizontally so it doesn't overflow the container.
-        const minX = 60, maxX = cRect.width - 60;
-        if(pxX < minX) pxX = minX;
-        if(pxX > maxX) pxX = maxX;
-        tooltip.style.left = pxX + 'px';
-        tooltip.style.top = pxY + 'px';
-        tooltip.querySelector('.ct-date').textContent = _fmtChartDate(best.date, {withYear: true});
-        tooltip.querySelector('.ct-price').textContent = _fmtChartCurrency(best.p);
+        let left = rect.left - cRect.left + best.x / sx;
+        const top = rect.top - cRect.top + best.y / sy;
+        const half = Math.min(120, cRect.width / 2 - 4);
+        left = Math.max(half + 4, Math.min(cRect.width - half - 4, left));
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+        tooltip.classList.toggle('is-below', top < 90);
+        const native = best.meta.cur !== displayCurrency ? '  ' + formatCurrency(best.p.p, best.meta.cur) : '';
+        tooltip.querySelector('.ct-price').textContent = _lcMoney(best.p.p, best.meta.cur) + native;
+        tooltip.querySelector('.ct-date').textContent = best.meta.label + ' · ' + _lcDate(best.p.t, true) + (best.p.qty > 1 ? ' · ' + best.p.qty + ' sold' : '');
+        const tt = tooltip.querySelector('.ct-title');
+        tt.textContent = best.p.title ? (best.p.title.length > 110 ? best.p.title.slice(0, 108) + '…' : best.p.title) : '';
+        tt.hidden = !best.p.title;
         tooltip.classList.add('is-visible');
         tooltip.setAttribute('aria-hidden', 'false');
-      }
-      function onLeave(){
+      };
+      const hide = () => {
         tooltip.classList.remove('is-visible');
         tooltip.setAttribute('aria-hidden', 'true');
-        guide.classList.remove('is-visible');
-        hover.classList.remove('is-visible');
-      }
-      hit.addEventListener('mousemove', onMove);
-      hit.addEventListener('mouseleave', onLeave);
-      hit.addEventListener('touchmove', onMove, {passive: true});
-      hit.addEventListener('touchend', onLeave);
-      state.listeners.push(
-        [hit, 'mousemove', onMove],
-        [hit, 'mouseleave', onLeave],
-        [hit, 'touchmove', onMove],
-        [hit, 'touchend', onLeave],
-      );
-    }
-
-    container.querySelectorAll('.lc-range button').forEach(b => {
-      const handler = () => {
-        const r = b.dataset.range;
-        if(!r || r === state.range) return;
-        state.range = r;
-        // Drop the old listeners before swapping HTML; new ones attach below.
-        _disposeListenersOnly(state);
-        container.innerHTML = buildHtml();
-        attach();
+        hl.classList.remove('is-visible');
       };
-      b.addEventListener('click', handler);
-      state.listeners.push([b, 'click', handler]);
+      on(hit, 'pointermove', show);
+      on(hit, 'pointerdown', show);
+      on(hit, 'pointerleave', ev => { if(ev.pointerType !== 'touch') hide(); });
+    }
+    container.querySelectorAll('.lc-range button').forEach(b => on(b, 'click', () => {
+      const r = b.dataset.range;
+      if(!r || r === state.range) return;
+      state.range = r;
+      rerender();
+    }));
+    container.querySelectorAll('button.lc-key').forEach(b => on(b, 'click', () => {
+      const k = b.dataset.series;
+      const others = series.filter(s => s.key !== k && !state.hidden[s.key]);
+      if(!state.hidden[k] && !others.length) return;   // keep at least one marketplace on
+      state.hidden[k] = !state.hidden[k];
+      rerender();
+    }));
+    let lastW = container.clientWidth, raf = 0;
+    on(window, 'resize', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if(_lightboxChartState !== state || container.clientWidth === lastW) return;
+        lastW = container.clientWidth;
+        rerender();
+      });
     });
   }
 
   container.innerHTML = buildHtml();
   attach();
+  // The lightbox may still be laying out on the first pass; redraw once at
+  // the settled width so the chart never renders at the fallback size.
+  const w0 = container.clientWidth;
+  requestAnimationFrame(() => {
+    if(_lightboxChartState === state && container.clientWidth !== w0) rerender();
+  });
 }
 
 function _disposeListenersOnly(state){
@@ -7209,7 +7421,7 @@ function _disposeLightboxChartListeners(){
 }
 
 // Global delegate so a clickable row sparkline opens its figure's
-// lightbox. The sparkline carries data-fig-id when ebaySparkSvg() is
+// lightbox. The sparkline carries data-fig-id when salesSparkSvg() is
 // called with an id; clicking it locates the corresponding thumbnail
 // (which already wires openLightbox via data-large) and triggers it.
 document.addEventListener('click', e => {
@@ -7359,10 +7571,10 @@ function openCompareModal(){
     const mDisp = d.mercari != null ? formatCurrency(convertFromTo(+d.mercari, 'JPY', displayCurrency), displayCurrency) : '—';
     const eDisp = d.ebay    != null ? formatCurrency(convertFromTo(+d.ebay,    'USD', displayCurrency), displayCurrency) : '—';
     const msrpDisp = d.bbts != null ? formatCurrency(convertFromTo(+d.bbts,    'USD', displayCurrency), displayCurrency) : '—';
-    const mTrend = computeTrend(d.mercariHistory);
-    const eTrend = computeTrend(d.ebayHistory);
+    const mTrend = computeTrend(d, 'mercari');
+    const eTrend = computeTrend(d, 'ebay');
     const grailLabel = d.isGrail ? GRAIL_MARK_HTML : '';
-    const sparklineHtml = ebaySparkSvg(d.ebayHistory) || '<div class="sparkline-empty" title="No 60-day history"></div>';
+    const sparklineHtml = salesSparkSvg(d, 'ebay') || salesSparkSvg(d, 'mercari') || '<div class="sparkline-empty" title="Not enough sales for a trend line yet"></div>';
     return '<div class="cm-col ' + lopCls + '">'
       + thumb
       + '<div class="cm-col-name">' + grailLabel + esc(d.character) + '</div>'
