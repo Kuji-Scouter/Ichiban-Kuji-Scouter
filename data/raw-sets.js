@@ -397,12 +397,12 @@ var RAW_SETS = [
     ["LOP","Son Goku & Son Gohan",3502506,null,null,null,"Cell Saga","Dragon Ball Z",null,"img/figures-2026/spirit-of-the-saiyan--lop.webp",null],
   ]},
   {set:"Dragon Omnibus: Battle of Gods", setNameJP:"一番くじ ドラゴンボール DRAGON OMNIBUS～神と神の闘い～", dateStr:"February 2027", type:"masterlise", saga:"Beerus Saga?", anime:"Dragon Ball Super", setImg:"img/sets/dragon-omnibus-battle-of-gods.jpg", prizes:[
-    ["Prize A","Super Saiyan God Goku",null,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-a.webp",null],
-    ["Prize B","Beerus",null,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-b.webp",null],
-    ["Prize C","Whis",null,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-c.webp",null],
-    ["Prize D","Ultimate Gohan",null,null,null,null,"Buu Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-d.webp",null],
-    ["Prize E","Super Saiyan 3 Gotenks",null,null,null,null,"Buu Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-e.webp",null],
-    ["LOP","Super Saiyan Goku & Super Saiyan 2 Gohan (Father-Son Kamehameha)",null,null,null,null,"Cell Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-battle-of-gods--lop.webp",null],
+    ["Prize A","Super Saiyan God Goku",3786994,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-a.webp",null],
+    ["Prize B","Beerus",3786995,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-b.webp",null],
+    ["Prize C","Whis",3786997,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-c.webp",null],
+    ["Prize D","Ultimate Gohan",3786999,null,null,null,"Buu Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-d.webp",null],
+    ["Prize E","Super Saiyan 3 Gotenks",3787000,null,null,null,"Buu Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-e.webp",null],
+    ["LOP","Super Saiyan Goku & Super Saiyan 2 Gohan (Father-Son Kamehameha)",3787002,null,null,null,"Cell Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-battle-of-gods--lop.webp",null],
   ]},
   {set:"Battle of the Super Saiyan", setImg:"img/sets/battle-of-the-super-saiyan.jpg", setNameJP:"一番くじ ドラゴンボール BATTLE OF THE SUPER SAIYAN", dateStr:"January 2026", type:"masterlise", saga:"Buu Saga?", anime:"Dragon Ball Z", prizes:[
     ["Prize A","Super Saiyan 3 Goku",3007380,69.99,17270,246,"Buu Saga","Dragon Ball Z","https://www.bigbadtoystore.com/Product/VariationDetails/334384","img/figures-2026/battle-of-the-super-saiyan--prize-a.webp",{"ebayHistory":[{"date":"2026-02-07","price":167.35},{"date":"2026-02-15","price":134.26},{"date":"2026-02-20","price":196.15},{"date":"2026-03-01","price":132.2},{"date":"2026-03-08","price":149.97},{"date":"2026-03-15","price":203.34},{"date":"2026-03-22","price":109.5},{"date":"2026-03-24","price":144.51},{"date":"2026-04-05","price":131.98},{"date":"2026-04-12","price":163.86},{"date":"2026-04-18","price":148.26},{"date":"2026-04-21","price":137.77}],"ebayUpdated":"2026-05-03"}],
@@ -442,8 +442,8 @@ var RAW_SETS = [
     ["LOP","Son Goku & Chi-Chi",3056209,74.99,14137,179,"Dragon Ball Saga","Dragon Ball","https://www.bigbadtoystore.com/product/dragon-ball-ichibansho-goku-chichi-fantastic-adventure-2-figure-172067?variation=339327","img/figures-2026/dragon-ball-fantastic-adventure-2--lop.webp",{"mercariUpdated":"2026-05-01","ebayUpdated":"2026-05-01"}],
   ]},
   {set:"Dragon Ball Fantastic Adventure 3", setImg:"img/sets/dragon-ball-fantastic-adventure-3.webp", setNameJP:"一番くじ ドラゴンボール Fantastic Adventure 3", dateStr:"November 2026", type:"non-masterlise", saga:"Dragon Ball Saga", anime:"Dragon Ball", prizes:[
-    ["Prize A","Son Goku, Bulma & Oolong (Ox-King's Car)",null,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2026/dragon-ball-fantastic-adventure-3--prize-a.webp",null],
-    ["LOP","Son Goku & Bulma",null,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2026/dragon-ball-fantastic-adventure-3--lop.webp",null],
+    ["Prize A","Son Goku, Bulma & Oolong (Ox-King's Car)",3608856,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2026/dragon-ball-fantastic-adventure-3--prize-a.webp",null],
+    ["LOP","Son Goku & Bulma",3608848,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2026/dragon-ball-fantastic-adventure-3--lop.webp",null],
   ]},
   {set:"Dragonball Snap Collection 2", setImg:"img/sets/dragonball-snap-collection-2.jpg", setNameJP:"一番くじ ドラゴンボール DRAGONBALL SNAP COLLECTION2", dateStr:"November 2025", type:"non-masterlise", saga:"Dragon Ball Saga?", anime:"Dragon Ball", prizes:[
     ["Prize A","Son Goku & Chi-Chi (Snap Figure)",2902801,79.99,7065,107,"23rd Tenkaichi Budokai",null,"https://www.bigbadtoystore.com/product/dragon-ball-ichibansho-goku-chichi-snap-collection-2-figure-165612?variation=326804","img/figures-2025/dragonball-snap-collection-2--prize-a.jpg",{"ebayUpdated":"2026-05-01"}],
@@ -453,11 +453,11 @@ var RAW_SETS = [
     ["LOP","Son Gohan & Videl (Snap Figure)",2902809,79.99,7850,112,"Buu Saga","Dragon Ball Z","https://www.bigbadtoystore.com/product/dragon-ball-ichibansho-gohan-videl-snap-collection-2-figure-165616?variation=326816","img/figures-2025/dragonball-snap-collection-2--lop.jpg",{"ebayUpdated":"2026-05-01"}],
   ]},
   {set:"Dragonball Snap Collection 3", setImg:"img/sets/dragonball-snap-collection-3.webp", setNameJP:"一番くじ ドラゴンボール DRAGONBALL SNAP COLLECTION3", dateStr:"March 2027", type:"non-masterlise", saga:"Dragon Ball Saga?", anime:"Dragon Ball", prizes:[
-    ["Prize A","Bulma & Son Goku (Snap Figure)",null,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--prize-a.webp",null],
-    ["Prize B","Trunks, Bulma & Baby Trunks (Snap Figure)",null,null,null,null,"Android Saga","Dragon Ball Z",null,"img/figures-2027/dragonball-snap-collection-3--prize-b.webp",null],
-    ["Prize C","Yamcha & Puar (Snap Figure)",null,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--prize-c.webp",null],
-    ["Prize D","Launch (Snap Figure)",null,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--prize-d.webp",null],
-    ["LOP","Son Goku & Bulma (Snap Figure)",null,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--lop.webp",null],
+    ["Prize A","Bulma & Son Goku (Snap Figure)",3819995,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--prize-a.webp",null],
+    ["Prize B","Trunks, Bulma & Baby Trunks (Snap Figure)",3820007,null,null,null,"Android Saga","Dragon Ball Z",null,"img/figures-2027/dragonball-snap-collection-3--prize-b.webp",null],
+    ["Prize C","Yamcha & Puar (Snap Figure)",3820020,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--prize-c.webp",null],
+    ["Prize D","Launch (Snap Figure)",3820042,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--prize-d.webp",null],
+    ["LOP","Son Goku & Bulma (Snap Figure)",3820058,null,null,null,"Dragon Ball Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--lop.webp",null],
   ]},
   {set:"Dragon Ball ASSEMBLE COLLECTION", setImg:"img/sets/dragon-ball-assemble-collection.jpg", setNameJP:"一番くじ ドラゴンボール ASSEMBLE COLLECTION", dateStr:"August 2025", type:"non-masterlise", saga:"Dragon Ball Saga", anime:"Dragon Ball", prizes:[
     ["Prize A","Son Goku (Red Gi)",2755228,null,3925,null,null,null,null,"img/figures-2025/dragon-ball-assemble-collection--prize-a.jpg",{"mercariUpdated":"2026-05-09"}],
