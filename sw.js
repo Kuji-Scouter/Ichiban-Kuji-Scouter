@@ -1,4 +1,4 @@
-const VERSION = 'kuji-v3';
+const VERSION = 'kuji-v4';
 const SHELL = `${VERSION}-shell`;
 
 const PRECACHE = [
@@ -65,7 +65,8 @@ self.addEventListener('fetch', (e) => {
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
     url.pathname.endsWith('/data/raw-sets.js') ||
-    url.pathname.endsWith('/data/ebay-prices.json');
+    url.pathname.endsWith('/data/ebay-prices.json') ||
+    url.pathname.endsWith('/data/mercari-prices.json');
 
   e.respondWith(isFreshAsset ? networkFirst(req) : cacheFirst(req));
 });

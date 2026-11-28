@@ -4088,7 +4088,7 @@ tr.set-header:hover .set-badge,
           </div>
         </div>
         <div class="legend-notes">
-          <p><strong>Prices</strong>: eBay shows the typical price for a <strong>brand-new</strong> figure: the middle sale among confirmed-new eBay sales from the last 3 months, or since January 2026 when fewer than 3 sold recently. Under each price you can see how many sales it rests on and the low&ndash;high range; a &ldquo;Low confidence&rdquo; tag means fewer than 3 sales. Prices still captioned &ldquo;Last 3-mo avg&rdquo; are older estimates that have not been re-checked yet. Mercari Japan shows a 3-month average sold price; MSRP is the original retail. Use the currency picker (top right) to switch USD / JPY / EUR / GBP / AUD. Click <span role="img" aria-label="zoom to marketplace search">🔍</span> next to a price to open a fresh sold-listings search on that marketplace.</p>
+          <p><strong>Prices</strong>: eBay shows the typical price for a <strong>brand-new</strong> figure: the middle sale among confirmed-new eBay sales from the last 3 months, or since January 2026 when fewer than 3 sold recently. Under each price you can see how many sales it rests on and the low&ndash;high range; a &ldquo;Low confidence&rdquo; tag means fewer than 3 sales. Prices still captioned &ldquo;Last 3-mo avg&rdquo; are older estimates that have not been re-checked yet. Mercari Japan works the same way, from brand-new (&ldquo;new, unused&rdquo;) sold listings in yen, and is usually well below eBay because it is the domestic Japanese price before export costs. MSRP is the original retail. Use the currency picker (top right) to switch USD / JPY / EUR / GBP / AUD. Click <span role="img" aria-label="zoom to marketplace search">🔍</span> next to a price to open a fresh sold-listings search on that marketplace.</p>
           <p><strong>Prize Filter</strong>: LOP shows only Last-One-Prize figures (the consolation prize for the last sealed ticket); Grail shows only the rare-value figures. Toggling both shows the union.</p>
           <p><strong>Set pages</strong>: click any Kuji set name to open a focused page with all its prizes plus an EV-per-ticket calculator comparing average secondary value to average MSRP.</p>
           <p><strong>Backups</strong>: saved Wishlist and Collection data lives in this browser only. Use &darr; Export to back it up as a JSON file; &uarr; Import to restore on another browser.</p>
@@ -5298,15 +5298,20 @@ function trendArrowHtml(history){
 // (d.ebayStats, set when data/ebay-prices.json is merged) say so and show
 // how many sales and the low-high range; fewer than 3 sales gets a
 // "Low confidence" tag. Everything else keeps the older caption.
-function ebayStatsNoteHtml(d){
-  const st = d && d.ebayStats;
-  if(!st) return '<span class="price-avg-note">Last 3-mo avg (eBay)</span>';
-  const money = v => formatCurrency(convertFromTo(v, 'USD', displayCurrency), displayCurrency);
+function priceStatsNoteHtml(st, fromCurrency, fallbackLabel){
+  if(!st) return `<span class="price-avg-note">${fallbackLabel}</span>`;
+  const money = v => formatCurrency(convertFromTo(v, fromCurrency, displayCurrency), displayCurrency);
   const span = st.window === '3mo' ? 'last 3 mo' : 'since Jan 2026';
   const range = st.n > 1 && st.hi > st.lo ? ` · ${esc(money(st.lo))}–${esc(money(st.hi))}` : '';
   const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller, since January 2026. Treat this price as a rough guide.">Low confidence</span>' : '';
   return `<span class="price-avg-note">Typical new price · ${span}</span>`
        + `<span class="price-updated-note">${st.n} new sale${st.n === 1 ? '' : 's'}${range}</span>${low}`;
+}
+function ebayStatsNoteHtml(d){
+  return priceStatsNoteHtml(d && d.ebayStats, 'USD', 'Last 3-mo avg (eBay)');
+}
+function mercariStatsNoteHtml(d){
+  return priceStatsNoteHtml(d && d.mercariStats, 'JPY', 'Last 3-mo avg (Mercari JP)');
 }
 
 // HTML for the "Last updated: …" line that sits below the existing
@@ -5735,7 +5740,7 @@ function renderTable(){
     const mercariNativeNote = mercariNative != null && displayCurrency !== 'JPY'
       ? `<span class="price-avg-note" style="opacity:.7">≈ ¥${mercariNative.toLocaleString()}</span>` : '';
     const mercariSearchBtn = `<a class="price-search-btn" title="Search Mercari Japan (sold listings)" href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search Mercari Japan for ${esc(d.character)}">🔍</a>`;
-    const mercariCell = `${mercariArrow}${mercariDisplay}${mercariSearchBtn}<span class="price-avg-note">Last 3-mo avg (Mercari JP)</span>${mercariNativeNote}${updatedNoteHtml(d.mercariUpdated)}`;
+    const mercariCell = `${mercariArrow}${mercariDisplay}${mercariSearchBtn}${mercariStatsNoteHtml(d)}${mercariNativeNote}${updatedNoteHtml(d.mercariUpdated)}`;
 
     // eBay — directional arrow + avg price + 🔍 search button + per-site refresh timestamp.
     // 2.6: same currency-conversion treatment as Mercari above.
@@ -8050,6 +8055,38 @@ fetch('data/ebay-prices.json', {cache: 'no-cache'})
     renderRefreshBadge();
   })
   .catch(() => { renderRefreshBadge(); /* graceful: keep in-HTML data */ });
+
+// Mercari Japan: same method as eBay above. data/mercari-prices.json holds
+// only brand-new ("新品、未使用") sold listings, one row per sale
+// ({date, price in yen, id}), so every row counts as condition "new".
+// Figures missing from the file keep the older Mercari number.
+fetch('data/mercari-prices.json', {cache: 'no-cache'})
+  .then(r => r.ok ? r.json() : null)
+  .then(prices => {
+    if(!prices || typeof prices !== 'object') return;
+    let merged = 0;
+    Object.entries(prices).forEach(([key, payload]) => {
+      if(!payload || !Array.isArray(payload.mercariHistory) || !payload.mercariHistory.length) return;
+      const d = DATA.find(f => f.key === key);
+      if(!d) return;
+      const rows = payload.mercariHistory.map(r => ({date: r.date, price: r.price, condition: 'new'}));
+      const tp = typicalNewPrice(rows, payload.mercariUpdated);
+      if(!tp) return;
+      d.mercari = Math.round(tp.price);
+      d.mercariStats = tp;
+      d.mercariHistory = payload.mercariHistory;
+      if(typeof payload.mercariUpdated === 'string') d.mercariUpdated = payload.mercariUpdated;
+      merged++;
+    });
+    if(merged > 0){
+      renderTable();
+      renderStats();
+      renderTop10();
+      if(typeof renderSetCompletion === 'function') renderSetCompletion();
+    }
+    renderRefreshBadge();
+  })
+  .catch(() => { /* graceful: keep the older Mercari numbers */ });
 
 // Cheap insurance: surface any unhandled promise rejections in the
 // console instead of letting them disappear. Useful during the maintainer's
