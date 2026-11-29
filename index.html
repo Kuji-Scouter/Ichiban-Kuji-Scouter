@@ -4162,6 +4162,55 @@ table{min-width:920px}
 }
 @keyframes ballBurst{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,220,120,.9),0 0 0 0 rgba(255,140,0,.6)}100%{opacity:0;box-shadow:0 0 0 90px rgba(255,220,120,0),0 0 0 150px rgba(255,140,0,0)}}
 
+/* ══ Artwork additions (2026-11-29): rank art, empty spots, Shenron ══ */
+/* Profile: the picture for your current rank, and the ladder of all nine.
+   Ranks not reached yet are blurred and dark, showing what they cost. */
+.pl-art{position:relative;margin:-12px -12px 10px;border-radius:7px 7px 0 0;overflow:hidden;aspect-ratio:16/9;background:#000}
+.pl-art img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.pl-art span{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.65);color:#ffd21f;font:800 11px 'Nunito', system-ui, sans-serif;letter-spacing:1px;text-transform:uppercase}
+.pl-ladder{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,1fr);gap:5px}
+.pl-ladder li{min-width:0;text-align:center}
+.pl-thumb{position:relative;display:block;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#000;border:1px solid #2a2a3a}
+.pl-thumb img{width:100%;height:100%;object-fit:cover;object-position:50% 22%;display:block}
+.pl-ladder .is-now .pl-thumb{border-color:#ffd21f;box-shadow:0 0 10px rgba(255,210,31,.45)}
+.pl-ladder .is-locked img{filter:blur(5px) brightness(.28) saturate(0);transform:scale(1.15)}
+.pl-thumb b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 20px 'Bebas Neue', system-ui, sans-serif;color:#8b8b98}
+.pl-ladder small{display:block;margin-top:3px;font:700 9.5px/1.2 'Nunito', system-ui, sans-serif;color:#a9a9b8;overflow-wrap:anywhere}
+.pl-ladder .is-now small{color:#ffd21f}
+.pl-replay{margin-left:8px;padding:2px 9px;border-radius:999px;border:1px solid rgba(45,255,138,.5);background:rgba(45,255,138,.1);color:#7dffb4;font:800 11px 'Nunito', system-ui, sans-serif;cursor:pointer;vertical-align:middle}
+.pl-replay:hover{background:rgba(45,255,138,.22)}
+@media(max-width:520px){.pl-ladder{grid-template-columns:repeat(5,1fr)}}
+
+/* Empty compare slot: the face-off still sits faintly behind the plus sign */
+.cm-slot-empty{position:relative;overflow:hidden;isolation:isolate}
+.cm-slot-empty::before{content:"";position:absolute;inset:0;z-index:-1;background:url('img/empty-compare-faceoff.jpg') center/cover no-repeat;opacity:.3;transition:opacity .2s}
+.cm-slot-empty:hover::before{opacity:.5}
+.cm-slot-empty b,.cm-slot-empty{text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.9)}
+
+/* Shenron summon overlay (frames switched by summonShenron) */
+/* !important: a page-wide rule gives every top-level element position:relative */
+#shenron-summon{position:fixed !important;inset:0;z-index:10060 !important;background:#000;opacity:0;transition:opacity .4s ease;cursor:pointer;overflow:hidden}
+#shenron-summon.in{opacity:1}
+#shenron-summon.out{opacity:0}
+.ss-stage{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%)}
+.ss-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.ss-f.on{opacity:1}
+#shenron-summon.glow .ss-f.on{animation:ssGlow 1.35s ease-in-out both}
+#shenron-summon.shake .ss-stage{animation:ssShake .18s linear infinite}
+#shenron-summon.hold .ss-f.on{animation:ssHold 4s ease-out both}
+.ss-flash{position:absolute;inset:0;background:#eaffff;opacity:0;pointer-events:none}
+.ss-flash.go{animation:ssFlash .28s ease-out}
+.ss-text{position:absolute;left:0;right:0;bottom:11vh;text-align:center;opacity:0;pointer-events:none;padding:0 16px}
+.ss-text b{display:block;font:400 clamp(44px,9vw,110px)/1 'Bebas Neue', Impact, sans-serif;letter-spacing:3px;color:#ffe14d;-webkit-text-stroke:2px #3a2a00;text-shadow:0 0 26px rgba(255,200,0,.85),0 4px 0 rgba(0,0,0,.7)}
+.ss-text span{display:block;margin-top:6px;font:800 clamp(14px,2.2vw,24px) 'Nunito', system-ui, sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9)}
+#shenron-summon.hold .ss-text{animation:ssText .55s .35s cubic-bezier(.2,1.6,.4,1) forwards}
+.ss-skip{position:absolute;right:14px;top:12px;font:700 11px 'Nunito', system-ui, sans-serif;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.55)}
+@keyframes ssGlow{0%{transform:scale(1);filter:brightness(.55)}60%{filter:brightness(1.15)}100%{transform:scale(1.08);filter:brightness(1.7)}}
+@keyframes ssShake{0%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 7px),calc(-50% + 4px))}50%{transform:translate(calc(-50% + 6px),calc(-50% - 5px))}75%{transform:translate(calc(-50% - 4px),calc(-50% - 3px))}100%{transform:translate(-50%,-50%)}}
+@keyframes ssHold{from{transform:scale(1.14)}to{transform:scale(1)}}
+@keyframes ssFlash{0%{opacity:.95}100%{opacity:0}}
+@keyframes ssText{0%{opacity:0;transform:scale(2.2)}100%{opacity:1;transform:none}}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 #art-modal-inner{max-width:min(940px,94vw);max-height:none;overflow:visible;margin:auto}
@@ -5598,6 +5647,57 @@ function toggleOwn(id){
 // Set-completion achievement helpers — used by toggleOwn() and
 // setOwnedCount() to detect when the user crosses N-1 / N thresholds
 // in any single set and to fire the matching toast.
+// ── Shenron is summoned ──────────────────────────────────────────────────
+// Ten frames from the anime, played in order over a darkened screen:
+// the seven balls glow, light bursts out, the dragon uncoils into view and
+// holds while the message lands. Click, tap or Esc skips it. Resolves true
+// when it played, false when it was skipped up front (reduced motion, or
+// the pictures failed to load) so the caller can fall back to the toast.
+const SHENRON_FRAMES = Array.from({length: 10}, (_, i) => 'img/shenron-' + String(i + 1).padStart(2, '0') + '.jpg');
+let _shenronBusy = false;
+function summonShenron(title, sub){
+  return new Promise(resolve => {
+    if(_shenronBusy || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return resolve(false);
+    _shenronBusy = true;
+    const imgs = SHENRON_FRAMES.map(src => { const im = new Image(); im.decoding = 'async'; im.src = src; return im; });
+    const ready = Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => { throw 0; }) : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })));
+    const giveUp = new Promise((_, no) => setTimeout(no, 5000));
+    Promise.race([ready, giveUp]).then(() => {
+      const ov = document.createElement('div');
+      ov.id = 'shenron-summon';
+      ov.setAttribute('role', 'status');
+      ov.innerHTML = '<div class="ss-stage">' + imgs.map((im, i) => '<img class="ss-f" data-i="' + i + '" src="' + im.src + '" alt=""/>').join('')
+        + '<i class="ss-flash"></i></div>'
+        + '<div class="ss-text"><b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span></div>'
+        + '<small class="ss-skip">Tap to skip</small>';
+      document.body.appendChild(ov);
+      const frames = ov.querySelectorAll('.ss-f'), flash = ov.querySelector('.ss-flash'), timers = [];
+      const show = i => frames.forEach((f, k) => f.classList.toggle('on', k === i));
+      const bolt = () => { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); };
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+      let over = false;
+      const finish = () => {
+        if(over) return; over = true;
+        timers.forEach(clearTimeout);
+        ov.classList.add('out');
+        document.removeEventListener('keydown', onKey);
+        setTimeout(() => { ov.remove(); _shenronBusy = false; resolve(true); }, 450);
+      };
+      const onKey = e => { if(e.key === 'Escape') finish(); };
+      ov.addEventListener('click', finish);
+      document.addEventListener('keydown', onKey);
+      requestAnimationFrame(() => ov.classList.add('in'));
+      at(350,  () => { show(0); ov.classList.add('glow'); });          // seven balls
+      at(1700, () => { bolt(); show(1); ov.classList.remove('glow'); });// light bursts out
+      at(1950, () => show(2));
+      at(2150, () => { bolt(); show(3); ov.classList.add('shake'); });  // the dragon uncoils
+      [4, 5, 6, 7, 8].forEach((f, k) => at(2330 + k * 180, () => show(f)));
+      at(2800, bolt);
+      at(3250, () => { bolt(); show(9); ov.classList.remove('shake'); ov.classList.add('hold'); });   // face to camera, held
+      at(7000, finish);
+    }).catch(() => { _shenronBusy = false; resolve(false); });
+  });
+}
 function _ownedInSet(setName){
   let count = 0, total = 0;
   for(const d of DATA){
@@ -5616,11 +5716,14 @@ function _checkSetTriggers(setName, prev, now, total){
       art: 'img/art-reaching-for-grail.jpg',
     });
   } else if(prev === total - 1 && now === total){
-    window.showAchievement && window.showAchievement({
+    const toast = () => window.showAchievement && window.showAchievement({
       title: 'Set complete!',
       sub: `${setName} — every figure collected`,
       art: 'img/art-goku-f1-victory.jpg',
     });
+    // The dragon is summoned first; the usual toast follows (or stands in
+    // for it when motion is reduced or the frames could not be loaded).
+    summonShenron('Set complete!', setName).then(played => { toast(); });
   }
 }
 
@@ -6348,7 +6451,7 @@ function renderTable(){
     // copy. All three empty states share the same Trunks art.
     if(viewMode === 'watchlist' && watchlist.size === 0){
       noRes.innerHTML = `<div class="empty-state-card">
-        <img src="img/art-bulma-goku-drive.jpg" alt=""/>
+        <img src="${Math.random() < 0.5 ? 'img/empty-wishlist-shenron.jpg' : 'img/art-bulma-goku-drive.jpg'}" alt=""/>
         <div class="empty-state-text">
           <h2>Start your wishlist</h2>
           <p>Tap the <img class="copy-icon" src="img/radar.png" alt="Wishlist"/> on any figure to track it here. Once you mark one, it'll show up so you can see what you're chasing at a glance.</p>
@@ -6356,7 +6459,7 @@ function renderTable(){
       </div>`;
     } else if(viewMode === 'collection' && collection.size === 0){
       noRes.innerHTML = `<div class="empty-state-card">
-        <img src="img/art-goku-gaming.jpg" alt=""/>
+        <img src="${Math.random() < 0.5 ? 'img/empty-collection-capsules.jpg' : 'img/art-goku-gaming.jpg'}" alt=""/>
         <div class="empty-state-text">
           <h2>Start your collection</h2>
           <p>Tap the <img class="copy-icon" src="img/dragonball.png" alt="Collection"/> on any figure in the table to mark it as owned. Your set-by-set progress shows up in the Collection Progress radar above.</p>
@@ -6367,9 +6470,8 @@ function renderTable(){
       // repair stills so a hot-filtered session shows variety across
       // re-empty events. The narrative fit: the user's filters returned
       // nothing → the scouter is busy being recalibrated.
-      const repairArt = Math.random() < 0.5
-        ? 'img/scouter-repair-1.jpg'
-        : 'img/scouter-repair-2.jpg';
+      const repairPool = ['img/empty-search-radar.jpg', 'img/empty-search-radar.jpg', 'img/scouter-repair-1.jpg', 'img/scouter-repair-2.jpg'];
+      const repairArt = repairPool[Math.floor(Math.random() * repairPool.length)];
       noRes.innerHTML = `<div class="empty-state-card">
         <img src="${repairArt}" alt=""/>
         <div class="empty-state-text">
@@ -7200,15 +7302,15 @@ window.addEventListener('popstate', () => {
   // in dollars whatever currency is on display, so ranks never shift
   // with exchange rates). Each rank starts at `min`.
   const POWER_RANKS = [
-    {min: 0,     name: 'Earthling'},
-    {min: 100,   name: 'Turtle School Student'},
-    {min: 300,   name: 'Z Fighter'},
-    {min: 750,   name: 'Saiyan Elite'},
-    {min: 1500,  name: 'Super Saiyan'},
-    {min: 3000,  name: 'Super Saiyan 2'},
-    {min: 5000,  name: 'Super Saiyan 3'},
-    {min: 9001,  name: 'Super Saiyan God (over 9000!)'},
-    {min: 20000, name: 'Ultra Instinct'},
+    {min: 0,     name: 'Earthling',                     img: 'img/rank-1-earthling.jpg'},
+    {min: 100,   name: 'Turtle School Student',         img: 'img/rank-2-turtle-school.jpg'},
+    {min: 300,   name: 'Z Fighter',                     img: 'img/rank-3-z-fighter.jpg'},
+    {min: 750,   name: 'Saiyan Elite',                  img: 'img/rank-4-saiyan-elite.jpg'},
+    {min: 1500,  name: 'Super Saiyan',                  img: 'img/rank-5-super-saiyan.jpg'},
+    {min: 3000,  name: 'Super Saiyan 2',                img: 'img/rank-6-super-saiyan-2.jpg'},
+    {min: 5000,  name: 'Super Saiyan 3',                img: 'img/rank-7-super-saiyan-3.jpg'},
+    {min: 9001,  name: 'Super Saiyan God (over 9000!)', img: 'img/rank-8-super-saiyan-god.jpg'},
+    {min: 20000, name: 'Ultra Instinct',                img: 'img/rank-9-ultra-instinct.jpg'},
   ];
   function populateProfile(){
     const el = document.getElementById('art-modal-stats');
@@ -7258,18 +7360,28 @@ window.addEventListener('popstate', () => {
     const top = valued.sort((a, b) => b.usd - a.usd).slice(0, 3);
     const row = (label, value, small) => '<div class="ams-row"><span>' + label + (small ? '<small>' + small + '</small>' : '') + '</span><b>' + value + '</b></div>';
     el.innerHTML =
-        '<div class="pl-box"><div class="pl-label">Power level</div>'
+        '<div class="pl-box">'
+      +   '<div class="pl-art"><img src="' + rank.img + '" alt="" onerror="this.parentNode.style.display=\'none\'"/><span>Rank ' + (ri + 1) + ' of ' + POWER_RANKS.length + '</span></div>'
+      +   '<div class="pl-label">Power level</div>'
       +   '<div class="pl-value" data-power="' + power.toLocaleString('en-US') + '">0</div>'
       +   '<div class="pl-rank">' + esc(rank.name) + '</div>'
       +   '<div class="pl-bar" role="img" aria-label="Progress to the next rank: ' + Math.round(pct) + '%"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
       +   '<div class="pl-next">' + nextLine + '</div>'
       +   '<div class="pl-how">Power level = the value of the figures you own, in US dollars.</div></div>'
+      + '<div class="ams-title">Ranks</div>'
+      + '<ol class="pl-ladder">' + POWER_RANKS.map((r, i) => {
+          const got = i <= ri, short = r.name.replace(/ \(.*\)$/, '');
+          const need = formatCurrency(convertFromTo(r.min, 'USD', displayCurrency), displayCurrency);
+          return '<li class="' + (got ? 'is-got' : 'is-locked') + (i === ri ? ' is-now' : '') + '" title="' + esc(short) + (got ? '' : ' — unlocks at ' + esc(need)) + '">'
+            + '<span class="pl-thumb"><img loading="lazy" decoding="async" src="' + r.img + '" alt=""/>' + (got ? '' : '<b>?</b>') + '</span>'
+            + '<small>' + (got ? esc(short) : esc(need)) + '</small></li>';
+        }).join('') + '</ol>'
       + '<div class="ams-title">Your collection</div>'
       + row('Figures owned', figs)
       + row('Grails owned', grails)
       + row('Value on eBay', ebayN ? esc(money(ebayUsd, 'USD')) : '—', ebayN + ' of ' + figs + ' figures have an eBay price')
       + row('Value on Mercari Japan', mercN ? esc(money(mercJpy, 'JPY')) : '—', mercN + ' of ' + figs + ' figures have a Mercari price')
-      + row('Sets complete', complete)
+      + row('Sets complete', complete + (complete > 0 ? ' <button type="button" class="pl-replay" data-shenron="1">▶ Summon Shenron</button>' : ''))
       + row('Sets in progress', started.length - complete)
       + '<div class="ams-title">Most valuable pieces</div>'
       + (top.length ? '<ol class="pf-list">' + top.map(({d, usd, source}) => {
@@ -7288,6 +7400,8 @@ window.addEventListener('popstate', () => {
     // The reading ticks up from zero each time the profile is opened.
     const pv = el.querySelector('.pl-value[data-power]');
     if(pv) countUpText(pv, pv.dataset.power, 1100);
+    // "Summon Shenron" replay (the profile panel stops clicks from bubbling, so listen here)
+    el.onclick = e => { if(e.target.closest('[data-shenron]')) summonShenron('Shenron', 'Your wish has been granted'); };
   }
   function open(){
     img.src = pick();
