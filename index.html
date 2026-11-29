@@ -3424,7 +3424,7 @@ tr.set-header:hover .set-badge,
    (or removed) as a unit. */
 
 /* ── Sales chart (lightbox) ── */
-.lightbox-chart{width:min(720px, 92vw)}
+.lightbox-chart{width:min(682px, calc(92vw - 38px));max-width:100%;min-width:0;box-sizing:border-box}
 .lc-head{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin:0 4px 8px}
 .lc-head .lc-range{margin:0}
 .lc-title{font-family:'Bebas Neue', system-ui, sans-serif;font-size:17px;letter-spacing:.8px;color:var(--white)}
@@ -4755,9 +4755,18 @@ const JPY_PER_USD = 158;
 // yen average converted at JPY_PER_USD. The second return value indicates the
 // source ('ebay' | 'mercari' | null) so callers can label or format the value
 // appropriately (e.g. show '$X' vs '~$X (¥Y)').
+// Yen → USD at the same rate the price columns use (the live rate once it
+// has loaded, JPY_PER_USD until then), so a figure never shows one dollar
+// amount in the table and a slightly different one in the Top 10, the
+// "Most valuable" tile or the profile.
+function yenToUsd(yen){
+  let rate = JPY_PER_USD;
+  try{ if(fxRates && fxRates.JPY > 0) rate = fxRates.JPY; }catch(e){ /* rates not set up yet */ }
+  return yen / rate;
+}
 function figureValueUsd(d){
   if(d && d.ebay)    return {usd: d.ebay,                source: 'ebay'};
-  if(d && d.mercari) return {usd: d.mercari / JPY_PER_USD, source: 'mercari'};
+  if(d && d.mercari) return {usd: yenToUsd(d.mercari),   source: 'mercari'};
   return {usd: null, source: null};
 }
 
@@ -5283,7 +5292,7 @@ function renderSetDetail(setName){
   let totalSecondary = 0, totalSamples = 0, totalMsrp = 0, msrpSamples = 0;
   items.forEach(d => {
     const valUsd = (d.ebay != null) ? d.ebay
-                 : (d.mercari != null) ? (d.mercari / JPY_PER_USD)
+                 : (d.mercari != null) ? yenToUsd(d.mercari)
                  : null;
     if(valUsd != null){ totalSecondary += valUsd; totalSamples++; }
     if(d.bbts != null){ totalMsrp += d.bbts; msrpSamples++; }
@@ -5911,7 +5920,7 @@ function getFiltered(){
     // with neither price are excluded when ANY range bound is set.
     if(minSec>0 || maxSec!==Infinity){
       const usd = (d.ebay != null) ? d.ebay
-                : (d.mercari != null) ? d.mercari / JPY_PER_USD
+                : (d.mercari != null) ? yenToUsd(d.mercari)
                 : null;
       if(usd == null) return false;
       const inDisp = convertFromTo(usd, 'USD', displayCurrency);
@@ -8162,7 +8171,7 @@ function renderSetCompletion(){
     if(n === 0) return;
     totalCopies += n;
     const usd = (d.ebay != null) ? +d.ebay
-              : (d.mercari != null) ? (d.mercari / JPY_PER_USD)
+              : (d.mercari != null) ? yenToUsd(d.mercari)
               : null;
     if(usd != null){ valueUsd += usd * n; valuedCount += n; }
     else missingCount += n;
