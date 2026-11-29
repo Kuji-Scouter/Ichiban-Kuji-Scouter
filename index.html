@@ -4187,28 +4187,64 @@ table{min-width:920px}
 .cm-slot-empty:hover::before{opacity:.5}
 .cm-slot-empty b,.cm-slot-empty{text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.9)}
 
-/* Shenron summon overlay (frames switched by summonShenron) */
+/* Shenron summon overlay. summonShenron() brings the frames in and moves
+   the phase classes (p-balls, p-burst, p-rise, p-hold, p-lunge); the motion
+   between and around the frames lives here. */
 /* !important: a page-wide rule gives every top-level element position:relative */
 #shenron-summon{position:fixed !important;inset:0;z-index:10060 !important;background:#000;opacity:0;transition:opacity .4s ease;cursor:pointer;overflow:hidden}
 #shenron-summon.in{opacity:1}
 #shenron-summon.out{opacity:0}
+.ss-cam{position:absolute;inset:0;will-change:transform}
 .ss-stage{position:absolute;left:50%;top:50%;width:max(100vw,177.78vh);height:max(56.25vw,100vh);transform:translate(-50%,-50%)}
 .ss-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
-.ss-f.on{opacity:1}
-#shenron-summon.glow .ss-f.on{animation:ssGlow 1.35s ease-in-out both}
-#shenron-summon.shake .ss-stage{animation:ssShake .18s linear infinite}
-#shenron-summon.hold .ss-f.on{animation:ssHold 4s ease-out both}
+.ss-f.on{opacity:1;animation:ssSmear .17s ease-out}
+.ss-f.on.slow{animation:ssBlend .6s ease-in-out}
+@keyframes ssSmear{0%{opacity:0;transform:scale(1.07);filter:blur(7px) brightness(1.5)}100%{opacity:1;transform:none;filter:none}}
+@keyframes ssBlend{0%{opacity:0}100%{opacity:1}}
+/* the camera never sits still */
+.p-balls .ss-cam{animation:ssCamBalls 1.7s ease-in both}
+.p-burst .ss-cam{animation:ssCamBurst .45s ease-out both}
+.p-rise  .ss-cam{animation:ssCamRise 1.5s cubic-bezier(.2,.6,.3,1) both, ssShake .16s linear infinite}
+.p-hold  .ss-cam{animation:ssCamHold 3.8s ease-in-out both}
+.p-lunge .ss-cam{animation:ssCamLunge .75s cubic-bezier(.6,0,.9,.4) both}
+@keyframes ssCamBalls{0%{transform:scale(.92);filter:brightness(.5)}70%{filter:brightness(1.1)}100%{transform:scale(1.12);filter:brightness(1.9)}}
+@keyframes ssCamBurst{0%{transform:scale(1.5) rotate(8deg)}100%{transform:scale(1.15) rotate(0)}}
+@keyframes ssCamRise{0%{transform:scale(1.32) rotate(-2.5deg)}100%{transform:scale(1.04) rotate(0)}}
+@keyframes ssCamHold{0%{transform:scale(1.04)}100%{transform:scale(1.13) translateY(-1.2%)}}
+@keyframes ssCamLunge{0%{transform:scale(1.13)}100%{transform:scale(2.3)}}
+@keyframes ssShake{0%,100%{translate:0 0}25%{translate:-7px 4px}50%{translate:6px -5px}75%{translate:-4px -3px}}
+/* light rays behind the balls and through the burst */
+.ss-rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;pointer-events:none;opacity:0;mix-blend-mode:screen;
+  background:repeating-conic-gradient(from 0deg,rgba(255,225,140,0) 0 5deg,rgba(255,225,140,.42) 6.5deg 8deg,rgba(255,225,140,0) 10deg);
+  -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.5) 28%,transparent 58%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.5) 28%,transparent 58%);
+  animation:ssSpin 14s linear infinite}
+.p-balls .ss-rays{opacity:.9;transition:opacity 1.6s ease-in}
+.p-burst .ss-rays{opacity:1;animation-duration:2.5s}
+.p-rise .ss-rays{opacity:.35;transition:opacity .8s}
+@keyframes ssSpin{to{transform:rotate(360deg)}}
+/* lightning */
+.ss-bolts{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.ss-bolts polyline{fill:none;stroke:#d9f6ff;stroke-width:3;stroke-linejoin:bevel;opacity:0;filter:drop-shadow(0 0 8px #7fd4ff) drop-shadow(0 0 18px #7fd4ff)}
+/* embers drifting up while he holds */
+.ss-embers{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+.p-hold .ss-embers,.p-rise .ss-embers{opacity:1}
+.ss-embers b{position:absolute;bottom:-3vh;width:6px;height:6px;border-radius:50%;background:#c8ff9a;box-shadow:0 0 10px 3px rgba(140,255,120,.8);animation:ssEmber 4s linear infinite}
+@keyframes ssEmber{0%{transform:translate(0,0) scale(1);opacity:0}10%{opacity:1}100%{transform:translate(6vw,-110vh) scale(.3);opacity:0}}
+/* green glow breathing at the edges */
+.ss-vig{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,90,40,.55) 100%)}
+.p-hold .ss-vig{animation:ssVig 1.8s ease-in-out infinite alternate}
+@keyframes ssVig{from{opacity:.35}to{opacity:1}}
 .ss-flash{position:absolute;inset:0;background:#eaffff;opacity:0;pointer-events:none}
-.ss-flash.go{animation:ssFlash .28s ease-out}
-.ss-text{position:absolute;left:0;right:0;bottom:11vh;text-align:center;opacity:0;pointer-events:none;padding:0 16px}
+.ss-flash.go{animation:ssFlash .32s ease-out}
+.p-lunge .ss-flash{animation:ssWhiteOut .75s ease-in forwards}
+@keyframes ssFlash{0%{opacity:.95}100%{opacity:0}}
+@keyframes ssWhiteOut{0%,45%{opacity:0}100%{opacity:1}}
+.ss-text{position:absolute;left:0;right:0;bottom:11vh;z-index:5;text-align:center;opacity:0;pointer-events:none;padding:0 16px}
 .ss-text b{display:block;font:400 clamp(44px,9vw,110px)/1 'Bebas Neue', Impact, sans-serif;letter-spacing:3px;color:#ffe14d;-webkit-text-stroke:2px #3a2a00;text-shadow:0 0 26px rgba(255,200,0,.85),0 4px 0 rgba(0,0,0,.7)}
 .ss-text span{display:block;margin-top:6px;font:800 clamp(14px,2.2vw,24px) 'Nunito', system-ui, sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9)}
-#shenron-summon.hold .ss-text{animation:ssText .55s .35s cubic-bezier(.2,1.6,.4,1) forwards}
-.ss-skip{position:absolute;right:14px;top:12px;font:700 11px 'Nunito', system-ui, sans-serif;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.55)}
-@keyframes ssGlow{0%{transform:scale(1);filter:brightness(.55)}60%{filter:brightness(1.15)}100%{transform:scale(1.08);filter:brightness(1.7)}}
-@keyframes ssShake{0%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% - 7px),calc(-50% + 4px))}50%{transform:translate(calc(-50% + 6px),calc(-50% - 5px))}75%{transform:translate(calc(-50% - 4px),calc(-50% - 3px))}100%{transform:translate(-50%,-50%)}}
-@keyframes ssHold{from{transform:scale(1.14)}to{transform:scale(1)}}
-@keyframes ssFlash{0%{opacity:.95}100%{opacity:0}}
+.p-hold .ss-text{animation:ssText .55s .35s cubic-bezier(.2,1.6,.4,1) forwards}
+.p-lunge .ss-text{opacity:0;transition:opacity .2s}
+.ss-skip{position:absolute;right:14px;top:12px;z-index:6;font:700 11px 'Nunito', system-ui, sans-serif;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.55)}
 @keyframes ssText{0%{opacity:0;transform:scale(2.2)}100%{opacity:1;transform:none}}
 
 /* ── Scouter profile: power level + collection summary ── */
@@ -5649,37 +5685,68 @@ function toggleOwn(id){
 // setOwnedCount() to detect when the user crosses N-1 / N thresholds
 // in any single set and to fire the matching toast.
 // ── Shenron is summoned ──────────────────────────────────────────────────
-// Ten frames from the anime, played in order over a darkened screen:
-// the seven balls glow, light bursts out, the dragon uncoils into view and
-// holds while the message lands. Click, tap or Esc skips it. Resolves true
-// when it played, false when it was skipped up front (reduced motion, or
-// the pictures failed to load) so the caller can fall back to the toast.
-const SHENRON_FRAMES = Array.from({length: 10}, (_, i) => 'img/shenron-' + String(i + 1).padStart(2, '0') + '.jpg');
+// Twenty frames from the anime (the seven balls, then a nineteen-frame
+// summoning shot) played as one moving shot rather than a slideshow:
+//   • every frame fades in over the one before it, arriving slightly
+//     enlarged and blurred so the change reads as a smear of motion;
+//   • the "camera" (the whole stage) never stops: it pulls back while the
+//     dragon uncoils, then drifts in while he holds;
+//   • light rays, lightning and rising embers run on top throughout;
+//   • once he is out, three near-identical frames cross-fade in a slow
+//     loop so he keeps moving while the message is up;
+//   • it ends with him dipping his head and lunging at the camera.
+// Click, tap or Esc skips it. Resolves true when it played, false when it
+// was skipped up front (reduced motion, pictures failed to load).
+const SHENRON_FILE = n => 'img/shenron-' + String(n).padStart(2, '0') + '.jpg';
+// file numbers in playing order: 1 = the seven balls, then S1…S19 of the shot
+const SHENRON_ORDER = [1, 2, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16, 9, 17, 10, 18, 19, 20];
 let _shenronBusy = false;
 function summonShenron(title, sub){
   return new Promise(resolve => {
     if(_shenronBusy || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return resolve(false);
     _shenronBusy = true;
-    const imgs = SHENRON_FRAMES.map(src => { const im = new Image(); im.decoding = 'async'; im.src = src; return im; });
+    const imgs = SHENRON_ORDER.map(n => { const im = new Image(); im.decoding = 'async'; im.src = SHENRON_FILE(n); return im; });
     const ready = Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => { throw 0; }) : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })));
-    const giveUp = new Promise((_, no) => setTimeout(no, 5000));
+    const giveUp = new Promise((_, no) => setTimeout(no, 6000));
     Promise.race([ready, giveUp]).then(() => {
       const ov = document.createElement('div');
       ov.id = 'shenron-summon';
       ov.setAttribute('role', 'status');
-      ov.innerHTML = '<div class="ss-stage">' + imgs.map((im, i) => '<img class="ss-f" data-i="' + i + '" src="' + im.src + '" alt=""/>').join('')
-        + '<i class="ss-flash"></i></div>'
+      ov.innerHTML = '<div class="ss-cam"><div class="ss-stage">'
+        + imgs.map((im, i) => '<img class="ss-f" data-i="' + i + '" src="' + im.src + '" alt=""/>').join('')
+        + '</div></div>'
+        + '<i class="ss-rays"></i>'
+        + '<svg class="ss-bolts" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><polyline/><polyline/><polyline/></svg>'
+        + '<i class="ss-embers">' + Array.from({length: 18}, (_, i) => '<b style="left:' + (4 + i * 5.4 + Math.random() * 3).toFixed(1) + '%;animation-delay:' + (-Math.random() * 4).toFixed(2) + 's;animation-duration:' + (3 + Math.random() * 3).toFixed(2) + 's"></b>').join('') + '</i>'
+        + '<i class="ss-vig"></i><i class="ss-flash"></i>'
         + '<div class="ss-text"><b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span></div>'
         + '<small class="ss-skip">Tap to skip</small>';
       document.body.appendChild(ov);
-      const frames = ov.querySelectorAll('.ss-f'), flash = ov.querySelector('.ss-flash'), timers = [];
-      const show = i => frames.forEach((f, k) => f.classList.toggle('on', k === i));
-      const bolt = () => { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); };
+      const frames = [...ov.querySelectorAll('.ss-f')], flash = ov.querySelector('.ss-flash'), bolts = ov.querySelectorAll('.ss-bolts polyline');
+      const timers = []; let z = 1, cur = -1, loop = 0, over = false;
+      // bring frame i in on top of whatever is showing; drop the one two back
+      const show = (i, slow) => {
+        const f = frames[i]; if(!f) return;
+        f.style.zIndex = ++z;
+        f.classList.remove('on', 'slow'); void f.offsetWidth;
+        f.classList.add('on'); if(slow) f.classList.add('slow');
+        const prev = cur; cur = i;
+        setTimeout(() => { frames.forEach((g, k) => { if(k !== cur && k !== prev) g.classList.remove('on', 'slow'); }); }, slow ? 620 : 150);
+      };
+      const bolt = strong => {
+        bolts.forEach(pl => {
+          let x = 80 + Math.random() * 840, y = -10, pts = [];
+          for(let k = 0; k < 8; k++){ pts.push(x.toFixed(0) + ',' + y.toFixed(0)); x += (Math.random() - .5) * 150; y += 40 + Math.random() * 60; }
+          pl.setAttribute('points', pts.join(' '));
+          pl.style.opacity = Math.random() > .3 ? 1 : 0;
+        });
+        setTimeout(() => bolts.forEach(pl => { pl.style.opacity = 0; }), 120);
+        if(strong){ flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); }
+      };
       const at = (ms, fn) => timers.push(setTimeout(fn, ms));
-      let over = false;
       const finish = () => {
         if(over) return; over = true;
-        timers.forEach(clearTimeout);
+        timers.forEach(clearTimeout); clearInterval(loop);
         ov.classList.add('out');
         document.removeEventListener('keydown', onKey);
         setTimeout(() => { ov.remove(); _shenronBusy = false; resolve(true); }, 450);
@@ -5688,14 +5755,29 @@ function summonShenron(title, sub){
       ov.addEventListener('click', finish);
       document.addEventListener('keydown', onKey);
       requestAnimationFrame(() => ov.classList.add('in'));
-      at(350,  () => { show(0); ov.classList.add('glow'); });          // seven balls
-      at(1700, () => { bolt(); show(1); ov.classList.remove('glow'); });// light bursts out
-      at(1950, () => show(2));
-      at(2150, () => { bolt(); show(3); ov.classList.add('shake'); });  // the dragon uncoils
-      [4, 5, 6, 7, 8].forEach((f, k) => at(2330 + k * 180, () => show(f)));
-      at(2800, bolt);
-      at(3250, () => { bolt(); show(9); ov.classList.remove('shake'); ov.classList.add('hold'); });   // face to camera, held
-      at(7000, finish);
+      // 1. the seven balls gather light
+      at(350,  () => { show(0, true); ov.classList.add('p-balls'); });
+      at(900,  () => bolt(false));
+      at(1500, () => bolt(false));
+      // 2. the light bursts
+      at(2000, () => { bolt(true); ov.classList.remove('p-balls'); ov.classList.add('p-burst'); show(1); });
+      at(2220, () => show(2));
+      // 3. the dragon uncoils: S3 … S14, one every 125 ms, camera pulling back
+      at(2440, () => { bolt(true); ov.classList.remove('p-burst'); ov.classList.add('p-rise'); });
+      for(let k = 0; k < 12; k++) at(2440 + k * 125, () => show(3 + k));
+      at(3000, () => bolt(false));
+      at(3500, () => bolt(true));
+      // 4. he is out: hold, alive (S15 ⇄ S16), message lands
+      at(3940, () => {
+        bolt(true); ov.classList.remove('p-rise'); ov.classList.add('p-hold'); show(15, true);
+        let flip = 0;
+        loop = setInterval(() => { flip ^= 1; show(flip ? 16 : 15, true); if(Math.random() > .55) bolt(false); }, 900);
+      });
+      // 5. he dips his head and lunges at the camera, white-out
+      at(7600, () => { clearInterval(loop); ov.classList.remove('p-hold'); ov.classList.add('p-lunge'); show(17); });
+      at(7780, () => show(18));
+      at(7960, () => { show(19); bolt(true); });
+      at(8350, finish);
     }).catch(() => { _shenronBusy = false; resolve(false); });
   });
 }
