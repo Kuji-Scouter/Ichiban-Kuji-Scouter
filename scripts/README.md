@@ -408,3 +408,23 @@ All of these live in `index.html`; the styles sit together under the comment
 - **Back to top.** A round badge of kid Goku sitting on the Nimbus
   (`img/nimbus-goku.jpg`, an anime still) appears bottom-right once you have
   scrolled down; tapping it sends him flying up and jumps the page to the top.
+
+## Changes after the first look at the live effects (2026-11-29, later)
+
+- **Owned.** The "GET!!" bar was removed; the "BOM!" cloud alone marks a figure
+  as owned.
+- **Own all.** Every set heading has an "Own all" button (it shows how many are
+  left once you have started the set, and "All owned" when done). One tap marks
+  the whole set; it only ever adds, it never removes. `ownAllInSet()`.
+- **Nimbus button.** Now a cut-out of kid Goku on the Nimbus
+  (`img/nimbus-goku.png`, transparent, cut from the anime still
+  `img/nimbus-goku.jpg`) instead of a round badge.
+- **Shenron.** The opening stays (dark sky, pillar of light, the climb up the
+  painting); the second half is the earlier twenty-frame animation again
+  (uncoil, hold with the message, lunge). `img/shenron-face.jpg` is no longer
+  used.
+- **Manga-spine art** moved out of its own row and into the free space beside
+  the Collection Progress and Profile buttons, so it adds no height above the
+  figures.
+- **Top 10, #4 to #10.** Seven equal tiles in one row on wide screens (a plain
+  list below 1100 px), instead of a row of four and a row of three.
