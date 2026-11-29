@@ -4505,9 +4505,10 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 
 /* ── Manga-spine art beside the Collection Progress / Profile buttons ── */
 @media(min-width:601px){.cp-header-row{align-items:center}}
-.cp-spine{flex:1 1 0;min-width:0;height:64px;object-fit:contain;object-position:right center;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
-@media(max-width:900px){.cp-spine{height:44px}}
-@media(max-width:700px){.cp-spine{flex:none;order:-1;width:100%;height:auto;object-position:center}}
+/* It stretches to fill all the free width, so its height follows from the
+   picture's own shape (never cropped, never squashed), up to a cap. */
+.cp-spine{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:2000/174;max-height:116px;object-fit:contain;object-position:center;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+@media(max-width:700px){.cp-spine{flex:none;order:-1;width:100%;max-height:none}}
 
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
