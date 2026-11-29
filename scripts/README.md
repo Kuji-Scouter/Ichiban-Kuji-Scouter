@@ -261,3 +261,47 @@ read the same confirmed brand-new sales that the price itself is built from
   3+ sales in each period and a change of 8% or more; otherwise it shows "—".
 - `data/mercari-prices.json` now keeps every kept sale per figure (it used to
   keep only the latest 40), because the chart plots them all.
+
+## SMSP hand-check and the "far off" rule (added 2026-11-29)
+
+The big SMSP statues share one name across several editions that sell for very
+different money (first edition, ver. 1.5, the BWFC "Bye-Bye Goku" set, the GT
+Super Saiyan 4 set, the BWFC Super Saiyan 4 set, overseas "Manga Dimensions"
+boxes). The general matcher mixed some of them up, and the first Mercari crawl
+only reached back a few months for these, so the top of the Top 10 rested on
+old typed-in yen averages.
+
+What was done:
+
+- Mercari Japan was searched again for sold, brand-new SMSP listings priced
+  ¥25,000 and up (Vegeta, Son Goku), which reaches back to late 2025.
+- A sale is counted only when its title names both the edition and the version
+  (01/A = Brush, 02/B = Original, 03/C = Tones, 04/D = Two Dimensions).
+  Overseas editions, bundles, repaints and titles that leave the edition open
+  are left out. Ten listings were opened by hand to confirm.
+- Rows for these five families in `data/mercari-prices.json` were replaced
+  with the result: SMSP The Vegeta, SMSP The Son Goku, SMSP Super Saiyan 4
+  (GT), BWFC Son Goku, BWFC Super Saiyan 4.
+
+The "far off" rule (owner's instruction, 2026-11-28): when one marketplace has
+a confirmed-new price and the other has only an old unverified number that is
+$100 or more away, the unverified number is removed (the cell shows a dash) or,
+where one or two confirmed-new sales exist, replaced by those and tagged Low
+confidence. Applied to: Dragon Ball Memories A, B, C and Last One; Saiyajin Koko
+ni Kiwamareri B; SMSP Son Goku 03, 04 and 1.5 Brush II; SMSP Super Saiyan 4 (GT)
+04; SMSP Vegeta 01 and 03.
+
+Not resolved: the two Gogeta SMSP sets (titles and box photos do not separate
+them reliably) keep their old numbers.
+
+## MSRP fill-in (added 2026-11-29)
+
+MSRP on this site is BigBadToyStore's list price for the US "Ichibansho"
+release, with a link to that product page. 52 more figures were filled in from
+BBTS product pages (the title had to name the same set and character; six were
+re-opened by hand). Where a sold-out page now shows a clearance or a raised
+price, the list price from the page's own data was used. Left blank: sets BBTS
+never carried, most Last One prizes, and EX Fear of Androids (BBTS only sold a
+dearer "PX Previews Exclusive" edition). Note: some older MSRPs already in
+`data/raw-sets.js` are BBTS sale prices rather than list prices and have not
+been corrected.
