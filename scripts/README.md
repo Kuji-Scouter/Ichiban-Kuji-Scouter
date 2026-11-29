@@ -404,5 +404,7 @@ All of these live in `index.html`; the styles sit together under the comment
   completes a set and also raises your rank), they queue: Shenron first, then
   the rank-up.
 - Tabled for later, not built: the hold-to-charge Kamehameha, the scouter
-  loading screen, and the rotating silhouette. The kid-Goku-on-Nimbus
-  back-to-top button is waiting on a choice of picture.
+  loading screen, and the rotating silhouette.
+- **Back to top.** A round badge of kid Goku sitting on the Nimbus
+  (`img/nimbus-goku.jpg`, an anime still) appears bottom-right once you have
+  scrolled down; tapping it sends him flying up and jumps the page to the top.
