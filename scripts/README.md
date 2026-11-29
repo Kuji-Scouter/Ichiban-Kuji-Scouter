@@ -315,3 +315,21 @@ the list price. 94 already matched. 10 (Daima 2 and Dragon History II) show a
 number slightly above the store's list price and were left alone. The 16 MSRPs
 with no store link could not be checked. Table headers now read "Mercari JP —
 New" and "eBay — New", since the number is a typical brand-new sale price.
+
+## Artwork and animation added 2026-11-29
+
+- `img/rank-1-…` to `img/rank-9-…`: one picture per power-level rank, shown
+  in the profile (current rank large, the other eight in a ladder; ranks not
+  reached yet are blurred and show the value needed).
+- `img/empty-*.jpg`: pictures for the no-results, empty-wishlist and
+  empty-collection messages (they alternate with the art that was already
+  there) and behind the empty Compare slot.
+- `img/shenron-01.jpg` to `img/shenron-10.jpg`: frames played in order by
+  `summonShenron()` when a set is completed, and from "Summon Shenron" in the
+  profile once at least one set is complete.
+- All were chosen by the owner from candidates on the Dragon Ball fan wiki
+  (frames and scans of official artwork); the source links are kept in
+  `.claude/pricing/ui/art_candidates.json` and `shenron_frames.json`.
+- Animations: the title ball flies in on the first page view of a visit, a
+  scouter lock-on plays over figure pictures, and Compare opens with a versus
+  screen. All are skipped when the visitor's device asks for reduced motion.
