@@ -3509,7 +3509,7 @@ table{min-width:920px}
   .col-price-cell{white-space:normal;min-width:164px}
   .col-price-cell .sparkline{display:block;margin:4px 0 2px auto}
 }
-@media(max-width:1150px){
+@media(max-width:1260px){
   #main-table thead th,#main-table tbody td{padding-left:4px;padding-right:4px}
   .col-thumb{width:64px;min-width:64px}
   .thumb-box{width:56px;height:56px}
@@ -3582,17 +3582,6 @@ table{min-width:920px}
     0%,14%,100%{translate:0 0}
     7%         {translate:0 -.09em}
   }
-  .db-letter-ball .db-ball-anim{animation:heroBallPulse 2.4s ease-in-out infinite}
-  @keyframes heroBallPulse{
-    0%,100%{box-shadow:0 0 0 rgba(255,170,0,0);scale:1}
-    50%    {box-shadow:0 0 .22em rgba(255,170,0,.9), 0 0 .5em rgba(255,120,0,.45);scale:1.08}
-  }
-  .db-letter-ball .db-ball-frame{animation-duration:2.5s}
-  .db-letter-ball .db-ball-frame:nth-child(1){animation-delay:0s}
-  .db-letter-ball .db-ball-frame:nth-child(2){animation-delay:.5s}
-  .db-letter-ball .db-ball-frame:nth-child(3){animation-delay:1s}
-  .db-letter-ball .db-ball-frame:nth-child(4){animation-delay:1.5s}
-  .db-letter-ball .db-ball-frame:nth-child(5){animation-delay:2s}
   #hero p{animation:heroSubIn .7s ease-out .9s both}
   @keyframes heroSubIn{from{opacity:0;letter-spacing:6px}to{opacity:1;letter-spacing:2px}}
 }
@@ -3736,46 +3725,9 @@ table{min-width:920px}
 /* ══ 2026-11 pass, part 2: dragon-ball spin, Top 10 podium, compare,
       scouter profile ══ */
 
-/* ── Dragon ball "O": one drawn four-star ball, stars orbiting inside it
-   on a steady loop (replaces the five cross-fading stills). ── */
-.db-letter-ball .db-ball-spin{overflow:visible;border-radius:50%}
-.db-letter-ball .db-ball-spin svg{width:100%;height:100%;display:block;overflow:visible}
-.db-star{
-  fill:#d6201f;stroke:#8f0f0f;stroke-width:.6;
-  transform-box:fill-box;transform-origin:center;
-  animation:dbStarOrbit 3.6s linear infinite;
-  animation-delay:calc(var(--k, 0) * -0.9s);
-}
-@keyframes dbStarOrbit{
-  0.000%{transform:translateX(0.00px) scale(1.000);opacity:1.00}
-  4.167%{transform:translateX(5.18px) scale(0.994);opacity:0.99}
-  8.333%{transform:translateX(10.00px) scale(0.975);opacity:0.96}
-  12.500%{transform:translateX(14.14px) scale(0.944);opacity:0.92}
-  16.667%{transform:translateX(17.32px) scale(0.905);opacity:0.86}
-  20.833%{transform:translateX(19.32px) scale(0.859);opacity:0.79}
-  25.000%{transform:translateX(20.00px) scale(0.810);opacity:0.72}
-  29.167%{transform:translateX(19.32px) scale(0.761);opacity:0.65}
-  33.333%{transform:translateX(17.32px) scale(0.715);opacity:0.58}
-  37.500%{transform:translateX(14.14px) scale(0.676);opacity:0.52}
-  41.667%{transform:translateX(10.00px) scale(0.645);opacity:0.48}
-  45.833%{transform:translateX(5.18px) scale(0.626);opacity:0.45}
-  50.000%{transform:translateX(0.00px) scale(0.620);opacity:0.44}
-  54.167%{transform:translateX(-5.18px) scale(0.626);opacity:0.45}
-  58.333%{transform:translateX(-10.00px) scale(0.645);opacity:0.48}
-  62.500%{transform:translateX(-14.14px) scale(0.676);opacity:0.52}
-  66.667%{transform:translateX(-17.32px) scale(0.715);opacity:0.58}
-  70.833%{transform:translateX(-19.32px) scale(0.761);opacity:0.65}
-  75.000%{transform:translateX(-20.00px) scale(0.810);opacity:0.72}
-  79.167%{transform:translateX(-19.32px) scale(0.859);opacity:0.79}
-  83.333%{transform:translateX(-17.32px) scale(0.905);opacity:0.86}
-  87.500%{transform:translateX(-14.14px) scale(0.944);opacity:0.92}
-  91.667%{transform:translateX(-10.00px) scale(0.975);opacity:0.96}
-  95.833%{transform:translateX(-5.18px) scale(0.994);opacity:0.99}
-  100.000%{transform:translateX(-0.00px) scale(1.000);opacity:1.00}
-}
-@media (prefers-reduced-motion: reduce){
-  .db-star{animation-play-state:paused}
-}
+/* ── Dragon ball "O": the five stills from the anime opening (the "Z"
+   turning around the ball) are back, at their original 4 s cross-fade.
+   Rules live with .db-letter-ball near the top of this stylesheet. ── */
 
 /* ── Top 10: podium for #1-#3, picture cards for #4-#10 ── */
 #top10-body{padding:16px}
@@ -3861,7 +3813,7 @@ table{min-width:920px}
 #main-table .col-actions .cmp-pill:hover{background:rgba(127,230,255,.18)}
 #main-table .col-actions .cmp-pill.is-comparing{background:var(--accent-cyan);color:#06222b;border-color:var(--accent-cyan)}
 #main-table .col-actions .cmp-pill:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-@media(max-width:1150px){
+@media(max-width:1260px){
   #main-table .col-actions{width:90px;min-width:90px}
   #main-table .col-actions .cmp-pill{font-size:10.5px}
 }
@@ -3933,6 +3885,40 @@ table{min-width:920px}
 }
 .cm-slot-empty b{font-size:30px;line-height:1;color:var(--accent-cyan);font-weight:400}
 .cm-slot-empty:hover{border-color:var(--accent-cyan);color:var(--white)}
+
+/* Compare on phones: side by side instead of one figure under the other.
+   Two columns fill the window; a third or fourth swipes in from the right. */
+@media(max-width:700px){
+  .cm-inner{padding:14px 10px}
+  .cm-title{font-size:20px;margin-bottom:10px}
+  .cm-grid{
+    grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc(50% - 4px);
+    gap:8px;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:6px;
+  }
+  .cm-grid.cm-many{grid-auto-columns:44%}
+  .cm-col,.cm-slot-empty{scroll-snap-align:start;min-width:0}
+  .cm-col{padding:7px;gap:5px}
+  .cm-col-name{font-size:13px}
+  .cm-col-meta{font-size:10px;letter-spacing:.2px}
+  .cm-msrp,.cm-mkt-note{font-size:10.5px}
+  .cm-mkt{padding-top:6px;margin-top:2px}
+  .cm-mkt-head{flex-wrap:wrap;gap:2px 6px}
+  .cm-mkt-line{flex-wrap:wrap;gap:2px 6px}
+  .cm-mkt-price{font-size:22px}
+  .cm-mkt .sparkline{width:100%;height:22px}
+  .cm-remove{padding:2px 7px;font-size:10.5px}
+  .cm-col-actions a{flex:1 1 auto;text-align:center}
+  .cm-slot-empty{min-height:160px;font-size:12px;padding:8px}
+}
+
+/* Small laptops and tablets (about 1024px wide): the last few pixels that
+   made the table scroll sideways. Column titles may wrap onto two lines and
+   the frame around the table gets thinner; columns and rows are unchanged. */
+@media(max-width:1260px){
+  .table-wrap{padding-left:4px;padding-right:4px}
+  #main-table thead th{white-space:normal;line-height:1.15;letter-spacing:.4px}
+}
 
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
@@ -4075,28 +4061,14 @@ table{min-width:920px}
       // @keyframes db-ball-cycle) live in the <style> block alongside
       // .db-letter-ball. Stacked inside .db-letter-ball so the ball
       // inherits its existing inline-letter sizing + baseline align.
-      // Drawn four-star ball. The stars sit "inside" the sphere and orbit
-      // its vertical axis on one steady loop (see .db-star / dbStarOrbit
-      // in the stylesheet): each star uses the same keyframes, a quarter
-      // turn apart, so the motion never stops or jumps.
-      var STAR = 'M0,-9 L2.1,-2.9 8.6,-2.8 3.4,1.1 5.3,7.3 0,3.6 -5.3,7.3 -3.4,1.1 -8.6,-2.8 -2.1,-2.9Z';
-      var starAt = function(k, y){
-        return '<g transform="translate(50 ' + y + ')"><path class="db-star" style="--k:' + k + '" d="' + STAR + '"/></g>';
-      };
       var BALL_SVG =
-        '<span class="db-ball-anim db-ball-spin" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false">'
-      +   '<defs>'
-      +     '<radialGradient id="dbBallFill" cx="36%" cy="30%" r="80%">'
-      +       '<stop offset="0" stop-color="#ffe680"/><stop offset=".36" stop-color="#ffa51f"/>'
-      +       '<stop offset=".78" stop-color="#ee7300"/><stop offset="1" stop-color="#b24800"/>'
-      +     '</radialGradient>'
-      +     '<clipPath id="dbBallClip"><circle cx="50" cy="50" r="47"/></clipPath>'
-      +   '</defs>'
-      +   '<circle cx="50" cy="50" r="48" fill="url(#dbBallFill)"/>'
-      +   '<g clip-path="url(#dbBallClip)">' + starAt(0, 38) + starAt(1, 62) + starAt(2, 38) + starAt(3, 62) + '</g>'
-      +   '<ellipse cx="32" cy="25" rx="15" ry="8" fill="#fff" opacity=".5" transform="rotate(-30 32 25)"/>'
-      +   '<circle cx="50" cy="50" r="47" fill="none" stroke="rgba(110,36,0,.6)" stroke-width="2.2"/>'
-      + '</svg></span>';
+        '<span class="db-ball-anim" aria-hidden="true">'
+      +   '<img class="db-ball-frame" src="img/art-ball-frame-1.jpg" alt="" decoding="async">'
+      +   '<img class="db-ball-frame" src="img/art-ball-frame-2.jpg" alt="" decoding="async">'
+      +   '<img class="db-ball-frame" src="img/art-ball-frame-3.jpg" alt="" decoding="async">'
+      +   '<img class="db-ball-frame" src="img/art-ball-frame-4.jpg" alt="" decoding="async">'
+      +   '<img class="db-ball-frame" src="img/art-ball-frame-5.jpg" alt="" decoding="async">'
+      + '</span>';
       var words = document.querySelectorAll('#hero-heading .hero-title-text > span');
       var li = 0;   // running letter index, drives the staggered entrance
       words.forEach(function(word){
@@ -7911,6 +7883,9 @@ function renderCompareModal(){
   const figs = compareList.map(k => DATA.find(x => x.key === k)).filter(Boolean);
   const cols = Math.min(COMPARE_MAX, figs.length + (figs.length < COMPARE_MAX ? 1 : 0));
   grid.style.setProperty('--cm-cols', Math.max(2, cols));
+  // Phones: figures sit side by side in a strip that swipes sideways; with
+  // more than two columns the next one peeks in at the edge as the cue.
+  grid.classList.toggle('cm-many', cols > 2);
   let html = figs.map(d => {
     const img = d.dbKujiImg || d.setImg || null;
     const thumb = img
