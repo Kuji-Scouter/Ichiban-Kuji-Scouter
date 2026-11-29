@@ -1671,7 +1671,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
 }
  
 /* ── Footer ── */
-/* Akira Toriyama manga-spine art — centered banner above the footer.
+/* Akira Toriyama manga-spine art — centered banner under the top-3 tiles.
    Honours the original aspect ratio (height:auto + width:100% in a
    max-width container) so the line art is never stretched or cropped.
    Subtle drop-shadow gives the image a faint lift from the page bg
@@ -1679,7 +1679,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
    original palette. */
 #toriyama-spine{
   max-width:var(--container-max);
-  margin:24px auto 16px;
+  margin:18px auto 6px;
   padding:0 clamp(12px,1.2vw,28px);
 }
 #toriyama-spine img{
@@ -4247,6 +4247,82 @@ table{min-width:920px}
 .ss-skip{position:absolute;right:14px;top:12px;z-index:6;font:700 11px 'Nunito', system-ui, sans-serif;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.55)}
 @keyframes ssText{0%{opacity:0;transform:scale(2.2)}100%{opacity:1;transform:none}}
 
+/* ── Saga banner: appears above the table when a saga is picked ──
+   Whole pictures, never cropped, shown as pinned snapshots. */
+#saga-card{position:relative;width:calc(100% - 2 * clamp(12px,1.2vw,28px));max-width:calc(var(--container-max) - 2 * clamp(12px,1.2vw,28px));margin:0 auto 14px;border-radius:10px;overflow:hidden;background:#0c0c13;border:1px solid rgba(255,170,0,.4);display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:178px;padding:12px 30px 12px 26px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#saga-card[hidden]{display:none}
+.sgc-bg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(22px) brightness(.42) saturate(1.2);z-index:0}
+.sgc-shade{position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(12,12,19,.96) 0%,rgba(12,12,19,.72) 38%,rgba(12,12,19,0) 72%)}
+.sgc-slash{position:absolute;z-index:1;top:-10%;bottom:-10%;left:39%;width:7px;background:linear-gradient(#ffd21f,#ff6b00);transform:skewX(-14deg);box-shadow:0 0 14px rgba(255,150,0,.7)}
+.sgc-text{position:relative;z-index:2;flex:0 1 36%;min-width:0}
+.sgc-eyebrow{font:800 11px 'Nunito',system-ui,sans-serif;letter-spacing:2.4px;text-transform:uppercase;color:#ff8a1f}
+.sgc-title{font-family:'Bebas Neue',system-ui,sans-serif;font-size:clamp(32px,3.6vw,54px);line-height:1;letter-spacing:1.5px;color:#fff;margin:4px 0 8px;text-shadow:0 2px 0 #000,0 0 18px rgba(255,140,0,.45);overflow-wrap:anywhere}
+.sgc-sub{font:700 13px 'Nunito',system-ui,sans-serif;color:#d9d9e4;line-height:1.45}
+.sgc-sub b{color:#ffd21f}
+.sgc-top{background:none;border:0;padding:0;margin:0;font:inherit;color:#fff;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:3px;text-align:left}
+.sgc-top:hover{text-decoration-color:#ffd21f}
+.sgc-pics{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-end;flex:0 1 auto;min-width:0}
+.sgc-pic{flex:none;padding:0;margin:0;border:4px solid #fff;border-radius:3px;background:#000;box-shadow:0 8px 22px rgba(0,0,0,.6);cursor:zoom-in;line-height:0;transition:transform .18s ease-out}
+.sgc-pic img{display:block;width:auto;height:auto;max-height:150px;max-width:min(290px,17vw)}
+.sgc-pic:nth-child(1){transform:rotate(-3deg) translateY(4px)}
+.sgc-pic:nth-child(2){transform:rotate(3deg);margin-left:-14px}
+.sgc-pic:nth-child(3){transform:rotate(-1deg) translateY(-3px);margin-left:-14px}
+.sgc-pic:hover,.sgc-pic:focus-visible{transform:rotate(0deg) scale(1.05);z-index:3;outline:none}
+@media(max-width:1100px){.sgc-pic:nth-child(3){display:none}.sgc-pic img{max-width:min(230px,24vw)}}
+@media(max-width:700px){
+  #saga-card{flex-direction:column;align-items:stretch;gap:10px;min-height:0;padding:12px 14px 14px}
+  .sgc-slash{display:none}
+  .sgc-shade{background:linear-gradient(180deg,rgba(12,12,19,.92) 0%,rgba(12,12,19,.55) 100%)}
+  .sgc-text{flex:none}
+  .sgc-pics{justify-content:center}
+  .sgc-pic{border-width:3px}
+  .sgc-pic img{max-height:104px;max-width:44vw}
+}
+@media (prefers-reduced-motion: no-preference){
+  #saga-card.sgc-in{animation:sgcIn .5s cubic-bezier(.2,.9,.25,1) both}
+  #saga-card.sgc-in .sgc-slash{animation:sgcSlash .55s ease-out both}
+  #saga-card.sgc-in .sgc-pic{animation:sgcPin .5s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.16s + var(--k,0) * .09s)}
+  @keyframes sgcIn{0%{opacity:0;clip-path:inset(0 0 0 100%);filter:brightness(2.2)}60%{filter:brightness(1.25)}100%{opacity:1;clip-path:inset(0 0 0 0);filter:none}}
+  @keyframes sgcSlash{0%{translate:60vw 0;opacity:0}100%{translate:0 0;opacity:1}}
+  @keyframes sgcPin{0%{opacity:0;scale:1.5;translate:0 -26px}100%{opacity:1;scale:1;translate:0 0}}
+}
+
+/* ── Gallery shelf: every picture, whole, in one sideways-scrolling row ── */
+#art-shelf{max-width:var(--container-max);margin:30px auto 6px;padding:0 clamp(12px,1.2vw,28px)}
+.as-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px}
+.as-head h2{font-family:'Bebas Neue',system-ui,sans-serif;font-size:24px;letter-spacing:1.5px;color:#fff;margin:0;font-weight:400}
+.as-head p{font:700 12px 'Nunito',system-ui,sans-serif;color:#9a9aa8;margin:0}
+.as-nav{margin-left:auto;display:flex;gap:6px}
+.as-nav button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:#15151f;color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.as-nav button:hover{border-color:#ff8a1f;color:#ffd21f}
+.as-row{display:flex;align-items:center;gap:14px;overflow-x:auto;overflow-y:hidden;padding:12px 6px 16px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#3a3a4c transparent;-webkit-overflow-scrolling:touch}
+.as-item{flex:none;padding:0;margin:0;border:4px solid #fff;border-radius:3px;background:#000;box-shadow:0 8px 20px rgba(0,0,0,.55);cursor:zoom-in;line-height:0;scroll-snap-align:center;transition:transform .18s ease-out}
+.as-item img{display:block;height:190px;width:auto;min-width:90px;background:#1a1a24}
+.as-item:nth-child(odd){transform:rotate(-1.5deg)}
+.as-item:nth-child(even){transform:rotate(1.2deg) translateY(4px)}
+.as-item:hover,.as-item:focus-visible{transform:rotate(0deg) scale(1.04);outline:none;border-color:#ffd21f}
+.as-chap{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;width:34px;border-radius:6px;background:linear-gradient(#ff8a1f,#ff5a00);scroll-snap-align:start}
+.as-chap span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:'Bebas Neue',system-ui,sans-serif;font-size:15px;letter-spacing:1.6px;color:#12121a;white-space:nowrap;max-height:190px;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.as-item img{height:140px}.as-chap span{max-height:140px;font-size:13px}.as-chap{width:28px}.as-nav{display:none}}
+
+/* ── Gallery viewer: one picture, full size ── */
+#gal-view{position:fixed !important;inset:0;z-index:10040 !important;background:rgba(6,6,10,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:54px 62px 18px}
+#gal-view[hidden]{display:none}
+#gal-view img{max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;border:5px solid #fff;border-radius:3px;box-shadow:0 14px 40px rgba(0,0,0,.7);background:#000}
+.gv-cap{margin-top:12px;text-align:center;font:700 14px 'Nunito',system-ui,sans-serif;color:#fff;line-height:1.4}
+.gv-cap small{display:block;color:#9a9aa8;font-size:12px;font-weight:600}
+.gv-btn{position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(20,20,30,.85);color:#fff;cursor:pointer;line-height:1}
+.gv-btn:hover{border-color:#ff8a1f;color:#ffd21f}
+.gv-close{top:12px;right:14px;width:40px;height:40px;font-size:18px}
+.gv-prev,.gv-next{top:50%;translate:0 -50%;width:46px;height:46px;font-size:20px}
+.gv-prev{left:10px}.gv-next{right:10px}
+@media(max-width:700px){#gal-view{padding:54px 8px 16px}.gv-prev,.gv-next{top:auto;bottom:14px;translate:none}.gv-prev{left:18px}.gv-next{right:18px}#gal-view img{max-height:calc(100vh - 210px)}.gv-cap{margin-bottom:54px}}
+
+/* The gallery picture no longer lives in the profile; a link to the shelf replaces it. */
+#art-modal-img{display:none !important}
+#art-modal-gallery-link{order:5;align-self:center;margin-top:2px;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;font:700 13px 'Nunito',system-ui,sans-serif;cursor:pointer}
+#art-modal-gallery-link:hover{border-color:#ff8a1f;color:#ffd21f}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -4447,6 +4523,16 @@ table{min-width:920px}
   <div id="top3-tiles" class="top3-tiles"></div>
   <p class="top3-line"><b id="stat-sets">—</b> sets <i>·</i> <b id="stat-figs">—</b> figures <i>·</i> <b id="stat-grails">—</b> grails<span id="stat-checked-wrap" hidden> <i>·</i> prices checked <b id="stat-checked"></b></span></p>
 </section>
+
+<!-- Akira Toriyama manga-spine art — sits under the top-3 tiles, between
+     the headline numbers and the buttons (moved up from above the footer
+     on 2026-11-29, when the gallery shelf took that spot). Container-width,
+     original aspect preserved. onerror hides the img cleanly if the asset
+     isn't uploaded yet. -->
+<section id="toriyama-spine" aria-label="Original Dragon Ball manga artwork by Akira Toriyama">
+  <img src="img/manga-spine.png" alt="Dragon Ball manga spine artwork by Akira Toriyama" onerror="this.style.display='none'"/>
+</section>
+
 <script>
   // Stat-card image cycler — on every page load, shuffles a pool of
   // 7 images (4 original character cutouts + 3 scouter POV screencaps)
@@ -4690,6 +4776,7 @@ table{min-width:920px}
 <!-- ── Main figures view ──────────────────────────────────────────────── -->
 <section id="figures-view" aria-label="Figures listing">
   <!-- Desktop / wide tablet table -->
+  <div id="saga-card" hidden></div>
   <div id="table-wrap">
     <table id="main-table">
       <thead>
@@ -4715,12 +4802,14 @@ table{min-width:920px}
   <div id="card-list" class="card-list" aria-label="Figure cards"></div>
 </section>
 
-<!-- Akira Toriyama manga-spine art — sits between the figures listing
-     and the "Buy Direct" footer. Centered, container-width, original
-     aspect preserved. onerror hides the img cleanly if the asset isn't
-     uploaded yet. -->
-<section id="toriyama-spine" aria-label="Original Dragon Ball manga artwork by Akira Toriyama">
-  <img src="img/manga-spine.png" alt="Dragon Ball manga spine artwork by Akira Toriyama" onerror="this.style.display='none'"/>
+<!-- Gallery shelf: every picture on the site that isn't a reward, shown whole. Filled in by initArtShelf(). -->
+<section id="art-shelf" aria-label="Art gallery">
+  <div class="as-head">
+    <h2>The Gallery</h2>
+    <p id="as-count"></p>
+    <div class="as-nav"><button type="button" id="as-prev" aria-label="Scroll gallery left">&#9664;</button><button type="button" id="as-next" aria-label="Scroll gallery right">&#9654;</button></div>
+  </div>
+  <div class="as-row" id="as-row"></div>
 </section>
 
 </main>
@@ -4867,6 +4956,15 @@ table{min-width:920px}
   </div>
 </div>
 
+<!-- Gallery viewer: opens when a gallery or saga-banner picture is tapped. -->
+<div id="gal-view" role="dialog" aria-modal="true" aria-label="Gallery picture" hidden>
+  <button type="button" class="gv-btn gv-close" id="gv-close" aria-label="Close">&#10005;</button>
+  <button type="button" class="gv-btn gv-prev" id="gv-prev" aria-label="Previous picture">&#9664;</button>
+  <img id="gv-img" src="" alt=""/>
+  <div class="gv-cap" id="gv-cap"></div>
+  <button type="button" class="gv-btn gv-next" id="gv-next" aria-label="Next picture">&#9654;</button>
+</div>
+
 <!-- Easter-egg art modal — opens when the user clicks the scouter
      logo. Picks one Toriyama piece at random from the gallery and
      shows it large. Subtle hint via cursor:pointer + hover pulse on
@@ -4881,8 +4979,7 @@ table{min-width:920px}
          every modal open. Shown even when the collection is empty so
          first-time visitors see what the profile will look like. -->
     <div id="art-modal-stats"></div>
-    <div id="art-modal-gallery-title">From the art gallery</div>
-    <div id="art-modal-caption">Tap the picture for another piece.</div>
+    <button id="art-modal-gallery-link" type="button">Browse the art gallery &darr;</button>
   </div>
 </div>
 
@@ -6339,7 +6436,9 @@ function populateFilters(){
  
   // Saga filter — preserve user-specified order
   const sagaSel = document.getElementById('filter-saga');
-  SAGAS.forEach(sg=>{const o=document.createElement('option');o.value=sg;o.textContent=sg;sagaSel.appendChild(o);});
+  // Only sagas that have at least one figure get an option, so no choice leads to an empty table.
+  const _sagasWithFigures = new Set(DATA.map(d => d.saga));
+  SAGAS.filter(sg => _sagasWithFigures.has(sg)).forEach(sg=>{const o=document.createElement('option');o.value=sg;o.textContent=sg;sagaSel.appendChild(o);});
  
   // Anime filter
   const animeSel = document.getElementById('filter-anime');
@@ -6521,6 +6620,7 @@ function buildFigureCard(d, hideSet){
 // ── Render Table ───────────────────────────────────────────────────────
 function renderTable(){
   const filtered = getFiltered();
+  renderSagaCard();
   const tbody = document.getElementById('tableBody');
   const noRes = document.getElementById('no-results');
   const info = document.getElementById('result-info');
@@ -7315,6 +7415,146 @@ window.addEventListener('popstate', () => {
   });
 })();
 
+// ── Saga pictures, saga banner, gallery shelf ─────────────────────────
+// Each saga lists [file, caption]; files live in img/ as <file>.jpg.
+// Only pictures that really belong to that saga go here.
+const SAGA_ART = {
+  "Dragon Ball Saga": [["saga-dragon-ball-1","Goku meets Bulma"],["saga-dragon-ball-2","Master Roshi's Kamehameha"],["saga-dragon-ball-3","Yamcha vs. Goku"],["art-bulma-goku-drive","Art by Akira Toriyama"],["art-dragon-ball-promo","Art by Akira Toriyama"],["art-bulma-bike-color","Art by Akira Toriyama"]],
+  "21st Tenkaichi Budokai Saga": [["saga-21st-budokai-1","Krillin and Jackie Chun"],["saga-21st-budokai-2","Milk delivery training"],["saga-21st-budokai-3","Jackie Chun's Sleepy Boy Technique"]],
+  "Red Ribbon Army Saga": [["saga-red-ribbon-1","The Red Ribbon Army flag"],["saga-red-ribbon-2","Goku kicks Colonel Silver"],["saga-red-ribbon-3","General Blue"],["saga-red-ribbon-4","Mercenary Tao attacks Goku"]],
+  "Fortuneteller Baba Saga": [["saga-baba-1","Fortuneteller Baba"],["saga-baba-2","Goku vs. Grandpa Gohan"],["saga-baba-3","Bandages the Mummy"]],
+  "22nd Tenkaichi Budokai Saga": [["saga-22nd-budokai-1","Tien vs. Jackie Chun"],["saga-22nd-budokai-2","Tien's Tri-Beam"],["saga-22nd-budokai-3","Tien breaks Yamcha's leg"]],
+  "Piccolo Daimao Saga": [["saga-piccolo-daimao-1","Goku confronts King Piccolo"],["saga-piccolo-daimao-2","King Piccolo on his throne"],["saga-piccolo-daimao-3","The Evil Containment Wave"],["art-toriyama-24","Art by Akira Toriyama"]],
+  "23rd Tenkaichi Budokai": [["saga-23rd-budokai-1","Goku vs. Piccolo Jr."],["saga-23rd-budokai-2","Goku and Chi-Chi fight"],["saga-23rd-budokai-3","Piccolo Jr. powers up"]],
+  "Saiyan Saga": [["saga-saiyan-1","Gohan's rage against Raditz"],["saga-saiyan-2","Beam struggle with Vegeta"],["saga-saiyan-3","It's over 9000!"],["saga-saiyan-4","Great Ape Gohan"]],
+  "Namek Saga": [["saga-namek-1","Goku turns Super Saiyan"],["saga-namek-2","Goku vs. Frieza"],["saga-namek-3","Porunga is summoned"],["saga-namek-4","Captain Ginyu's body change"],["art-img-6340","Art by Akira Toriyama"]],
+  "Android Saga": [["saga-android-1","Goku meets Future Trunks"],["saga-android-2","Future Trunks slices Frieza"],["saga-android-3","Android 18 defeats Vegeta"],["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2","Super Saiyan 2 Gohan vs. Perfect Cell"],["art-trunks","Art by Akira Toriyama"],["art-cell","Art by Akira Toriyama"]],
+  "Cell Saga": [["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2","Super Saiyan 2 Gohan vs. Perfect Cell"],["saga-cell-3","The Cell Juniors"],["saga-cell-4","Goku vs. Cell"],["saga-cell-5","Super Perfect Cell's Kamehameha"],["art-cell","Art by Akira Toriyama"]],
+  "Buu Saga": [["saga-buu-1","Majin Vegeta"],["saga-buu-2","Goku vs. Majin Vegeta"],["saga-buu-3","Super Saiyan 3 Goku vs. Majin Buu"],["saga-buu-4","The Fusion Dance"],["saga-buu-5","Vegito"],["saga-buu-6","Super Saiyan 3 Goku vs. Kid Buu"],["art-buu-vs-saiyans","Art by Akira Toriyama"]],
+  "Beerus Saga": [["saga-beerus-1","Beerus vs. Super Saiyan God Goku"],["saga-beerus-2","Super Saiyan Goku vs. Beerus"],["saga-beerus-3","Beerus's Sphere of Destruction"]],
+  "Resurrection F Saga": [["saga-resurrection-f-1","Goku faces Frieza again"],["saga-resurrection-f-2","Super Saiyan Blue Vegeta attacks Frieza"],["saga-resurrection-f-3","Golden Frieza"]],
+  "Future Saga": [["saga-future-1","Goku Black vs. Future Trunks"],["saga-future-2","Goku Black vs. Goku"],["saga-future-3","Father-Son Galick Gun"],["saga-future-4","Vegito vs. Zamasu"]],
+  "Tournament of Power Saga": [["saga-tournament-of-power-1","Ultra Instinct Goku punches Jiren"],["saga-tournament-of-power-2","Jiren at full power"],["saga-tournament-of-power-3","Goku vs. Jiren"],["saga-tournament-of-power-4","Goku and Frieza's final attack"],["saga-tournament-of-power-5","Team Universe 7"]],
+  "Movies Saga": [["saga-movies-1","Broly"],["saga-movies-2","Super Gogeta"],["saga-movies-3","Gogeta Blue"],["saga-movies-4","Broly charges"],["saga-movies-5","Super Saiyan Goku vs. Cooler"],["saga-movies-6","Orange Piccolo"],["saga-movies-7","Cell Max"],["saga-bardock-2","Bardock reaches out"]],
+  "Bardock Saga": [["saga-bardock-1","Great Ape Shugesh"],["saga-bardock-2","Bardock reaches out"],["saga-bardock-3","Frieza's Supernova"]],
+  "Daima Saga": [["saga-daima-1","Toriyama's Daima character art"],["saga-daima-2","Toriyama's Daima villains"],["saga-daima-3","Dragon Ball Daima"],["saga-daima-4","Toriyama's Mini Goku design"]],
+  "Black Star Dragon Ball Saga": [["saga-blackstar-1","Goku, Pan and Trunks"],["saga-blackstar-2","Goku ready to fight"],["saga-blackstar-3","Goku and Uub"],["art-gt-trio","Art by Akira Toriyama"]],
+  "Baby Saga": [["saga-baby-1",""],["saga-baby-2",""],["saga-baby-3","Super Baby Vegeta"]],
+  "Super 17 Saga": [["saga-super-17-1","Super 17's full-power energy wave"],["saga-super-17-2","Super Dragon Fist"],["saga-super-17-3","The two Android 17s"]],
+  "Shadow Dragon Saga": [["saga-shadow-dragon-1","Dragon Fist"],["saga-shadow-dragon-2","Omega Shenron"],["saga-shadow-dragon-3","Super Saiyan 4 Goku catches the Four-Star Ball"],["saga-shadow-dragon-4","Goku leaves with Shenron"]],
+  "Super Dragon Ball Heroes Saga": [["saga-heroes-1","The Prison Planet cast"],["saga-heroes-2","Vegito Blue"],["saga-heroes-3","Hearts vs. Gogeta"]],
+  "Dragon Ball Legends Saga": [["saga-legends-1","Dragon Ball Legends"],["saga-legends-2","Shallot"],["saga-legends-3",""]]
+};
+// Toriyama pieces shown in the gallery (rank pictures and the four
+// achievement-only pieces are left out so they stay rewards).
+const GALLERY_ART = ["art-333992", "art-bulma-bike-color", "art-bulma-goku-drive", "art-buu-vs-saiyans", "art-capsule-corp-race", "art-cell", "art-dragon-ball-promo", "art-f1-car", "art-flying-formation", "art-flying-formation-cyan", "art-gang-card", "art-goku-army-bike", "art-goku-astronaut", "art-goku-dragon-bird", "art-goku-gaming", "art-gt-trio", "art-img-6340", "art-original-gang", "art-pirate-goku", "art-scooter-saiyans", "art-toriyama-23", "art-toriyama-24", "art-toriyama-41", "art-toriyama-46", "art-toriyama-50", "art-toriyama-57", "art-toriyama-58", "art-toriyama-59", "art-toriyama-74", "art-toriyama-76", "art-toriyama-83", "art-toriyama-99", "art-tournament-of-power", "art-trunks", "art-z-fighters-lineup", "art-z-trio-sunburst"];
+const _artSrc = f => 'img/' + f + '.jpg';
+// One flat list for the shelf and the viewer: Toriyama art first, then the sagas in filter order.
+let GALLERY = null;
+function buildGallery(){
+  if(GALLERY) return GALLERY;
+  const seen = new Set(), list = [];
+  GALLERY_ART.forEach(f => { seen.add(f); list.push({f, group: 'Akira Toriyama art', cap: ''}); });
+  const order = (typeof SAGAS !== 'undefined' ? SAGAS : Object.keys(SAGA_ART));
+  order.forEach(sg => (SAGA_ART[sg] || []).forEach(([f, cap]) => {
+    if(seen.has(f)) return;
+    seen.add(f);
+    list.push({f, group: sg, cap: cap || ''});
+  }));
+  GALLERY = list;
+  return list;
+}
+function openGalView(file){
+  const list = buildGallery(), box = document.getElementById('gal-view');
+  if(!box) return;
+  let i = Math.max(0, list.findIndex(g => g.f === file));
+  const img = document.getElementById('gv-img'), cap = document.getElementById('gv-cap');
+  const show = () => {
+    const g = list[i];
+    img.src = _artSrc(g.f);
+    img.alt = (g.cap || g.group);
+    cap.innerHTML = esc(g.cap || g.group) + '<small>' + (g.cap ? esc(g.group) + ' &middot; ' : '') + (i + 1) + ' of ' + list.length + '</small>';
+  };
+  const step = n => { i = (i + n + list.length) % list.length; show(); };
+  const close = () => { box.hidden = true; img.src = ''; document.removeEventListener('keydown', onKey, true); };
+  const onKey = e => {
+    if(e.key === 'Escape'){ e.stopPropagation(); close(); }
+    else if(e.key === 'ArrowRight') step(1);
+    else if(e.key === 'ArrowLeft') step(-1);
+  };
+  document.getElementById('gv-prev').onclick = e => { e.stopPropagation(); step(-1); };
+  document.getElementById('gv-next').onclick = e => { e.stopPropagation(); step(1); };
+  document.getElementById('gv-close').onclick = e => { e.stopPropagation(); close(); };
+  img.onclick = e => { e.stopPropagation(); step(1); };
+  box.onclick = close;
+  let tx = null;
+  box.ontouchstart = e => { tx = e.touches[0].clientX; };
+  box.ontouchend = e => {
+    if(tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if(Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+  };
+  document.addEventListener('keydown', onKey, true);
+  show();
+  box.hidden = false;
+}
+function initArtShelf(){
+  const row = document.getElementById('as-row');
+  if(!row || row.childElementCount) return;
+  const list = buildGallery();
+  let html = '', group = null;
+  list.forEach(g => {
+    if(g.group !== group){ group = g.group; html += '<div class="as-chap" title="' + esc(group) + '"><span>' + esc(group) + '</span></div>'; }
+    html += '<button type="button" class="as-item" data-g="' + esc(g.f) + '" title="' + esc(g.cap || g.group) + '"><img loading="lazy" decoding="async" src="' + _artSrc(g.f) + '" alt="' + esc(g.cap || g.group) + '"></button>';
+  });
+  row.innerHTML = html;
+  const count = document.getElementById('as-count');
+  if(count) count.textContent = list.length + ' pictures: Akira Toriyama art first, then every saga in order. Tap one to see it full size.';
+  row.addEventListener('click', e => { const b = e.target.closest('.as-item'); if(b) openGalView(b.dataset.g); });
+  // A picture that fails to load takes its frame with it instead of leaving an empty box.
+  row.addEventListener('error', e => { const b = e.target.closest && e.target.closest('.as-item'); if(b) b.remove(); }, true);
+  const nudge = dir => row.scrollBy({left: dir * row.clientWidth * .8, behavior: MOTION_OK() ? 'smooth' : 'auto'});
+  const p = document.getElementById('as-prev'), n = document.getElementById('as-next');
+  if(p) p.onclick = () => nudge(-1);
+  if(n) n.onclick = () => nudge(1);
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initArtShelf); else initArtShelf();
+
+let _sagaCardKey = null, _sagaCardPicks = {saga: null, picks: []};
+function renderSagaCard(){
+  const el = document.getElementById('saga-card'), sel = document.getElementById('filter-saga');
+  if(!el || !sel) return;
+  const sg = sel.value, key = sg + '|' + displayCurrency;
+  if(key === _sagaCardKey) return;
+  _sagaCardKey = key;
+  const art = SAGA_ART[sg], rows = sg ? DATA.filter(d => d.saga === sg) : [];
+  if(!sg || !art || !art.length || !rows.length){ el.hidden = true; el.innerHTML = ''; _sagaCardPicks = {saga: null, picks: []}; return; }
+  const isNewSaga = _sagaCardPicks.saga !== sg;
+  if(isNewSaga){
+    const pool = art.slice();
+    for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    _sagaCardPicks = {saga: sg, picks: pool.slice(0, 3)};
+  }
+  const picks = _sagaCardPicks.picks;
+  const sets = new Set(rows.map(d => d.set)).size;
+  let top = null, tv = 0;
+  rows.forEach(d => { const v = (figureValueUsd(d) || {}).usd || 0; if(v > tv){ tv = v; top = d; } });
+  const topLine = top
+    ? '<br>Top: <button type="button" class="sgc-top" data-fig="' + top.id + '">' + esc(top.character) + '</button> <b>~' + esc(formatCurrency(convertFromTo(tv, 'USD', displayCurrency), displayCurrency)) + '</b>'
+    : '';
+  el.innerHTML = '<div class="sgc-bg" style="background-image:url(' + _artSrc(picks[0][0]) + ')"></div><div class="sgc-shade"></div><div class="sgc-slash"></div>'
+    + '<div class="sgc-text"><div class="sgc-eyebrow">Now scanning</div><div class="sgc-title">' + esc(sg) + '</div>'
+    + '<div class="sgc-sub"><b>' + rows.length + '</b> figure' + (rows.length === 1 ? '' : 's') + ' in <b>' + sets + '</b> set' + (sets === 1 ? '' : 's') + topLine + '</div></div>'
+    + '<div class="sgc-pics">' + picks.map(([f, cap], k) => '<button type="button" class="sgc-pic" style="--k:' + k + '" data-g="' + esc(f) + '" title="' + esc(cap || sg) + '"><img src="' + _artSrc(f) + '" alt="' + esc(cap || sg) + '" decoding="async"></button>').join('') + '</div>';
+  el.onclick = e => {
+    const pic = e.target.closest('.sgc-pic'), fig = e.target.closest('.sgc-top');
+    if(pic) openGalView(pic.dataset.g);
+    else if(fig && typeof openFigure === 'function') openFigure(+fig.dataset.fig);
+  };
+  el.hidden = false;
+  if(isNewSaga){ el.classList.remove('sgc-in'); void el.offsetWidth; el.classList.add('sgc-in'); }
+}
+
 // ── Easter-egg: click the scouter logo for a random Toriyama panel ────
 (function(){
   const modal = document.getElementById('art-modal');
@@ -7487,7 +7727,6 @@ window.addEventListener('popstate', () => {
     el.onclick = e => { if(e.target.closest('[data-shenron]')) summonShenron('Shenron', 'Your wish has been granted'); };
   }
   function open(){
-    img.src = pick();
     populateProfile();
     modal.hidden = false;
     modal.setAttribute('aria-hidden', 'false');
@@ -7524,6 +7763,12 @@ window.addEventListener('popstate', () => {
   img.addEventListener('click', e => {
     e.stopPropagation(); // don't bubble to the backdrop dismiss handler
     img.src = pick();
+  });
+  const galleryLink = document.getElementById('art-modal-gallery-link');
+  if(galleryLink) galleryLink.addEventListener('click', () => {
+    dismiss();
+    const shelf = document.getElementById('art-shelf');
+    if(shelf) shelf.scrollIntoView({behavior: 'auto', block: 'center'}); // the page is very long, so jump rather than glide
   });
   if(close) close.addEventListener('click', dismiss);
   modal.addEventListener('click', dismiss);
@@ -9015,11 +9260,11 @@ window.addEventListener('hashchange', () => setTimeout(updateCollectorPanelsVisi
 const SAGAS = [
   "Dragon Ball Saga","21st Tenkaichi Budokai Saga","Red Ribbon Army Saga",
   "Fortuneteller Baba Saga","22nd Tenkaichi Budokai Saga","Piccolo Daimao Saga",
-  "23rd Tenkaichi Budokai","Saiyan Saga","Namek Saga","Android Saga","Buu Saga",
+  "23rd Tenkaichi Budokai","Saiyan Saga","Namek Saga","Android Saga","Cell Saga","Buu Saga",
   "Beerus Saga","Resurrection F Saga","Universe 6 Saga","Future Saga",
-  "Tournament of Power Saga","Movies Saga","Daima Saga",
-  "Blackstar Dragon Ball Saga","Baby Saga","Super 17 Saga","Shadow Dragon Saga",
-  "Galactic Patrol Saga"
+  "Tournament of Power Saga","Movies Saga","Bardock Saga","Daima Saga",
+  "Black Star Dragon Ball Saga","Baby Saga","Super 17 Saga","Shadow Dragon Saga",
+  "Galactic Patrol Saga","Super Dragon Ball Heroes Saga","Dragon Ball Legends Saga"
 ];
 
 const ANIMES = [
@@ -9392,7 +9637,7 @@ renderRefreshBadge();
 // the footer and the spine banner, distorting both. IntersectionObserver
 // flips a `below-fold` class on <body>; CSS handles the fade.
 (function(){
-  const spine = document.getElementById('toriyama-spine');
+  const spine = document.getElementById('art-shelf') || document.getElementById('toriyama-spine');
   if(!spine || !('IntersectionObserver' in window)) return;
   const io = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
