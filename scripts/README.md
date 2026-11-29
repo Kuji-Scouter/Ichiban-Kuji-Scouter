@@ -370,3 +370,39 @@ New" and "eBay — New", since the number is a typical brand-new sale price.
   (`img/rank-1-earthling-farmer.jpg`).
 - **Manga-spine art** moved from above the footer to under the top-3 tiles,
   now that the gallery shelf sits at the bottom.
+
+## Show-and-game effects (added 2026-11-29, "round 3")
+
+All of these live in `index.html`; the styles sit together under the comment
+"Round 3 effects". None plays for visitors who ask for reduced motion.
+
+- **Eyecatch.** Switching between All figures, Wishlist and Collection plays
+  one of ten real eyecatch cards from the show (`img/eyecatch-01…10.jpg`: four
+  from Dragon Ball, four from Dragon Ball Z, two from Super) for about a second
+  and a half; the view swaps while the card covers the screen. A tap skips it.
+  `playEyecatch(label, onCovered)`.
+- **Dragon radar ping.** Adding a figure to the wishlist ripples three green
+  rings from where you tapped. `radarPing()`.
+- **Owned.** Marking a figure owned pops the same "BOM!" cloud the filter
+  capsules use, at the tap, and slides in a "GET!!" bar with the figure's
+  picture and name. `ownFx(d)`.
+- **Seven-ball set progress.** Every set heading you have started shows seven
+  dragon balls (one to seven stars, drawn in the page). They stand for the
+  whole set whatever its size: at least one lit once you own a figure, all
+  seven only when the set is complete. `setBallsHtml()`, `refreshSetBalls()`.
+- **Rank-up.** When your collection value crosses into a higher rank, a
+  full-screen sequence modelled on the Budokai 3 level-up screen plays: cut-in
+  across the old rank picture, flash, new rank picture, then the blue panel
+  with "Rank Up!!", old and new rank, power level, and the next rank.
+  `_checkRankUp()` queues `showRankUp()`.
+- **Shenron.** Rebuilt again: the page goes dark from the top, a pillar of
+  light erupts, the camera travels up the tall anime painting of the dragon
+  (`img/shenron-rise.jpg`) in one move, and it ends on his face
+  (`img/shenron-face.jpg`) with the eyes glowing. The earlier twenty frames
+  (`img/shenron-01…20.jpg`) are kept but no longer loaded.
+- When one tap sets off several of these (for example the figure that
+  completes a set and also raises your rank), they queue: Shenron first, then
+  the rank-up.
+- Tabled for later, not built: the hold-to-charge Kamehameha, the scouter
+  loading screen, and the rotating silhouette. The kid-Goku-on-Nimbus
+  back-to-top button is waiting on a choice of picture.
