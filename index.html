@@ -3725,9 +3725,44 @@ table{min-width:920px}
 /* ══ 2026-11 pass, part 2: dragon-ball spin, Top 10 podium, compare,
       scouter profile ══ */
 
-/* ── Dragon ball "O": the five stills from the anime opening (the "Z"
-   turning around the ball) are back, at their original 4 s cross-fade.
-   Rules live with .db-letter-ball near the top of this stylesheet. ── */
+/* ── Dragon ball "O": the five stills from the anime opening, played as one
+   sweep. The Z comes over the top of the ball, crosses the star and drops
+   off the bottom edge (2.7s loop); each still fades in on top of the one
+   before, the ball swells slightly as the Z crosses the centre, and a
+   glint runs across the glass while the Z is round the back. ── */
+.db-letter-ball .db-ball-sweep .db-ball-frame{animation-delay:0s;animation-duration:2.7s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.db-letter-ball .db-ball-sweep .db-p1{opacity:1;animation:none}
+.db-letter-ball .db-ball-sweep .db-p2{animation-name:dbSweep2}
+.db-letter-ball .db-ball-sweep .db-p3{animation-name:dbSweep3}
+.db-letter-ball .db-ball-sweep .db-p4{animation-name:dbSweep4}
+.db-letter-ball .db-ball-sweep .db-p5{animation-name:dbSweep5}
+@keyframes dbSweep2{0%,13.33%{opacity:0}21.48%,34.81%{opacity:1}34.85%,100%{opacity:0}}
+@keyframes dbSweep3{0%,26.67%{opacity:0}34.81%,48.15%{opacity:1}48.19%,100%{opacity:0}}
+@keyframes dbSweep4{0%,40.00%{opacity:0}48.15%,61.48%{opacity:1}61.52%,100%{opacity:0}}
+@keyframes dbSweep5{0%,53.33%{opacity:0}61.48%,87.41%{opacity:1}100%{opacity:0}}
+.db-ball-glint{
+  position:absolute;inset:-20% -60%;pointer-events:none;opacity:0;
+  background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%);
+  transform:translateX(-45%);
+}
+@media (prefers-reduced-motion: no-preference){
+  .db-letter-ball .db-ball-sweep{animation:dbBallSwell 2.7s ease-in-out infinite}
+  .db-ball-glint{animation:dbBallGlint 2.7s ease-in-out infinite}
+}
+@keyframes dbBallSwell{
+  0%,13.33%,61.48%,100%{scale:1;box-shadow:0 0 0 rgba(255,170,0,0)}
+  37.78%{scale:1.09;box-shadow:0 0 .2em rgba(255,176,0,.85), 0 0 .45em rgba(255,120,0,.4)}
+}
+@keyframes dbBallGlint{
+  0%,65.19%{opacity:0;transform:translateX(-45%)}
+  68.89%{opacity:.9}
+  85.19%{opacity:.9}
+  88.89%,100%{opacity:0;transform:translateX(45%)}
+}
+@media (prefers-reduced-motion: reduce){
+  .db-letter-ball .db-ball-sweep .db-ball-frame{animation:none;opacity:0}
+  .db-letter-ball .db-ball-sweep .db-p3{opacity:1}
+}
 
 /* ── Top 10: podium for #1-#3, picture cards for #4-#10 ── */
 #top10-body{padding:16px}
@@ -3920,6 +3955,65 @@ table{min-width:920px}
   #main-table thead th{white-space:normal;line-height:1.15;letter-spacing:.4px}
 }
 
+/* ══ Livelier, but only when something happens (2026-11-29) ══
+   Nothing here loops on its own: the scan runs when a picture is pointed
+   at or tapped, the numbers tick once when they appear or change, and the
+   podium rises once each time the Top 10 is opened. All of it is skipped
+   for visitors who ask their device for reduced motion. */
+
+/* 1. Scouter scan over a figure picture */
+.figure-card .fc-thumb,.t10-img,.cm-col-thumb{position:relative;overflow:hidden}
+.thumb-box:not(.thumb-empty)::after,.figure-card .fc-thumb::before,.t10-img::after,.cm-col-thumb::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:34%;z-index:2;pointer-events:none;opacity:0;
+  background:linear-gradient(180deg,rgba(0,215,90,0) 0%,rgba(0,215,90,.34) 74%,rgba(0,190,75,.96) 92%,rgba(0,190,75,.96) 96%,rgba(0,215,90,0) 100%);
+  transform:translateY(-110%);
+}
+@keyframes scouterScan{
+  0%  {opacity:0;transform:translateY(-110%)}
+  12% {opacity:1}
+  86% {opacity:1}
+  100%{opacity:0;transform:translateY(300%)}
+}
+@media (prefers-reduced-motion: no-preference){
+  .thumb-box:not(.thumb-empty):hover::after,.thumb-box:not(.thumb-empty):active::after,
+  .figure-card .fc-thumb:hover::before,.figure-card .fc-thumb:active::before,
+  .t10-card:hover .t10-img::after,.t10-card:focus-visible .t10-img::after,
+  .cm-col:hover .cm-col-thumb::after{animation:scouterScan .8s ease-out 1}
+}
+
+/* 2. Numbers that tick up: keep each digit the same width so the tile
+      does not twitch while it counts */
+.stat-value,.pl-value{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion: no-preference){
+  .pl-bar i{transform-origin:left center;animation:plFill .9s cubic-bezier(.2,.7,.2,1) .15s backwards}
+}
+@keyframes plFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* 3. Top 10: the podium rises 3-2-1 each time the list is opened, the
+      other seven follow, and a gold light runs over #1 */
+@keyframes t10Rise{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes t10Follow{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes t10Shine{0%{opacity:0;transform:translateX(-120%) skewX(-18deg)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(320%) skewX(-18deg)}}
+.t10-rank-1 .t10-img::before{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:38%;z-index:2;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,rgba(255,214,90,0),rgba(255,226,130,.75),rgba(255,214,90,0));
+}
+@media (prefers-reduced-motion: no-preference){
+  #top10-body.visible .t10-podium{animation:t10Rise .55s cubic-bezier(.2,1.3,.4,1) backwards}
+  #top10-body.visible .t10-rank-3{animation-delay:.05s}
+  #top10-body.visible .t10-rank-2{animation-delay:.24s}
+  #top10-body.visible .t10-rank-1{animation-delay:.43s}
+  #top10-body.visible .t10-rest .t10-card{animation:t10Follow .38s ease-out backwards}
+  #top10-body.visible .t10-rest .t10-card:nth-child(1){animation-delay:.70s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(2){animation-delay:.76s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(3){animation-delay:.82s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(4){animation-delay:.88s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(5){animation-delay:.94s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(6){animation-delay:1.00s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(7){animation-delay:1.06s}
+  #top10-body.visible .t10-rank-1 .t10-img::before{animation:t10Shine 1s ease-in-out 1.05s 1}
+}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 #art-modal-inner{max-width:min(940px,94vw);max-height:none;overflow:visible;margin:auto}
@@ -4061,13 +4155,18 @@ table{min-width:920px}
       // @keyframes db-ball-cycle) live in the <style> block alongside
       // .db-letter-ball. Stacked inside .db-letter-ball so the ball
       // inherits its existing inline-letter sizing + baseline align.
+      // Same five stills as before, stacked in the order the "Z" travels
+      // over the ball in the anime opening: top edge, upper, centre, lower,
+      // bottom edge. The stylesheet (.db-p1 … .db-p5) fades each one in on
+      // top of the last, so the Z reads as one sweep instead of a slideshow.
       var BALL_SVG =
-        '<span class="db-ball-anim" aria-hidden="true">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-1.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-2.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-3.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-4.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame" src="img/art-ball-frame-5.jpg" alt="" decoding="async">'
+        '<span class="db-ball-anim db-ball-sweep" aria-hidden="true">'
+      +   '<img class="db-ball-frame db-p1" src="img/art-ball-frame-2.jpg" alt="" decoding="async">'
+      +   '<img class="db-ball-frame db-p2" src="img/art-ball-frame-3.jpg" alt="" decoding="async">'
+      +   '<img class="db-ball-frame db-p3" src="img/art-ball-frame-1.jpg" alt="" decoding="async">'
+      +   '<img class="db-ball-frame db-p4" src="img/art-ball-frame-4.jpg" alt="" decoding="async">'
+      +   '<img class="db-ball-frame db-p5" src="img/art-ball-frame-5.jpg" alt="" decoding="async">'
+      +   '<span class="db-ball-glint"></span>'
       + '</span>';
       var words = document.querySelectorAll('#hero-heading .hero-title-text > span');
       var li = 0;   // running letter index, drives the staggered entrance
@@ -5714,6 +5813,35 @@ function updatedNoteHtml(iso){
 }
  
 // ── Stats ──────────────────────────────────────────────────────────────
+// Tick a number up (or down) to its new value instead of swapping it.
+// `text` is the finished label ("408", "~$1,912"); only its number part
+// moves, the rest stays put. Calling it again with the same text does
+// nothing, so re-renders never restart the count; a new value counts on
+// from whatever is showing. Reduced-motion visitors get the value at once.
+function countUpText(el, text, ms){
+  if(!el) return;
+  text = String(text);
+  if(el.dataset.countFinal === text) return;
+  el.dataset.countFinal = text;
+  if(el._countRaf){ cancelAnimationFrame(el._countRaf); el._countRaf = 0; }
+  const m = text.match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!m || still){ el.textContent = text; el._countShown = m ? parseFloat(m[2].replace(/,/g, '')) : 0; return; }
+  const to = parseFloat(m[2].replace(/,/g, ''));
+  const from = typeof el._countShown === 'number' ? el._countShown : 0;
+  const dec = (m[2].split('.')[1] || '').length;
+  const grouped = m[2].indexOf(',') !== -1;
+  const dur = ms || 900, t0 = performance.now();
+  const fmt = v => grouped ? v.toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec}) : v.toFixed(dec);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    const v = from + (to - from) * e;
+    el._countShown = v;
+    if(k < 1){ el.textContent = m[1] + fmt(v) + m[3]; el._countRaf = requestAnimationFrame(step); }
+    else { el.textContent = text; el._countShown = to; el._countRaf = 0; }
+  };
+  el._countRaf = requestAnimationFrame(step);
+}
 function renderStats(){
   const sets = new Set(DATA.map(d=>d.set));
   const total = DATA.length;
@@ -5725,8 +5853,8 @@ function renderStats(){
     const {usd, source} = figureValueUsd(d);
     if(usd!==null && usd>maxUsd){ maxUsd = usd; maxItem = d; maxSource = source; }
   });
-  document.getElementById('stat-sets').textContent = sets.size;
-  document.getElementById('stat-figs').textContent = total;
+  countUpText(document.getElementById('stat-sets'), sets.size);
+  countUpText(document.getElementById('stat-figs'), total);
   if(maxItem){
     // Convert from canonical USD into the user's display currency so
     // the Most Valuable card tracks the picker like every other price.
@@ -5734,10 +5862,10 @@ function renderStats(){
     // (raw value is yen → USD → display); eBay-backed are exact.
     const converted = convertFromTo(maxUsd, 'USD', displayCurrency);
     const tilde = maxSource === 'mercari' ? '~' : '';
-    document.getElementById('stat-max-price').textContent = tilde + formatCurrency(converted, displayCurrency);
+    countUpText(document.getElementById('stat-max-price'), tilde + formatCurrency(converted, displayCurrency));
     document.getElementById('stat-max-name').textContent = maxItem.character;
   } else {
-    document.getElementById('stat-max-price').textContent = '—';
+    countUpText(document.getElementById('stat-max-price'), '—');
     document.getElementById('stat-max-name').textContent = '—';
   }
   // Total Grails — count of figures matching the GRAIL_FIGURES table.
@@ -5745,7 +5873,7 @@ function renderStats(){
   // stays a stable "this many grails exist" headline rather than fluctuating
   // with whatever filter the user currently has on.
   const grailCount = DATA.reduce((n,d)=>n + (d.isGrail?1:0), 0);
-  document.getElementById('stat-grails').textContent = grailCount;
+  countUpText(document.getElementById('stat-grails'), grailCount);
 
   // ── Chunk 1: One-shot scouter "scan-in" animation on first paint ──
   // Adds .scan-in to every stat-value / stat-sub element exactly once
@@ -6942,7 +7070,7 @@ window.addEventListener('popstate', () => {
     const row = (label, value, small) => '<div class="ams-row"><span>' + label + (small ? '<small>' + small + '</small>' : '') + '</span><b>' + value + '</b></div>';
     el.innerHTML =
         '<div class="pl-box"><div class="pl-label">Power level</div>'
-      +   '<div class="pl-value">' + power.toLocaleString('en-US') + '</div>'
+      +   '<div class="pl-value" data-power="' + power.toLocaleString('en-US') + '">0</div>'
       +   '<div class="pl-rank">' + esc(rank.name) + '</div>'
       +   '<div class="pl-bar" role="img" aria-label="Progress to the next rank: ' + Math.round(pct) + '%"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
       +   '<div class="pl-next">' + nextLine + '</div>'
@@ -6968,6 +7096,9 @@ window.addEventListener('popstate', () => {
             + '<span class="pf-set-bar"><i style="width:' + (s.owned / s.total * 100).toFixed(0) + '%"></i></span></span></li>';
         }).join('') + '</ul>' : '<div class="pf-none">' + (complete ? 'Every set you have started is complete.' : 'Start a set to see it here.') + '</div>');
     el.hidden = false;
+    // The reading ticks up from zero each time the profile is opened.
+    const pv = el.querySelector('.pl-value[data-power]');
+    if(pv) countUpText(pv, pv.dataset.power, 1100);
   }
   function open(){
     img.src = pick();
