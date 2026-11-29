@@ -324,9 +324,13 @@ New" and "eBay — New", since the number is a typical brand-new sale price.
 - `img/empty-*.jpg`: pictures for the no-results, empty-wishlist and
   empty-collection messages (they alternate with the art that was already
   there) and behind the empty Compare slot.
-- `img/shenron-01.jpg` to `img/shenron-10.jpg`: frames played in order by
-  `summonShenron()` when a set is completed, and from "Summon Shenron" in the
-  profile once at least one set is complete.
+- `img/shenron-01.jpg` to `img/shenron-20.jpg`: the seven balls plus a
+  nineteen-frame summoning shot, played by `summonShenron()` when a set is
+  completed, and from "Summon Shenron" in the profile once at least one set
+  is complete. The files are not numbered in playing order; the order is the
+  `SHENRON_ORDER` list in `index.html`. Frames blend into each other and the
+  whole picture keeps moving (camera, light rays, lightning, embers) so it
+  reads as one shot rather than a slideshow.
 - All were chosen by the owner from candidates on the Dragon Ball fan wiki
   (frames and scans of official artwork); the source links are kept in
   `.claude/pricing/ui/art_candidates.json` and `shenron_frames.json`.
