@@ -305,3 +305,13 @@ never carried, most Last One prizes, and EX Fear of Androids (BBTS only sold a
 dearer "PX Previews Exclusive" edition). Note: some older MSRPs already in
 `data/raw-sets.js` are BBTS sale prices rather than list prices and have not
 been corrected.
+
+## MSRP = list price (corrected 2026-11-29)
+
+All 136 older MSRPs that carry a BigBadToyStore link were re-read from the
+store's product pages. 32 had been saved while the item was on sale (for
+example King Piccolo at $29.24 against a $44.99 list price) and were changed to
+the list price. 94 already matched. 10 (Daima 2 and Dragon History II) show a
+number slightly above the store's list price and were left alone. The 16 MSRPs
+with no store link could not be checked. Table headers now read "Mercari JP —
+New" and "eBay — New", since the number is a typical brand-new sale price.
