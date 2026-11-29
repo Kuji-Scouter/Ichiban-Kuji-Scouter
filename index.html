@@ -4355,14 +4355,30 @@ table{min-width:920px}
 @keyframes rpBlip{0%{opacity:0}50%,100%{opacity:1}}
 @keyframes rpToast{0%{opacity:0;translate:-50% 10px}14%,78%{opacity:1;translate:-50% 0}100%{opacity:0;translate:-50% -6px}}
 
-/* ── GET!! bar when a figure is marked owned (with the BOM! cloud) ── */
-#get-bar{position:fixed !important;z-index:10025 !important;left:0;right:0;bottom:16vh;height:clamp(56px,9vh,84px);translate:102% 0;background:linear-gradient(90deg,#1a2a7a,#0b1245);border-top:3px solid #ffb000;border-bottom:3px solid #ffb000;display:flex;align-items:center;gap:14px;padding:0 5vw;font:800 clamp(12px,1.5vw,17px) 'Nunito',system-ui,sans-serif;color:#dfe7ff;pointer-events:none;box-shadow:0 8px 30px rgba(0,0,0,.5);animation:getBar 2.5s cubic-bezier(.2,1,.3,1) both}
-#get-bar img{flex:none;height:76%;aspect-ratio:1;object-fit:cover;border-radius:6px;background:#fff;border:2px solid #fff}
-#get-bar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#get-bar span b{color:#fff}
-#get-bar em{flex:none;margin-left:auto;font:italic 900 clamp(26px,5vw,52px)/1 'Nunito',system-ui,sans-serif;rotate:-4deg;background:linear-gradient(#fff36b 10%,#ffc400 50%,#ff8a00 90%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.05em #6b2a00;paint-order:stroke fill;filter:drop-shadow(.05em .06em 0 #3a1500);animation:getWord .5s .25s cubic-bezier(.2,1.9,.4,1) both;padding:0 .12em}
-@keyframes getBar{0%{translate:102% 0}12%,82%{translate:0 0}100%{translate:-102% 0}}
-@keyframes getWord{0%{scale:3;opacity:0}100%{scale:1;opacity:1}}
+/* ── "Own all" on each set heading ── */
+.set-own-slot{display:inline-flex;vertical-align:middle;margin-left:12px}
+.set-own-slot:empty{display:none}
+.set-own-all{font:800 11.5px 'Nunito',system-ui,sans-serif;letter-spacing:.4px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,15,.55);color:#fff;padding:4px 11px;cursor:pointer;white-space:nowrap}
+button.set-own-all:hover,button.set-own-all:focus-visible{border-color:#ffd21f;color:#ffd21f;outline:none}
+.set-own-all.is-done{border-color:rgba(255,210,31,.55);color:#ffd21f;cursor:default}
+.card-set-header .set-own-slot{display:flex;margin:8px 0 0}
+.card-set-header .set-own-slot:empty{display:none}
+
+/* ── Top 10, #4 to #10: seven equal tiles in one row, so the block is even ── */
+.t10-rest{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:10px}
+.t10-rest .t10-card{flex:none;max-width:none;min-width:0;flex-direction:column;align-items:stretch;text-align:center;padding:18px 10px 12px;gap:8px}
+.t10-rest .t10-img{width:100%;height:auto;aspect-ratio:1/1}
+.t10-rest .t10-body{align-items:center}
+.t10-rest .t10-price{margin-top:auto;padding-top:4px}
+.t10-rest .t10-rank{position:absolute;top:-10px;left:50%;transform:translateX(-50%);min-width:40px;padding:1px 10px;border-radius:999px;font-size:17px;color:#14141d;background:#b9bcc6;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+@media(max-width:1099px){
+  .t10-rest{grid-template-columns:1fr;margin-top:0}
+  .t10-rest .t10-card{flex-direction:row;align-items:center;text-align:left;padding:10px 12px;gap:12px}
+  .t10-rest .t10-img{width:68px;height:68px;aspect-ratio:auto}
+  .t10-rest .t10-body{align-items:flex-start}
+  .t10-rest .t10-price{margin-top:2px;padding-top:0}
+  .t10-rest .t10-rank{position:static;transform:none;min-width:30px;padding:0;border-radius:0;font-size:24px;color:#8b8b98;background:none;box-shadow:none}
+}
 
 /* ── Seven-ball set progress on each set heading you have started ── */
 .set-balls-slot{display:inline-flex;vertical-align:middle;margin-left:12px}
@@ -4470,12 +4486,14 @@ table{min-width:920px}
 @keyframes szShake{0%,29%{translate:0 0}31%{translate:-2px 2px}34%{translate:2px -2px}37%{translate:-3px -1px}40%{translate:3px 2px}43%{translate:-2px 2px}46%{translate:2px -3px}49%{translate:-3px 1px}52%{translate:3px -1px}55%{translate:-2px 2px}58%{translate:2px -2px}61%,100%{translate:0 0}}
 
 /* ── Kid Goku on the Nimbus: back-to-top button (appears once you scroll down) ── */
-#nimbus-top{position:fixed !important;z-index:8990 !important;right:16px;bottom:18px;width:68px;height:68px;padding:0;border-radius:50%;border:3px solid #ffd21f;background:#e9a96a url('img/nimbus-goku.jpg') 64% 45% / auto 108% no-repeat;box-shadow:0 6px 18px rgba(0,0,0,.6),0 0 0 2px #12121a;cursor:pointer;opacity:0;visibility:hidden;scale:.6;transition:opacity .25s,scale .25s cubic-bezier(.2,1.6,.4,1),visibility 0s .25s,bottom .2s}
+#nimbus-top{position:fixed !important;z-index:8990 !important;right:14px;bottom:16px;width:104px;padding:0;border:0;background:none;cursor:pointer;opacity:0;visibility:hidden;scale:.6;transition:opacity .25s,scale .25s cubic-bezier(.2,1.6,.4,1),visibility 0s .25s,bottom .2s;-webkit-tap-highlight-color:transparent}
+#nimbus-top img{display:block;width:100%;height:auto;position:relative;z-index:1;filter:drop-shadow(0 5px 8px rgba(0,0,0,.6)) drop-shadow(0 0 1px rgba(0,0,0,.8))}
 #nimbus-top.show{opacity:1;visibility:visible;scale:1;transition:opacity .25s,scale .25s cubic-bezier(.2,1.6,.4,1),visibility 0s,bottom .2s}
-#nimbus-top:hover,#nimbus-top:focus-visible{border-color:#fff;outline:none}
-body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:82px}
-#nimbus-top::after{content:"";position:absolute;left:50%;top:86%;width:34%;height:0;translate:-50% 0;border-radius:40% 40% 50% 50%;background:linear-gradient(#ffe45c,rgba(255,214,60,.55) 40%,rgba(255,214,60,0));z-index:-1;pointer-events:none}
-@media(max-width:700px){#nimbus-top{width:58px;height:58px;right:10px;bottom:14px}}
+#nimbus-top:hover img,#nimbus-top:focus-visible img{filter:drop-shadow(0 5px 8px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(255,214,60,.9))}
+#nimbus-top:focus-visible{outline:none}
+body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
+#nimbus-top::after{content:"";position:absolute;left:34%;top:82%;width:26%;height:0;translate:-50% 0;border-radius:40% 40% 50% 50%;background:linear-gradient(#ffe45c,rgba(255,214,60,.55) 40%,rgba(255,214,60,0));z-index:0;pointer-events:none}
+@media(max-width:700px){#nimbus-top{width:82px;right:8px;bottom:12px}}
 @media (prefers-reduced-motion: no-preference){
   #nimbus-top.show{animation:nimbusBob 1.8s ease-in-out infinite}
   #nimbus-top.fly{animation:nimbusFly .75s cubic-bezier(.55,-.35,.6,1) both}
@@ -4484,6 +4502,12 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:82px}
   @keyframes nimbusFly{0%{translate:0 0;scale:1;rotate:0deg}22%{translate:5px 12px;scale:1.08 .9;rotate:8deg}100%{translate:-40px -110vh;scale:.7;rotate:-14deg}}
   @keyframes nimbusTrail{0%,22%{height:0}60%{height:420%}100%{height:900%}}
 }
+
+/* ── Manga-spine art beside the Collection Progress / Profile buttons ── */
+@media(min-width:601px){.cp-header-row{align-items:center}}
+.cp-spine{flex:1 1 0;min-width:0;height:64px;object-fit:contain;object-position:right center;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
+@media(max-width:900px){.cp-spine{height:44px}}
+@media(max-width:700px){.cp-spine{flex:none;order:-1;width:100%;height:auto;object-position:center}}
 
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
@@ -4686,15 +4710,6 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:82px}
   <p class="top3-line"><b id="stat-sets">—</b> sets <i>·</i> <b id="stat-figs">—</b> figures <i>·</i> <b id="stat-grails">—</b> grails<span id="stat-checked-wrap" hidden> <i>·</i> prices checked <b id="stat-checked"></b></span></p>
 </section>
 
-<!-- Akira Toriyama manga-spine art — sits under the top-3 tiles, between
-     the headline numbers and the buttons (moved up from above the footer
-     on 2026-11-29, when the gallery shelf took that spot). Container-width,
-     original aspect preserved. onerror hides the img cleanly if the asset
-     isn't uploaded yet. -->
-<section id="toriyama-spine" aria-label="Original Dragon Ball manga artwork by Akira Toriyama">
-  <img src="img/manga-spine.png" alt="Dragon Ball manga spine artwork by Akira Toriyama" onerror="this.style.display='none'"/>
-</section>
-
 <script>
   // Stat-card image cycler — on every page load, shuffles a pool of
   // 7 images (4 original character cutouts + 3 scouter POV screencaps)
@@ -4766,6 +4781,10 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:82px}
       <button type="button" id="scouter-profile-btn" class="scouter-btn" aria-haspopup="dialog" aria-controls="art-modal" aria-label="Open profile">
         <span class="scouter-btn-label">PROFILE</span>
       </button>
+      <!-- Akira Toriyama manga-spine art: fills the free space beside the
+           two buttons, so it adds no height above the figures (moved here
+           2026-11-29 from its own row under the top-3 tiles). -->
+      <img class="cp-spine" src="img/manga-spine.png" alt="Dragon Ball manga spine artwork by Akira Toriyama" onerror="this.style.display='none'"/>
     </div>
     <div class="cp-body" id="sc-body">
       <div class="sc-summary" id="sc-summary">—</div>
@@ -5952,47 +5971,108 @@ function toggleOwn(id){
 // setOwnedCount() to detect when the user crosses N-1 / N thresholds
 // in any single set and to fire the matching toast.
 // ── Shenron is summoned ──────────────────────────────────────────────────
-// The way the show does it (rebuilt 2026-11-29): the page goes dark from the
-// top with clouds and lightning, a pillar of light erupts, then the camera
-// travels up the dragon's body to his head in one continuous move over the
-// tall painting the anime itself pans across (img/shenron-rise.jpg), and it
-// ends on his face (img/shenron-face.jpg) with the eyes glowing red. All the
-// motion is CSS on #shenron-sky; this function only builds it and removes it.
+// Two halves, joined (2026-11-29):
+//  1. The opening, the way the show does it: the page goes dark from the top
+//     with clouds and lightning, a pillar of light erupts, and the camera
+//     travels up the dragon's body to his head in one continuous move over
+//     the tall painting the anime pans across (img/shenron-rise.jpg). All
+//     CSS, on #shenron-sky.
+//  2. Then the twenty-frame anime shot (img/shenron-01…20.jpg) takes over
+//     from the burst of light: the dragon uncoils frame by frame, each frame
+//     smearing into the next while the camera keeps moving, he holds (alive,
+//     two frames cross-fading) while the message is up, and he lunges at the
+//     camera into a white-out. On #shenron-summon.
 // Click, tap or Esc skips it. Resolves true when it played, false when it
 // was skipped up front (reduced motion, pictures failed to load).
-// (The earlier twenty-frame version used img/shenron-01…20.jpg; those files
-// are kept but no longer loaded.)
+const SHENRON_FILE = n => 'img/shenron-' + String(n).padStart(2, '0') + '.jpg';
+// file numbers in playing order: 1 = the seven balls, then S1…S19 of the shot
+const SHENRON_ORDER = [1, 2, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16, 9, 17, 10, 18, 19, 20];
 let _shenronBusy = false;
 function summonShenron(title, sub){
   return new Promise(resolve => {
     if(_shenronBusy || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return resolve(false);
     _shenronBusy = true;
-    const imgs = ['img/shenron-rise.jpg', 'img/shenron-face.jpg'].map(src => { const im = new Image(); im.decoding = 'async'; im.src = src; return im; });
-    const ready = Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => { throw 0; }) : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })));
+    const imgs = SHENRON_ORDER.map(n => { const im = new Image(); im.decoding = 'async'; im.src = SHENRON_FILE(n); return im; });
+    const rise = new Image(); rise.decoding = 'async'; rise.src = 'img/shenron-rise.jpg';
+    const ready = Promise.all(imgs.concat(rise).map(im => im.decode ? im.decode().catch(() => { throw 0; }) : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })));
     const giveUp = new Promise((_, no) => setTimeout(no, 6000));
     Promise.race([ready, giveUp]).then(() => {
-      const ov = document.createElement('div');
-      ov.id = 'shenron-sky';
-      ov.setAttribute('role', 'status');
-      ov.innerHTML = '<div class="sz-dark"></div><div class="sz-clouds"></div>'
+      // ── first half: sky, pillar of light, the climb up the painting ──
+      const sky = document.createElement('div');
+      sky.id = 'shenron-sky';
+      sky.setAttribute('role', 'status');
+      sky.innerHTML = '<div class="sz-dark"></div><div class="sz-clouds"></div>'
         + '<div class="sz-rise"><img src="img/shenron-rise.jpg" alt=""><div class="sz-glow"></div></div>'
-        + '<div class="sz-beam"></div>'
-        + '<div class="sz-face"><div class="sz-face-in"><img src="img/shenron-face.jpg" alt=""><i class="sz-eye l"></i><i class="sz-eye r"></i></div></div>'
-        + '<div class="sz-txt">' + esc(title || 'Set complete!') + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</div>'
-        + '<div class="sz-bolt"></div><div class="sz-white"></div><div class="sz-skip">Tap to skip</div>';
+        + '<div class="sz-beam"></div><div class="sz-bolt"></div><div class="sz-skip">Tap to skip</div>';
+      document.body.appendChild(sky);
+      // ── second half, built now and kept invisible until its cue ──
+      const ov = document.createElement('div');
+      ov.id = 'shenron-summon';
+      ov.innerHTML = '<div class="ss-cam"><div class="ss-stage">'
+        + imgs.map((im, i) => '<img class="ss-f" data-i="' + i + '" src="' + im.src + '" alt=""/>').join('')
+        + '</div></div>'
+        + '<i class="ss-rays"></i>'
+        + '<svg class="ss-bolts" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><polyline/><polyline/><polyline/></svg>'
+        + '<i class="ss-embers">' + Array.from({length: 18}, (_, i) => '<b style="left:' + (4 + i * 5.4 + Math.random() * 3).toFixed(1) + '%;animation-delay:' + (-Math.random() * 4).toFixed(2) + 's;animation-duration:' + (3 + Math.random() * 3).toFixed(2) + 's"></b>').join('') + '</i>'
+        + '<i class="ss-vig"></i><i class="ss-flash"></i>'
+        + '<div class="ss-text"><b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span></div>'
+        + '<small class="ss-skip">Tap to skip</small>';
+      ov.style.pointerEvents = 'none';
       document.body.appendChild(ov);
-      let done = false;
+      const frames = [...ov.querySelectorAll('.ss-f')], flash = ov.querySelector('.ss-flash'), bolts = ov.querySelectorAll('.ss-bolts polyline');
+      const timers = []; let z = 1, cur = -1, loop = 0, over = false;
+      // bring frame i in on top of whatever is showing; drop the one two back
+      const show = (i, slow) => {
+        const f = frames[i]; if(!f) return;
+        f.style.zIndex = ++z;
+        f.classList.remove('on', 'slow'); void f.offsetWidth;
+        f.classList.add('on'); if(slow) f.classList.add('slow');
+        const prev = cur; cur = i;
+        setTimeout(() => { frames.forEach((g, k) => { if(k !== cur && k !== prev) g.classList.remove('on', 'slow'); }); }, slow ? 620 : 150);
+      };
+      const bolt = strong => {
+        bolts.forEach(pl => {
+          let x = 80 + Math.random() * 840, y = -10, pts = [];
+          for(let k = 0; k < 8; k++){ pts.push(x.toFixed(0) + ',' + y.toFixed(0)); x += (Math.random() - .5) * 150; y += 40 + Math.random() * 60; }
+          pl.setAttribute('points', pts.join(' '));
+          pl.style.opacity = Math.random() > .3 ? 1 : 0;
+        });
+        setTimeout(() => bolts.forEach(pl => { pl.style.opacity = 0; }), 120);
+        if(strong){ flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); }
+      };
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
       const finish = () => {
-        if(done) return; done = true;
-        clearTimeout(timer);
+        if(over) return; over = true;
+        timers.forEach(clearTimeout); clearInterval(loop);
+        ov.classList.add('out'); sky.classList.add('out');
         document.removeEventListener('keydown', onKey, true);
-        ov.classList.add('out');
-        setTimeout(() => { ov.remove(); _shenronBusy = false; resolve(true); }, 320);
+        setTimeout(() => { ov.remove(); sky.remove(); _shenronBusy = false; resolve(true); }, 450);
       };
       const onKey = e => { if(e.key === 'Escape'){ e.stopPropagation(); finish(); } };
-      const timer = setTimeout(finish, 8600);
+      sky.addEventListener('click', finish);
       ov.addEventListener('click', finish);
       document.addEventListener('keydown', onKey, true);
+      // The climb reaches his head at about 5.1 s; the anime shot takes over there.
+      const T = 5100;
+      at(T, () => { ov.style.pointerEvents = ''; ov.classList.add('in', 'p-burst'); show(1); bolt(true); });
+      at(T + 220, () => show(2));
+      at(T + 450, () => sky.remove());
+      // the dragon uncoils: S3 … S14, one every 125 ms, camera pulling back
+      at(T + 440, () => { bolt(true); ov.classList.remove('p-burst'); ov.classList.add('p-rise'); });
+      for(let k = 0; k < 12; k++) at(T + 440 + k * 125, () => show(3 + k));
+      at(T + 1000, () => bolt(false));
+      at(T + 1500, () => bolt(true));
+      // he is out: hold, alive (S15 ⇄ S16), message lands
+      at(T + 1940, () => {
+        bolt(true); ov.classList.remove('p-rise'); ov.classList.add('p-hold'); show(15, true);
+        let flip = 0;
+        loop = setInterval(() => { flip ^= 1; show(flip ? 16 : 15, true); if(Math.random() > .55) bolt(false); }, 900);
+      });
+      // he dips his head and lunges at the camera, white-out
+      at(T + 4900, () => { clearInterval(loop); ov.classList.remove('p-hold'); ov.classList.add('p-lunge'); show(17); });
+      at(T + 5080, () => show(18));
+      at(T + 5260, () => { show(19); bolt(true); });
+      at(T + 5650, finish);
     }).catch(() => { _shenronBusy = false; resolve(false); });
   });
 }
@@ -7002,6 +7082,7 @@ function renderTable(){
         <span class="set-badge ${bd.cls}">${bd.label}</span>
         <span class="sh-meta">${esc(dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
         <span class="set-balls-slot">${setBallsHtml(sn)}</span>
+        <span class="set-own-slot">${ownAllBtnHtml(sn)}</span>
         <button type="button" class="set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
       </td></tr>`);
 
@@ -7076,6 +7157,7 @@ function renderMobileCards(filtered){
         <h3><a href="#/sets/${setSlug}" style="color:inherit;text-decoration:none">${esc(sn)}</a></h3>
         <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}</div>
         <div class="set-balls-slot">${setBallsHtml(sn)}</div>
+        <div class="set-own-slot">${ownAllBtnHtml(sn)}</div>
         <button type="button" class="set-collapse-btn card-set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
       </div>
       ${figureCards}
@@ -7593,20 +7675,52 @@ function radarPing(){
   setTimeout(() => el.remove(), 2300);
 }
 
-// ── Owned: the BOM! cloud the filter capsules use, plus a GET!! bar ──
-function ownFx(d){
-  if(!d || !_fxMotion()) return;
+// ── Owned: the BOM! cloud the filter capsules use, at the tap ──
+function ownFx(d, size){
+  if(!_fxMotion()) return;
   const p = _fxPoint();
-  if(window._bomPuff) window._bomPuff(p.x, p.y, 170);
-  const old = document.getElementById('get-bar'); if(old) old.remove();
-  const bar = document.createElement('div');
-  bar.id = 'get-bar';
-  const pic = d.dbKujiImg || d.setImg;
-  bar.innerHTML = (pic ? '<img src="' + esc(pic) + '" alt="">' : '')
-    + '<span>Added to your collection: <b>' + esc(d.character || '') + '</b></span><em>GET!!</em>';
-  document.body.appendChild(bar);
-  setTimeout(() => bar.remove(), 2600);
+  if(window._bomPuff) window._bomPuff(p.x, p.y, size || 170);
 }
+
+// ── Own every figure in a set with one tap ──
+function ownAllBtnHtml(setName){
+  const st = _ownedInSet(setName);
+  if(!st.total) return '';
+  if(st.count >= st.total) return '<span class="set-own-all is-done" title="You own every figure in this set">&#10003; All owned</span>';
+  const left = st.total - st.count;
+  return '<button type="button" class="set-own-all" data-own-all="' + esc(setName) + '" title="Mark every figure in this set as owned">Own all' + (st.count ? ' (' + left + ' left)' : '') + '</button>';
+}
+function ownAllInSet(setName){
+  const figs = DATA.filter(d => d.set === setName && !collection.has(d.key));
+  if(!figs.length) return;
+  const beforeSet = _ownedInSet(setName), beforeStats = _globalCollectionStats(), prevLit = _setBallsLit(setName).lit;
+  figs.forEach(d => collection.add(d.key));
+  saveFigureSet(COLLECTION_KEY, collection);
+  saveCollectionCounts();
+  updateViewCounts();
+  if(typeof renderSetCompletion === 'function') renderSetCompletion();
+  renderTable();
+  // light the newly earned balls with their pop
+  document.querySelectorAll('.set-balls-slot').forEach(slot => {
+    const host = slot.closest('[data-set-name]');
+    if(host && host.dataset.setName === setName) slot.querySelectorAll('.set-balls i.on').forEach((el, k) => { if(k >= prevLit) el.classList.add('new'); });
+  });
+  ownFx(null, 210);
+  const afterSet = _ownedInSet(setName), afterStats = _globalCollectionStats();
+  if(afterSet.total >= 2 && beforeSet.count < afterSet.total && afterSet.count === afterSet.total){
+    window._fxChain = (window._fxChain || Promise.resolve()).then(() => summonShenron('Set complete!', setName)).then(() => {
+      window.showAchievement && window.showAchievement({title: 'Set complete!', sub: setName + ' — every figure collected', art: 'img/art-goku-f1-victory.jpg'});
+    });
+  }
+  _checkMilestoneTriggers(beforeStats, afterStats);
+  _checkRankUp(beforeStats, afterStats);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-own-all]');
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  ownAllInSet(b.dataset.ownAll);
+}, true);
 
 // ── The seven dragon balls, each with its own stars ──
 const _DB_STAR = (cx, cy, r) => { let p = ''; for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; p += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2); } return '<path d="' + p + 'Z" fill="#d5261c" stroke="#8f1208" stroke-width=".8" stroke-linejoin="round"/>'; };
@@ -7641,6 +7755,8 @@ function refreshSetBalls(setName){
     const old = slot.querySelector('.set-balls'), prev = old ? +old.dataset.balls : 0;
     slot.innerHTML = setBallsHtml(setName);
     slot.querySelectorAll('.set-balls i.on').forEach((el, k) => { if(k >= prev) el.classList.add('new'); });
+    const own = host.querySelector('.set-own-slot');
+    if(own) own.innerHTML = ownAllBtnHtml(setName);
   });
 }
 
@@ -7711,6 +7827,7 @@ function showRankUp(from, to, next, pa, pb, figs){
   btn.type = 'button';
   btn.setAttribute('aria-label', 'Back to top');
   btn.title = 'Back to top';
+  btn.innerHTML = '<img src="img/nimbus-goku.png" alt="" draggable="false">';
   document.body.appendChild(btn);
   let flying = false;
   const sync = () => { if(!flying) btn.classList.toggle('show', window.scrollY > 1400); };
