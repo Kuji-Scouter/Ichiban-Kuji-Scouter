@@ -3975,10 +3975,7 @@ table{min-width:920px}
   100%{opacity:0;transform:translateY(300%)}
 }
 @media (prefers-reduced-motion: no-preference){
-  .thumb-box:not(.thumb-empty):hover::after,.thumb-box:not(.thumb-empty):active::after,
-  .figure-card .fc-thumb:hover::before,.figure-card .fc-thumb:active::before,
-  .t10-card:hover .t10-img::after,.t10-card:focus-visible .t10-img::after,
-  .cm-col:hover .cm-col-thumb::after{animation:scouterScan .8s ease-out 1}
+  /* thin scan line retired 2026-11-29: the scouter lock-on (.lockon) replaces it */
 }
 
 /* 2. Numbers that tick up: keep each digit the same width so the tile
@@ -4004,13 +4001,13 @@ table{min-width:920px}
   #top10-body.visible .t10-rank-2{animation-delay:.24s}
   #top10-body.visible .t10-rank-1{animation-delay:.43s}
   #top10-body.visible .t10-rest .t10-card{animation:t10Follow .38s ease-out backwards}
-  #top10-body.visible .t10-rest .t10-card:nth-child(1){animation-delay:.70s}
-  #top10-body.visible .t10-rest .t10-card:nth-child(2){animation-delay:.76s}
-  #top10-body.visible .t10-rest .t10-card:nth-child(3){animation-delay:.82s}
-  #top10-body.visible .t10-rest .t10-card:nth-child(4){animation-delay:.88s}
-  #top10-body.visible .t10-rest .t10-card:nth-child(5){animation-delay:.94s}
-  #top10-body.visible .t10-rest .t10-card:nth-child(6){animation-delay:1.00s}
-  #top10-body.visible .t10-rest .t10-card:nth-child(7){animation-delay:1.06s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(1){animation-delay:0.05s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(2){animation-delay:0.12s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(3){animation-delay:0.19s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(4){animation-delay:0.26s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(5){animation-delay:0.33s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(6){animation-delay:0.40s}
+  #top10-body.visible .t10-rest .t10-card:nth-child(7){animation-delay:0.47s}
   #top10-body.visible .t10-rank-1 .t10-img::before{animation:t10Shine 1s ease-in-out 1.05s 1}
 }
 
@@ -4065,7 +4062,7 @@ table{min-width:920px}
   transform:translateY(-110%);
 }
 @media (prefers-reduced-motion: no-preference){
-  .top3-tile:hover .top3-pic::after,.top3-tile:focus-visible .top3-pic::after,.top3-tile:active .top3-pic::after{animation:scouterScan .8s ease-out 1}
+  /* (scan line retired, see .lockon) */
 }
 @media(max-width:1000px){
   .top3-tile{gap:10px;padding:14px 12px 10px}
@@ -4085,6 +4082,85 @@ table{min-width:920px}
   .top3-r2 .top3-pic,.top3-r3 .top3-pic{width:64px;height:64px}
   .top3-line{font-size:11px;letter-spacing:.8px}
 }
+
+/* Top 10 dropdown now lists #4 to #10 only (the top three are the tiles) */
+.t10-range{font:700 12px 'Nunito', system-ui, sans-serif;letter-spacing:1px;color:var(--grey);margin-left:8px;text-transform:uppercase}
+
+/* ══ Bolder, show-style animation (2026-11-29, owner picked demos 2, 3, 5) ══ */
+
+/* A. Scouter lock-on: brackets snap in, a targeting ring closes, a scan
+      line passes and the price next to the picture scrambles then locks.
+      The overlay (.lockon) is added by scouterLockOn() and removed again. */
+.lockon{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;border-radius:inherit}
+.lockon i{position:absolute;display:block}
+.lk-tint{inset:0;background:
+  repeating-linear-gradient(0deg,rgba(0,150,60,.20) 0 1px,transparent 1px 5px),
+  rgba(0,235,105,.20);animation:lkTint 1.25s ease-out both}
+.lk-ret{left:50%;top:44%;width:84%;aspect-ratio:1;margin:-42% 0 0 -42%;border:2px dashed #00d05a;border-radius:50%;animation:lkRet 1s ease-out both}
+.lk-line{left:0;right:0;top:0;height:4px;background:#00e866;box-shadow:0 0 12px #00e866;animation:lkLine .55s ease-in-out 2 both}
+.lk-br{width:24%;height:24%;border:3px solid #00d05a;animation:lkBr .6s cubic-bezier(.2,1.5,.4,1) both}
+.lk-a{left:6%;top:6%;border-right:0;border-bottom:0;--x:-60%;--y:-60%}
+.lk-b{right:6%;top:6%;border-left:0;border-bottom:0;--x:60%;--y:-60%}
+.lk-c{left:6%;bottom:6%;border-right:0;border-top:0;--x:-60%;--y:60%}
+.lk-d{right:6%;bottom:6%;border-left:0;border-top:0;--x:60%;--y:60%}
+.lk-tag{left:0;right:0;bottom:6%;text-align:center;font:800 12px ui-monospace,Menlo,monospace;letter-spacing:1px;color:#ffe14d;text-shadow:0 0 8px rgba(0,0,0,.9),0 0 8px rgba(255,225,77,.8);animation:lkTag .25s .75s 4 alternate both}
+@keyframes lkTint{0%{opacity:0}15%,75%{opacity:1}100%{opacity:0}}
+@keyframes lkRet{0%{opacity:0;transform:scale(2.4) rotate(0)}35%{opacity:1}80%{opacity:1;transform:scale(.45) rotate(200deg)}100%{opacity:0;transform:scale(.45) rotate(220deg)}}
+@keyframes lkLine{0%{top:0;opacity:1}100%{top:100%;opacity:1}}
+@keyframes lkBr{0%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.6)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes lkTag{from{opacity:0}to{opacity:1}}
+.lockon-big .lk-br{border-width:5px;width:14%;height:14%}
+.lockon-big .lk-ret{border-width:3px;width:60%;margin:-30% 0 0 -30%}
+.lockon-big .lk-line{height:6px}
+.is-scrambling{color:#b7ffcf !important;text-shadow:0 0 8px rgba(0,232,102,.7)}
+
+/* B. Versus screen when Compare opens with two or more figures */
+.cm-vs{position:absolute;inset:0;z-index:20;overflow:hidden;border-radius:8px;background:#07070d;display:flex;animation:vsOut .35s 1.75s ease-in forwards}
+.cm-vs-side{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;overflow:hidden;min-width:0;padding:min(20vh,150px) 6px 10px;margin:0 -4%;clip-path:polygon(14% 0,100% 0,86% 100%,0 100%)}
+.cm-vs-side:first-child{margin-left:0;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.cm-vs-side:nth-last-child(2){margin-right:0;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
+.cm-vs-side::before{content:"";position:absolute;inset:-25%;background:repeating-linear-gradient(100deg,transparent 0 16px,rgba(255,255,255,.10) 16px 19px);animation:vsLines .5s linear infinite}
+.cm-vs-side:nth-child(4n+1){background:linear-gradient(135deg,#0d2a6b,#12409e);animation:vsInL .45s cubic-bezier(.2,1.2,.3,1) both}
+.cm-vs-side:nth-child(4n+2){background:linear-gradient(135deg,#a8320a,#e0560f);animation:vsInR .45s .1s cubic-bezier(.2,1.2,.3,1) both}
+.cm-vs-side:nth-child(4n+3){background:linear-gradient(135deg,#0b5a2a,#12913f);animation:vsInL .45s .2s cubic-bezier(.2,1.2,.3,1) both}
+.cm-vs-side:nth-child(4n+4){background:linear-gradient(135deg,#4a1a7a,#7a2bbf);animation:vsInR .45s .3s cubic-bezier(.2,1.2,.3,1) both}
+.cm-vs-side img{position:relative;width:min(170px,70%);aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.cm-vs-tag{position:relative;max-width:94%;text-align:center;font:800 13px 'Nunito', system-ui, sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:6px;overflow-wrap:anywhere}
+.cm-vs-tag b{display:block;font:400 22px 'Bebas Neue', system-ui, sans-serif;color:var(--gold);letter-spacing:.5px}
+.cm-vs-word{position:absolute;left:50%;top:min(34vh,250px);z-index:3;font:italic 400 clamp(64px,12vw,120px) 'Bebas Neue', Impact, sans-serif;color:#ffe14d;-webkit-text-stroke:3px #7a1500;text-shadow:0 0 30px rgba(255,200,0,.9);transform:translate(-50%,-50%) scale(0);animation:vsWord .5s .6s cubic-bezier(.2,1.8,.4,1) forwards}
+.cm-vs-many .cm-vs-word{top:min(9vh,70px);font-size:clamp(44px,7vw,76px)}
+.cm-inner.vs-shake{animation:vsShake .35s 1s}
+@keyframes vsLines{to{transform:translateX(-70px)}}
+@keyframes vsInL{from{transform:translateX(-110%)}to{transform:none}}
+@keyframes vsInR{from{transform:translateX(110%)}to{transform:none}}
+@keyframes vsWord{0%{transform:translate(-50%,-50%) scale(5) rotate(-12deg);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:1}}
+@keyframes vsShake{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
+@keyframes vsOut{to{opacity:0;visibility:hidden}}
+@media(max-width:700px){.cm-vs-tag{font-size:11px}.cm-vs-tag b{font-size:17px}}
+
+/* C. Title intro: the dragon ball comes in big, spinning, and lands as
+      the O of SCOUTER; the letters pop in once it has landed. Plays on
+      the first page view of a visit (#hero.hero-intro, set by script). */
+.db-letter-ball{position:relative;z-index:6}
+.db-letter-ball::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: no-preference){
+  #hero.hero-intro h1 .db-letter{animation-delay:calc(1.6s + var(--i, 0) * 45ms), calc(3.4s + var(--i, 0) * 75ms)}
+  #hero.hero-intro h1 .db-letter-ball{animation:none;opacity:1}
+  #hero.hero-intro .db-ball-sweep{animation:ballFlyIn 1.9s cubic-bezier(.3,.1,.2,1) both, dbBallSwell 2.7s ease-in-out 1.9s infinite}
+  #hero.hero-intro .db-ball-sweep.db-fast .db-ball-frame{animation-duration:.9s}
+  #hero.hero-intro .db-ball-sweep.db-fast{box-shadow:0 0 14px rgba(255,170,0,.85)}
+  #hero.hero-intro .db-letter-ball::after{animation:ballBurst .65s 1.55s ease-out}
+  #hero.hero-intro p{animation-delay:2.4s}
+}
+@keyframes ballFlyIn{
+  0%  {transform:translate(calc(var(--bx,0px) - 140px),calc(var(--by,0px) - 60px)) scale(6.5) rotate(-40deg);opacity:0}
+  16% {opacity:1}
+  60% {transform:translate(var(--bx,0px),var(--by,0px)) scale(5) rotate(0deg)}
+  82% {transform:translate(0,0) scale(.8)}
+  91% {transform:translate(0,0) scale(1.16)}
+  100%{transform:none}
+}
+@keyframes ballBurst{0%{opacity:1;box-shadow:0 0 0 0 rgba(255,220,120,.9),0 0 0 0 rgba(255,140,0,.6)}100%{opacity:0;box-shadow:0 0 0 90px rgba(255,220,120,0),0 0 0 150px rgba(255,140,0,0)}}
 
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
@@ -4258,6 +4334,22 @@ table{min-width:920px}
         }
         word.innerHTML = out;
       });
+      // Intro: on the first page view of a visit the ball flies in big from
+      // the middle of the title and lands in its slot (see ballFlyIn).
+      try{
+        var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var seen = false;
+        try{ seen = sessionStorage.getItem('kuji.introSeen') === '1'; sessionStorage.setItem('kuji.introSeen', '1'); }catch(e){}
+        var hero = document.getElementById('hero'), ball = document.querySelector('#hero .db-ball-sweep');
+        if(hero && ball && !still && !seen){
+          var hr = hero.getBoundingClientRect(), br = ball.getBoundingClientRect();
+          ball.style.setProperty('--bx', Math.round(hr.left + hr.width / 2 - (br.left + br.width / 2)) + 'px');
+          ball.style.setProperty('--by', Math.round(hr.top + hr.height / 2 - (br.top + br.height / 2)) + 'px');
+          ball.classList.add('db-fast');
+          hero.classList.add('hero-intro');
+          setTimeout(function(){ ball.classList.remove('db-fast'); }, 1900);
+        }
+      }catch(e){}
     })();
   </script>
   <p><span class="sub-blue">Dragon Ball Fig</span><span class="sub-red">ure Price Tracker</span></p>
@@ -4371,10 +4463,10 @@ table{min-width:920px}
 <section id="top10-section" aria-labelledby="top10-toggle">
   <button id="top10-toggle" type="button" aria-expanded="false" aria-controls="top10-body">
     <svg class="trophy-svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 5h-2V3H7v2H5a2 2 0 0 0-2 2v2a4 4 0 0 0 4 4 6 6 0 0 0 4 3.93V18H8v2h8v-2h-3v-1.07A6 6 0 0 0 17 13a4 4 0 0 0 4-4V7a2 2 0 0 0-2-2zM5 9V7h2v3.83A2 2 0 0 1 5 9zm14 0a2 2 0 0 1-2 1.83V7h2v2z"/></svg>
-    <span>Top 10 Most Valuable Figures</span>
+    <span>Top 10 Most Valuable Figures <small class="t10-range">#4 to #10</small></span>
     <span class="chevron" aria-hidden="true">▼</span>
   </button>
-  <div id="top10-body" role="region" aria-label="Top 10 most valuable figures">
+  <div id="top10-body" role="region" aria-label="Most valuable figures, number 4 to number 10">
     <div class="top10-list" id="top10-list"></div>
   </div>
 </section>
@@ -6034,8 +6126,9 @@ function renderTop10(){
     </button>`;
   };
   const list = document.getElementById('top10-list');
-  list.innerHTML = `<div class="t10-podium-row">${ranked.slice(0,3).map(card).join('')}</div>`
-                 + `<div class="t10-rest">${ranked.slice(3).map((r, i) => card(r, i + 3)).join('')}</div>`;
+  // #1 to #3 live in the tiles above the table (renderTop3Tiles), so the
+  // dropdown carries on from #4 instead of repeating them.
+  list.innerHTML = `<div class="t10-rest">${ranked.slice(3).map((r, i) => card(r, i + 3)).join('')}</div>`;
 }
 document.getElementById('top10-list').addEventListener('click', e => {
   const c = e.target.closest('.t10-card');
@@ -6773,6 +6866,7 @@ function openLightbox(e){
 
   lb.classList.add('open');
   lb.setAttribute('aria-hidden','false');
+  lockLightbox();
   // Move focus inside the dialog (close button is a stable focus target).
   setTimeout(() => document.getElementById('lightbox-close')?.focus(), 0);
 }
@@ -8169,16 +8263,118 @@ function renderCompareSearch(){
   }).join('') : '<li class="cm-r-none">No figures match that search.</li>';
   list.hidden = false;
 }
+// ── Scouter lock-on (pictures) ──────────────────────────────────────────
+const MOTION_OK = () => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Scramble the digits of every price inside `root` for `ms`, then put the
+// real text back. Works on text nodes, so arrows, icons and links stay put.
+function scramblePrices(root, ms){
+  if(!root) return;
+  const els = root.matches('.ls-value') ? [root] : root.querySelectorAll('.price-main, .top3-price, .t10-price, .ls-value, .cm-mkt-price, .fc-price-value, .fc-price');
+  const nodes = [];
+  els.forEach(el => {
+    if(el._scrambling) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n; const mine = [];
+    while((n = w.nextNode())){ if(/\d/.test(n.nodeValue)) mine.push({n, text: n.nodeValue}); }
+    if(mine.length){ el._scrambling = true; el.classList.add('is-scrambling'); nodes.push({el, mine}); }
+  });
+  if(!nodes.length) return;
+  const t0 = performance.now();
+  const tick = setInterval(() => {
+    const done = performance.now() - t0 >= ms;
+    nodes.forEach(({el, mine}) => {
+      mine.forEach(o => { o.n.nodeValue = done ? o.text : o.text.replace(/\d/g, () => Math.floor(Math.random() * 10)); });
+      if(done){ el._scrambling = false; el.classList.remove('is-scrambling'); }
+    });
+    if(done) clearInterval(tick);
+  }, 60);
+}
+const LOCK_PIC = '.thumb-box:not(.thumb-empty), .figure-card .fc-thumb, .t10-img, .top3-pic, .cm-col-thumb';
+const LOCK_HOST = 'tr, .figure-card, .t10-card, .top3-tile, .cm-col';
+function lockOverlay(big, tag){
+  const o = document.createElement('span');
+  o.className = 'lockon' + (big ? ' lockon-big' : '');
+  o.setAttribute('aria-hidden', 'true');
+  o.innerHTML = '<i class="lk-tint"></i><i class="lk-ret"></i><i class="lk-line"></i><i class="lk-br lk-a"></i><i class="lk-br lk-b"></i><i class="lk-br lk-c"></i><i class="lk-br lk-d"></i>' + (tag ? '<i class="lk-tag">▶ TARGET LOCKED</i>' : '');
+  return o;
+}
+function scouterLockOn(pic){
+  if(!pic || pic._locking || !MOTION_OK()) return;
+  pic._locking = true;
+  const o = lockOverlay(false, false);
+  pic.appendChild(o);
+  scramblePrices(pic.closest(LOCK_HOST), 650);
+  setTimeout(() => { o.remove(); pic._locking = false; }, 1250);
+}
+// Whole card for the Top 3 tiles and the Top 10 cards, the picture itself
+// everywhere else. Fires once per visit of the pointer, and on tap.
+function lockTargetFor(node){
+  if(!node || !node.closest) return null;
+  const card = node.closest('.top3-tile, .t10-card');
+  if(card) return {zone: card, pic: card.querySelector('.top3-pic, .t10-img')};
+  const pic = node.closest(LOCK_PIC);
+  return pic ? {zone: pic, pic} : null;
+}
+document.addEventListener('pointerover', e => {
+  if(e.pointerType === 'touch') return;
+  const t = lockTargetFor(e.target);
+  if(t && !(e.relatedTarget && t.zone.contains(e.relatedTarget))) scouterLockOn(t.pic);
+});
+document.addEventListener('pointerdown', e => {
+  if(e.pointerType !== 'touch') return;
+  const t = lockTargetFor(e.target);
+  if(t) scouterLockOn(t.pic);
+}, {passive: true});
+// Figure pop-up: a bigger lock-on over the large picture, and the three
+// prices under it scramble before they settle.
+function lockLightbox(){
+  if(!MOTION_OK()) return;
+  const inner = document.getElementById('lightbox-inner'), img = document.getElementById('lightbox-img');
+  if(!inner || !img || img.style.display === 'none') return;
+  const run = () => {
+    inner.querySelectorAll('.lockon').forEach(x => x.remove());
+    if(!img.offsetWidth) return;
+    const o = lockOverlay(true, true);
+    o.style.cssText = 'inset:auto;left:' + img.offsetLeft + 'px;top:' + img.offsetTop + 'px;width:' + img.offsetWidth + 'px;height:' + img.offsetHeight + 'px;border-radius:6px';
+    inner.appendChild(o);
+    document.querySelectorAll('#lightbox-stats .ls-value').forEach(v => { if(!/^\d{4}$/.test(v.textContent.trim())) scramblePrices(v, 800); });   // prices only, not the year
+    setTimeout(() => o.remove(), 1700);
+  };
+  if(img.complete && img.naturalWidth) setTimeout(run, 60);
+  else img.addEventListener('load', run, {once: true});
+}
+// ── Versus screen (Compare) ─────────────────────────────────────────────
+function playVersus(){
+  const inner = document.querySelector('#compare-modal .cm-inner');
+  if(!inner || !MOTION_OK()) return;
+  const figs = compareList.map(k => DATA.find(x => x.key === k)).filter(Boolean);
+  if(figs.length < 2) return;
+  inner.querySelectorAll('.cm-vs').forEach(x => x.remove());
+  const vs = document.createElement('div');
+  vs.className = 'cm-vs' + (figs.length > 2 ? ' cm-vs-many' : '');   // 3-4 figures: VS sits above the pictures, not on the middle one
+  vs.setAttribute('aria-hidden', 'true');
+  vs.innerHTML = figs.map(d => {
+    const v = figureValueUsd(d), img = d.dbKujiImg || d.setImg || '';
+    const price = v.usd === null ? '—' : (v.source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(v.usd, 'USD', displayCurrency), displayCurrency);
+    return '<div class="cm-vs-side">' + (img ? '<img src="' + esc(img) + '" alt=""/>' : '')
+      + '<span class="cm-vs-tag">' + esc(d.character) + '<b>' + esc(price) + '</b></span></div>';
+  }).join('') + '<span class="cm-vs-word">VS</span>';
+  inner.appendChild(vs);
+  inner.classList.remove('vs-shake'); void inner.offsetWidth; inner.classList.add('vs-shake');
+  setTimeout(() => { vs.remove(); inner.classList.remove('vs-shake'); }, 2150);
+}
 function openCompareModal(){
   if(compareList.length < 1) return;
   const modal = document.getElementById('compare-modal');
   if(!modal) return;
+  const wasOpen = modal.classList.contains('open');
   renderCompareModal();
   const input = document.getElementById('cm-add-input');
   if(input) input.value = '';
   renderCompareSearch();
   modal.classList.add('open');
   modal.setAttribute('aria-hidden','false');
+  if(!wasOpen) playVersus();
 }
 // Compare window: search-and-add, remove, and "sales chart" buttons.
 (function wireCompareModal(){
