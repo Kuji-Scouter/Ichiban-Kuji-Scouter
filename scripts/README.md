@@ -337,3 +337,36 @@ New" and "eBay — New", since the number is a typical brand-new sale price.
 - Animations: the title ball flies in on the first page view of a visit, a
   scouter lock-on plays over figure pictures, and Compare opens with a versus
   screen. All are skipped when the visitor's device asks for reduced motion.
+
+## Saga banner and gallery shelf (added 2026-11-29)
+
+- **Saga banner.** Picking a saga in the Saga filter shows a banner above the
+  table: saga name, figure and set counts, the most valuable figure, and three
+  pictures from that saga shown whole (never cropped) as pinned snapshots.
+  Drawn by `renderSagaCard()` in `index.html`, called from `renderTable()`.
+- **Saga pictures.** `SAGA_ART` in `index.html` lists `[file, caption]` for
+  every saga; the files are `img/saga-<saga>-<n>.jpg` (92 anime stills and
+  Toriyama design sheets from the Dragon Ball fan wiki, 900 px wide) plus a few
+  of the existing `img/art-*.jpg` Toriyama pieces where the piece clearly
+  belongs to that saga. Rule: a picture only goes under a saga it is really
+  from, and every saga keeps at least three.
+- **Gallery shelf.** "The Gallery" above the footer is one
+  sideways-scrolling row of every picture: the Toriyama art first, then each
+  saga in filter order, with an orange divider per chapter. Tapping a picture
+  opens it full size with previous/next. Built by `initArtShelf()`; the list
+  comes from `GALLERY_ART` + `SAGA_ART`. Left out on purpose so they stay
+  rewards: the nine rank pictures and the four achievement-only pieces
+  (`art-reaching-for-grail`, `art-goku-f1-victory`, `art-bulma-nimbus`,
+  `art-dragon-ride`).
+- **Profile.** The random gallery picture was removed from the profile; a
+  "Browse the art gallery" button jumps to the shelf instead.
+- **Saga filter list.** The dropdown now offers only sagas that have figures.
+  Added because their figures could not be reached before: Cell Saga, Bardock
+  Saga, Super Dragon Ball Heroes Saga, Dragon Ball Legends Saga. "Blackstar"
+  was renamed "Black Star Dragon Ball Saga" to match the data. Universe 6 and
+  Galactic Patrol are kept in the `SAGAS` list but hidden until a figure uses
+  them.
+- **Earthling rank picture** is now the farmer with the shotgun
+  (`img/rank-1-earthling-farmer.jpg`).
+- **Manga-spine art** moved from above the footer to under the top-3 tiles,
+  now that the gallery shelf sits at the bottom.
