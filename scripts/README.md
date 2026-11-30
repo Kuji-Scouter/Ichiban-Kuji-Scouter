@@ -498,3 +498,9 @@ The Shenron frames now cross-fade into each other; the full-screen flashes, the 
 ### Amazon as a second shop (2026-11-29)
 
 `data/retail-prices.json` may also hold Amazon entries (`"store": "Amazon"`). Rule used: only when BigBadToyStore does not have the figure, and only a listing that is in stock and sold by Amazon.com itself (not a marketplace seller), matched by set name and character in the listing title. On 2026-11-29 a search found 226 Ichibansho listings; 16 matching ones were sold by Amazon itself, 14 of them for figures BigBadToyStore already had, so two figures were added (Daima 2 Porunga and Daima 2 Vegeta mini). About 40 other matches were marketplace sellers, most above the eBay price; those are not counted.
+
+### Headline effects, podium, smaller buttons (2026-11-29)
+
+- **Headline.** The per-letter wave was removed at Cole's request. When the page opens the name punches in with manga impact lines behind it (once); after that a green scouter beam sweeps the name every nine seconds and the scouter lens blinks twice. Elements `.fx-lines` and `.fx-scan` inside `.hero-title-text`; CSS block "Headline: speed lines on arrival, then a scouter scan". Skipped for visitors who ask for reduced motion.
+- **Top 3 as a podium.** From 1001px wide the three tiles sit together in the middle (max 1160px) on one base line: #1 centre and tallest, #2 left a step shorter, #3 right shorter again. Nothing is drawn under the tiles (Cole rejected podium blocks). Tablets and phones are unchanged.
+- **Collection Progress and Profile buttons** are 44px tall instead of 54px with 16px lettering set closer together, because the words looked stretched.
