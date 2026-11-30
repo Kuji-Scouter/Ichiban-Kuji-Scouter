@@ -119,10 +119,14 @@ The goal is a price a collector can trust when buying a **new** figure.
 2. Use the sales from the 90 days before `ebayUpdated` when that window
    holds 5 or more sales from 3 or more listings. Otherwise use this
    year's sales (3+ sales from 2+ listings, `PRICE_YEAR_START`).
-   Otherwise use every confirmed-new sale since 1 January 2025
-   (`PRICE_FLOOR_DATE`). The caption under the price says which window
-   was used ("last 3 mo", "since Jan 2026", "since 2025"). Move both
-   dates forward when a new year starts.
+   Otherwise use the sales since 1 January 2025 (`PRICE_RECENT_START`,
+   again 3+ sales from 2+ listings). For rare figures only, reach back
+   to 1 January 2024 (`PRICE_FLOOR_DATE`), and only when that adds up
+   to 3+ sales from 2+ listings; if it does not, the one or two sales
+   since 2025 stand alone with a Low confidence tag. The caption under
+   the price says which window was used ("last 3 mo", "since Jan 2026",
+   "since 2025", "since 2024"). Move the dates forward when a new year
+   starts.
 3. The price shown is the **median** (middle sale), not the average, so
    one freak auction cannot drag it.
 4. One listing counts as at most 3 sales, however many units it sold,
@@ -250,7 +254,7 @@ Standing instructions:
 The pop-up chart, the small trend line beside each price and the ▲▼ arrows all
 read the same confirmed brand-new sales that the price itself is built from
 (`ebayHistory` rows marked `"condition": "new"`, and every row of
-`mercariHistory`), back to 1 January 2025. Nothing else is plotted.
+`mercariHistory`), back to 1 January 2024. Nothing else is plotted.
 
 - **Chart:** one mark per sale (eBay circle, Mercari Japan diamond), a line for
   the typical price over time, a dashed line at the price shown in the table,
@@ -543,3 +547,73 @@ The saga banner shows three pictures at a time. Eleven sagas only had three pict
 
 - **One banner, four kinds.** The saga banner (`#saga-card`) now also appears for a Kuji set, a character and an anime. `_bannerSubject()` picks the most specific filter in use (set, then character, then saga, then anime), so there is only ever one banner. `_bannerPool()` chooses its pictures: a set shows its own figure photos (tap one to open the figure) with the set poster blurred behind; an anime shows the saga pictures of every saga in that anime; a character shows saga pictures whose caption names the character and, if there are fewer than four of those, the character's figures, most valuable first. All four use the same "as many as fit" count and the same rotation. The character banner needs at least three typed letters and waits for a pause in typing. Set banners also show the release date, line and what the whole set is worth.
 - **Top 3.** From 1400px wide the three figures are bigger (pictures 116 / 94 / 78px, larger names and prices) and the group is up to 1420px wide; on laptops the pictures are 100 / 76 / 62px.
+
+## Full price double-check with a 2024 lookback (2026-11-29, evening)
+
+Cole asked for one more thorough check of eBay, Mercari Japan and shop
+prices, and allowed going back another 12 months for rare figures.
+
+**What was collected.** eBay research tool, new condition, all of 2024
+(34 searches, 6,711 listings), a 27-30 November 2026 top-up, and 23
+targeted three-year searches for figures that were still thin. Mercari
+Japan: targeted sold-and-new searches for every figure still short of
+three sales. Mercari returns the whole history when a search is narrow
+(set name plus prize), so rare figures do not need a price floor trick.
+
+**New rules, on top of "Double-checks before any price goes live".**
+- 2024 sales only count when they make a solid price (3+ sales, 2+
+  listings). One or two sales from 2024 alone are not published.
+- A 2024-based eBay price is not published when a 2026 sale sits
+  outside half-to-double of it (the market has moved), or when it
+  disagrees with a solid Mercari price (Mercari / eBay outside
+  0.25-1.0). The old number stays.
+- A low-confidence eBay price is not written when it disagrees with the
+  Mercari price by more than the usual band (0.15-2.0).
+- Mercari re-stamped thousands of old listings between 14 and 19
+  February 2024. A row "sold" that week but created before 2024 has no
+  real sale date and is dropped.
+- When a title cannot tell two figures apart, open the listing: the
+  description usually names the set. Such readings are saved in
+  `.claude/pricing/m_manual.json` and `audit/smsp_manual.json`
+  (listing id -> figure, or left out) and win over the matcher.
+
+**Matcher bugs found and fixed (Mercari).** "カカロット" and
+"シャロット" were thrown out as junk because they contain "ロット"
+(lot); "未開封品" (unopened) was read as "開封品" (opened); "第2弾" was
+not recognised after spaces are inserted between digits and Japanese;
+"Omnibus Beast / Ultimate" in the set name was read as a Beast /
+Ultimate form of the character; "ギガントネーム" clashed with the
+40th-anniversary "ギガ" figure; blue-hair / gold-hair Broly ('93 / '94)
+and plain Cooler vs Meta Cooler were not told apart.
+
+**Hand-read findings.**
+- Two Last One prizes are both titled "ゴジータ:ゼノ": the 2019 Heroes
+  one and the 4th Mission one (超フルパワーサイヤ人4限界突破). 23
+  listings were opened and sorted by their description.
+- SMSP Vegeta 04 Two Dimensions: the ¥100,000 sale on file was the
+  overseas "Manga Dimensions" box. Three Japanese first-edition sales
+  (¥400,000, ¥450,000, ¥784,999) were opened and confirmed; it is now
+  the most valuable figure on the site.
+- SMSP statues sell for much less on eBay than on Mercari because eBay
+  is mostly the overseas release. Both are real prices; a single eBay
+  sale far below Mercari is not published.
+- eBay rows for ASSEMBLE Prize D Oolong were the EX Goku Training
+  "Oolong & Puar" figure and were removed.
+
+**Result.** eBay: 301 -> 322 figures with a solid confirmed price (15 of
+them captioned "since 2024"). Mercari: 358 -> 375. Every price the
+build writes was recomputed with a copy of the site's own function and
+matched exactly.
+
+**Shop prices.** All 188 BigBadToyStore pages were read again the same
+evening: no change. The page's visible list price, not the
+`non_sale_price` field, is the MSRP (ten figures differ). A site search
+for the 15 figures that had a list price but no shop link found five
+listings (four in stock below list); they were added to
+`data/raw-sets.js` and `data/retail-prices.json`.
+
+Scripts: `.claude/pricing/audit/` (`run_e.py`, `stats2.py`,
+`build_all.py`, `propose_m.py`), plus the edited `mclassify.py` and
+`smsp_hi.py`. The files as they were before this pass are in
+`audit/published-before/`.
+
