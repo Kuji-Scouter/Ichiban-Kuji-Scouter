@@ -5088,6 +5088,66 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .t10-rest .t10-rank{font-size:19px;min-width:46px;top:-12px}
 }
 
+/* ── Phone pass (2026-11-30): shorter cards, tighter top, buttons in order ──
+   Everything here applies at 700px and below only. */
+.figure-card .fc-more{display:none}
+.figure-card .fc-links{display:contents}
+@media(max-width:700px){
+  /* Profile (the smaller button) above Collection Progress, both centred */
+  .cp-header-row{flex-direction:column;align-items:center;gap:8px;margin-top:10px;margin-bottom:10px}
+  .cp-header-row .dev-btn{align-self:center}
+  .cp-header-row #scouter-profile-btn{order:-1}
+
+  /* Top 3: #2 and #3 become slim rows under #1 instead of two tall tiles */
+  .top3-tiles{grid-template-columns:1fr;gap:12px 0}
+  .top3-tile.top3-r2,.top3-tile.top3-r3{flex-direction:row;align-items:center;gap:10px;padding:14px 12px 10px}
+  .top3-tile.top3-r2 .top3-pic,.top3-tile.top3-r3 .top3-pic{width:52px;height:52px;flex:0 0 52px}
+  .top3-tile.top3-r2 .top3-text,.top3-tile.top3-r3 .top3-text{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center;flex:1 1 auto;min-width:0;text-align:left}
+  .top3-tile.top3-r2 .top3-label,.top3-tile.top3-r3 .top3-label,
+  .top3-tile.top3-r2 .top3-basis,.top3-tile.top3-r3 .top3-basis{display:none}
+  .top3-tile.top3-r2 .top3-name,.top3-tile.top3-r3 .top3-name{grid-column:1;grid-row:1;font-size:15px}
+  .top3-tile.top3-r2 .top3-meta,.top3-tile.top3-r3 .top3-meta{grid-column:1;grid-row:2;font-size:11.5px;line-height:1.25}
+  .top3-tile.top3-r2 .top3-price,.top3-tile.top3-r3 .top3-price{grid-column:2;grid-row:1 / span 2;font-size:26px}
+
+  /* The headline's speed lines reach 4px past the screen edge: clip them so the page cannot slide sideways */
+  #hero{overflow-x:clip}
+
+  /* Search capsule: keep its right-hand button on the screen */
+  #controls .ctrl-search{margin-right:22px !important;flex:0 0 calc(100% - 22px) !important;width:calc(100% - 22px) !important;min-width:0 !important;max-width:calc(100% - 22px) !important}
+
+  /* Figure cards: the set header above already names the set and date */
+  .figure-card{grid-template-columns:64px minmax(0,1fr);gap:3px 10px;padding:10px 10px 8px;align-items:start}
+  .figure-card .fc-thumb{width:64px;height:64px;grid-column:1;grid-row:1 / span 3}
+  .figure-card .fc-body{display:contents}
+  .figure-card .fc-character,.figure-card .fc-prize,.figure-card .fc-grid{grid-column:2}
+  .figure-card .fc-set{display:none}
+  .figure-card .fc-character{font-size:15px}
+  .figure-card .fc-prize{font-size:12px}
+  .figure-card .line-tag{display:inline;margin:0 0 0 8px;font-size:9.5px}
+  .figure-card .fc-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:2px 10px;margin-top:2px}
+  .figure-card .fc-grid > div:nth-child(2){display:none}            /* Year: in the set header */
+  .figure-card .fc-grid > div:nth-child(1){order:3;text-align:right} /* MSRP last */
+  .figure-card .fc-grid .v{font-size:19px;line-height:1.1}
+  .figure-card .fc-grid .v .sparkline{width:42px;height:14px;display:inline-block;vertical-align:middle;margin-left:5px}
+  .figure-card .fc-grid .v .fc-note{display:block;white-space:nowrap;font-size:10.5px}
+  /* Actions: Own, Wishlist, Compare and a Links button on one row */
+  .figure-card .fc-actions{grid-column:1 / -1;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .figure-card .fc-actions > *{order:2}
+  .figure-card .fc-actions .own-btn{order:0}
+  .figure-card .fc-actions .own-extras{order:1}
+  .figure-card .fc-actions .fc-more{display:inline-flex;order:3;margin-left:auto}
+  .figure-card .fc-actions button,.figure-card .fc-actions a{min-height:36px;padding:0 10px;font-size:11px}
+  .figure-card .fc-links{display:none}
+  .figure-card.links-open .fc-links{display:flex;flex-wrap:wrap;gap:6px;order:9;flex-basis:100%}
+}
+
+@media(max-width:360px){
+  /* very small phones: let the sales caption wrap and tighten the buttons */
+  .figure-card .fc-grid .v .fc-note{white-space:normal}
+  .figure-card .fc-grid .v .sparkline{display:none}
+  .figure-card .fc-actions button,.figure-card .fc-actions a{padding:0 7px}
+}
+
 /* ── Official product line tag under a figure's name ── */
 .line-tag{display:block;margin-top:3px;font:800 10px/1.2 'Nunito',system-ui,sans-serif;letter-spacing:.9px;text-transform:uppercase;color:#9a9ab0;white-space:nowrap}
 .lop-row .line-tag{color:#b9a15a}
@@ -7024,9 +7084,9 @@ function priceStatsNoteHtml(st, fromCurrency, fallbackLabel){
 // line, plus the same "Low confidence" tag the table shows.
 function cardStatsNoteHtml(st){
   if(!st) return '';
-  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
+  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'in 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
   const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
-  return `<span class="fc-note">${st.n} new sale${st.n === 1 ? '' : 's'} · ${span}</span>${low}`;
+  return `<span class="fc-note">${st.n} sale${st.n === 1 ? '' : 's'} · ${span}</span>${low}`;
 }
 function ebayStatsNoteHtml(d){
   return priceStatsNoteHtml(d && d.ebayStats, 'USD', 'Last 3-mo avg (eBay)');
@@ -7376,6 +7436,17 @@ function lineTagHtml(d){
   if(String(d.character || '').toLowerCase().indexOf(key) !== -1) return '';
   return '<span class="line-tag" title="Official product line for this prize">' + esc(d.line) + '</span>';
 }
+// Phone cards: the five shop/search links sit behind a "Links" button so a
+// card is about half as tall. One listener for every card.
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.fc-more');
+  if(!b) return;
+  const card = b.closest('.figure-card');
+  if(!card) return;
+  const open = card.classList.toggle('links-open');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? 'Links ▴' : 'Links ▾';
+});
 function buildFigureCard(d, hideSet){
   const ed = userEdits[d.id]||{};
   const lopClass = d.isLOP?'lop-card':'';
@@ -7417,11 +7488,14 @@ function buildFigureCard(d, hideSet){
         <div><div class="k">eBay ${eTrend==='up'?'▲':eTrend==='down'?'▼':''}</div><div class="v ${eTrend==='up'?'up':eTrend==='down'?'down':''}">${eDisp}${salesSparkSvg(d, 'ebay', d.id)}${cardStatsNoteHtml(d.ebayStats)}</div></div>
       </div>
       <div class="fc-actions">
+        <button class="fc-more" type="button" aria-expanded="false" aria-label="Show shop and search links">Links ▾</button>
+        <span class="fc-links">
         <a href="${mfcUrl(d)}" target="_blank" rel="noopener">MFC ↗</a>
         <a href="${ebaySearchUrl(d)}" target="_blank" rel="noopener">eBay ↗</a>
         <a href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener">Mercari JP ↗</a>
         <a href="${mercariUsaSearchUrl(d)}" target="_blank" rel="noopener">Mercari US ↗</a>
         <a href="${buyeeMercariUrl(d)}" target="_blank" rel="noopener">Buyee ↗</a>
+        </span>
         <button class="watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button" aria-pressed="${watchOn}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
         <button class="own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button" aria-pressed="${ownOn}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
         ${ownershipExtrasHtml(d.id)}
