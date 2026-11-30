@@ -6,7 +6,7 @@
 <title>Ichiban Kuji Scouter — Dragon Ball Figure Price Tracker</title>
 
 <!-- ── SEO (3.1) ────────────────────────────────────────────────────── -->
-<meta name="description" content="Live Mercari Japan & eBay price averages for every Dragon Ball Ichiban Kuji figure. Track grails, compare yen vs. USD, and build your collection. Free, no signup."/>
+<meta name="description" content="Typical sold prices from eBay and Mercari Japan for every Dragon Ball Ichiban Kuji figure, brand-new only. Track grails, compare yen vs. USD, and build your collection. Free, no signup."/>
 <meta name="robots" content="index,follow"/>
 <meta name="keywords" content="ichiban kuji, dragon ball, figure prices, mercari, ebay, grail figures, masterlise, smsp, dragon ball z, dragon ball super, dragon ball gt"/>
 <meta name="author" content="MatchesPeaches"/>
@@ -26,7 +26,7 @@
 <meta property="og:type" content="website"/>
 <meta property="og:site_name" content="Ichiban Kuji Scouter"/>
 <meta property="og:title" content="Ichiban Kuji Scouter — Dragon Ball Figure Price Tracker"/>
-<meta property="og:description" content="Live Mercari Japan & eBay price averages for every Dragon Ball Ichiban Kuji figure. Track grails, compare yen vs. USD, and build your collection."/>
+<meta property="og:description" content="Typical sold prices from eBay and Mercari Japan for every Dragon Ball Ichiban Kuji figure, brand-new only. Track grails, compare yen vs. USD, and build your collection."/>
 <meta property="og:url" content="https://kuji-scouter.github.io/Ichiban-Kuji-Scouter/"/>
 <meta property="og:image" content="https://kuji-scouter.github.io/Ichiban-Kuji-Scouter/logo.png"/>
 <meta property="og:image:width" content="1200"/>
@@ -36,7 +36,7 @@
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="Ichiban Kuji Scouter — Dragon Ball Figure Price Tracker"/>
-<meta name="twitter:description" content="Live Mercari Japan & eBay price averages for every Dragon Ball Ichiban Kuji figure."/>
+<meta name="twitter:description" content="Typical sold prices from eBay and Mercari Japan for every Dragon Ball Ichiban Kuji figure, brand-new only."/>
 <meta name="twitter:image" content="https://kuji-scouter.github.io/Ichiban-Kuji-Scouter/logo.png"/>
 <meta name="twitter:image:alt" content="Ichiban Kuji Scouter — Dragon Ball figure price tracker"/>
 
@@ -48,7 +48,7 @@
   "name": "Ichiban Kuji Scouter",
   "alternateName": "MatchesPeaches Kuji Scouter",
   "url": "https://kuji-scouter.github.io/Ichiban-Kuji-Scouter/",
-  "description": "Live Mercari Japan and eBay price averages for every Dragon Ball Ichiban Kuji figure.",
+  "description": "Typical sold prices from eBay and Mercari Japan for every Dragon Ball Ichiban Kuji figure, brand-new only.",
   "inLanguage": "en",
   "publisher": {
     "@type": "Person",
@@ -80,7 +80,7 @@
     "priceCurrency": "USD"
   },
   "featureList": [
-    "Mercari Japan averages and eBay typical prices for brand-new figures",
+    "Typical eBay and Mercari Japan sold prices for brand-new figures",
     "MSRP, grail, and Last One Prize tagging",
     "Per-set EV-per-ticket calculator",
     "Wishlist and Collection tracking (local-only, exportable as JSON or CSV)",
@@ -5778,12 +5778,13 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
       <input id="import-data-input" type="file" accept="application/json,.json" hidden/>
     </div>
     <div id="site-meta" aria-label="Site info">
+      <a href="sets/" class="site-meta-link" style="text-decoration:none">✦ All sets</a>
       <button id="about-btn" type="button" class="site-meta-link" aria-haspopup="dialog">✦ About</button>
     </div>
   </div>
 
   <div class="disclaimer">
-    <p>Mercari Japan and eBay prices are <strong>read-only snapshots</strong> of recent sold-listing averages, not live data. MSRP cells link to a retail product page where one is on file and otherwise show the price as plain text; cells without a recorded MSRP are left blank. Reference data originally compiled by Myk; figure-image catalogue courtesy of <a href="https://db-kuji.com" style="color:var(--orange)" target="_blank" rel="noopener">db-kuji.com</a>.</p>
+    <p>Mercari Japan and eBay prices are <strong>read-only snapshots</strong>: the typical (middle) price of brand-new figures in recent sold listings, not live data. MSRP cells link to a retail product page where one is on file and otherwise show the price as plain text; cells without a recorded MSRP are left blank. Reference data originally compiled by Myk; figure-image catalogue courtesy of <a href="https://db-kuji.com" style="color:var(--orange)" target="_blank" rel="noopener">db-kuji.com</a>.</p>
     <p>Unofficial fan site &mdash; not affiliated with Bandai, BANDAI SPIRITS, BANPRESTO, Toei, Shueisha, or Bird Studio. All character art and trademarks remain &copy; their respective owners. <a href="disclaimer.html" style="color:var(--orange)">Full disclaimer</a> &middot; <a href="privacy.html" style="color:var(--orange)">Privacy policy</a></p>
   </div>
 </footer>
@@ -11080,7 +11081,7 @@ window.addEventListener('unhandledrejection', ev => {
 // Manually-bumped on each deploy so visitors see when the static site
 // itself was last refreshed (distinct from the price-data refresh,
 // which comes from DATA's per-prize ebayUpdated / mercariUpdated).
-const SITE_BUILD_DATE = '2026-11-27';
+const SITE_BUILD_DATE = '2026-11-30';
 
 // Populate the footer "Site status" strip: Mercari JP + eBay refresh
 // pills with staleness-tiered dot color, plus the latest set name
