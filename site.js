@@ -1,0 +1,5261 @@
+/* ===== ICHIBAN KUJI SCOUTER — DATA + APP =====
+ * Prize tuple format:
+ *   [prize, character, mfcId|null, bbtsUsd|null, mercariJpy|null, ebayUsd|null,
+ *    sagaOverride|null, animeOverride|null, bbtsLink|null, dbKujiImg|null,
+ *    priceMeta|null]
+ * Each set has a default `saga` and `anime` that propagate to its prizes
+ * unless the prize tuple supplies an override at index 6/7.
+ * `dbKujiImg` is a per-prize hotlinked image URL (Google / YouTube / etc.).
+ * Each set may also define `setImg`, used as a fallback for prizes that lack
+ * their own dbKujiImg. If neither is present, the prize renders with an empty
+ * placeholder thumb (no letter, no MFC reference).
+ *
+ * Each set may optionally define `setNameJP` — the set name in Japanese as
+ * it appears on its MyFigureCollection listing (e.g. on the set's MFC page,
+ * the kanji/kana title shown alongside the romaji). When set, this string
+ * is used to build Mercari Japan search URLs ("一番くじ <setNameJP>"),
+ * which dramatically improves match recall on the JP marketplace where
+ * listings are titled in Japanese, not English. Leaving it null falls back
+ * to the original query "一番くじ ドラゴンボール <character>". eBay search
+ * stays English-only by design.
+ *
+ * Example:
+ *   {set:"Strong Chains!!", setNameJP:"一番くじ ドラゴンボール STRONG CHAINS!!", ...}
+ *
+ * To populate: open the set's MFC page, copy the Japanese title (above or
+ * beside the English one), paste it into setNameJP. Or pull from
+ * https://db-kuji.com — most listings carry the JP title.
+ *
+ * `priceMeta` (optional, slot 10) is an object describing per-site refresh
+ * timestamps and recent sales history. Shape:
+ *   {
+ *     mercariUpdated: 'YYYY-MM-DD' | null,  // last time mercari avg was refreshed
+ *     ebayUpdated:    'YYYY-MM-DD' | null,  // last time ebay    avg was refreshed
+ *     mercariHistory: [{date:'YYYY-MM-DD', price:Number}, ...] | null,
+ *     ebayHistory:    [{date:'YYYY-MM-DD', price:Number}, ...] | null
+ *   }
+ * Each site's fields update independently — bump only the site you refreshed.
+ * History samples should cover the trailing ~3 months; older samples are
+ * harmless but ignored by the trend calculation.
+ * Local user edits stored in `userEdits` do NOT update these timestamps —
+ * `priceMeta` reflects the canonical scraped/source value only.
+ *
+ * SAGAS list (display order):
+ *   Dragon Ball Saga, 21st Tenkaichi Budokai Saga, Red Ribbon Army Saga,
+ *   Fortuneteller Baba Saga, 22nd Tenkaichi Budokai Saga, Piccolo Daimao Saga,
+ *   23rd Tenkaichi Budokai, Saiyan Saga, Namek Saga, Android Saga, Buu Saga,
+ *   Beerus Saga, Resurrection F Saga, Universe 6 Saga, Future Saga,
+ *   Tournament of Power Saga, Movies Saga, Daima Saga,
+ *   Blackstar Dragon Ball Saga, Baby Saga, Super 17 Saga, Shadow Dragon Saga,
+ *   Galactic Patrol Saga
+ * ANIME list:
+ *   Dragon Ball, Dragon Ball Z, Dragon Ball GT, Super Dragon Ball Heroes,
+ *   Dragon Ball Super, Dragon Ball Daima
+ */
+ 
+
+ 
+const MONTH_IDX = {January:0,February:1,March:2,April:3,May:4,June:5,July:6,August:7,September:8,October:9,November:10,December:11};
+
+// ── Chunk 1 helpers — grail glyph + saga→slug for set-header data attr ─
+// The grail glyph (DBZ "Z" logo) marks every grail figure in the table /
+// cards / lightbox / set-detail. Inlined once here so the geometry +
+// fallback live in one place; the .grail-mark CSS rule gives it the red
+// glow and pulse. onerror hides the img if dbz-z.png is missing so the
+// row still reads without a broken-image placeholder.
+const GRAIL_MARK_HTML =
+  '<span class="grail-mark" aria-label="grail figure" title="Grail figure">'
+  + '<img src="img/dbz-z.png" alt="" onerror="this.style.display=\'none\'">'
+  + '</span>';
+
+// Returns the data-saga slug used by per-saga set-header tint rules in
+// the <style> block. Strips the trailing "?" (uncertain-mapping marker)
+// and maps the canonical saga name to a short slug. Unknown / early-DB
+// sagas return an empty string so the set-header keeps the existing
+// type-based colour (orange for plain Masterlise, etc).
+function sagaSlug(saga){
+  if(!saga) return '';
+  const s = String(saga).replace(/\?+$/,'').trim();
+  // Order matters only for the most-specific match; sagas below are all
+  // exact-string compared.
+  if(s === 'Namek Saga') return 'namek';
+  if(s === 'Android Saga') return 'android';
+  if(s === 'Buu Saga') return 'buu';
+  if(s === 'Saiyan Saga') return 'saiyan';
+  if(s === 'Tournament of Power Saga') return 'top';
+  if(s === 'Galactic Patrol Saga') return 'galactic';
+  if(s === 'Beerus Saga') return 'beerus';
+  if(s === 'Resurrection F Saga') return 'resf';
+  if(s === 'Universe 6 Saga') return 'u6';
+  if(s === 'Future Saga') return 'future';
+  if(s === 'Movies Saga') return 'movies';
+  if(s === 'Shadow Dragon Saga') return 'shadow';
+  if(s === 'Super 17 Saga') return 'super17';
+  if(s === 'Baby Saga') return 'baby';
+  if(s === 'Black Star Dragon Ball Saga' || s === 'Blackstar Dragon Ball Saga') return 'blackstar';
+  if(s === 'Daima Saga') return 'daima';
+  if(s === 'Super Dragon Ball Heroes Saga') return 'sdbh';
+  if(s === 'Dragon Ball Legends Saga') return 'dbl';
+  return '';
+}
+
+// Fixed JPY -> USD conversion rate used only for ranking-by-value calculations.
+// The on-page price columns still display each marketplace in its native
+// currency (Mercari ¥, eBay $); this constant exists purely so figures whose
+// only price signal is a Mercari JP yen average can be compared against
+// figures with an eBay USD average. Update this single number to refresh the
+// conversion across the whole app.
+const JPY_PER_USD = 158;
+
+// Returns the figure's "value in USD" used for ranking, or null if no price
+// signal exists. Prefers the eBay USD average; falls back to the Mercari JP
+// yen average converted at JPY_PER_USD. The second return value indicates the
+// source ('ebay' | 'mercari' | null) so callers can label or format the value
+// appropriately (e.g. show '$X' vs '~$X (¥Y)').
+// Yen → USD at the same rate the price columns use (the live rate once it
+// has loaded, JPY_PER_USD until then), so a figure never shows one dollar
+// amount in the table and a slightly different one in the Top 10, the
+// "Most valuable" tile or the profile.
+function yenToUsd(yen){
+  let rate = JPY_PER_USD;
+  try{ if(fxRates && fxRates.JPY > 0) rate = fxRates.JPY; }catch(e){ /* rates not set up yet */ }
+  return yen / rate;
+}
+function figureValueUsd(d){
+  if(d && d.ebay)    return {usd: d.ebay,                source: 'ebay'};
+  if(d && d.mercari) return {usd: yenToUsd(d.mercari),   source: 'mercari'};
+  return {usd: null, source: null};
+}
+// What a figure counts for in YOUR collection (power level, collection
+// value, cost to finish a set). Rule agreed 2026-11-29: if a shop has the
+// figure in stock or open for pre-order, it counts at that shop's price;
+// otherwise at the resale price above. Shop prices come from
+// data/retail-prices.json (d.retail). The prices shown in the table are not
+// affected.
+function ownValueUsd(d){
+  const r = d && d.retail;
+  if(r && r.inStock && +r.usd > 0) return {usd: +r.usd, source: 'retail', store: r.store || ''};
+  return figureValueUsd(d);
+}
+
+ 
+// Tag constants for terse override syntax. "?" suffix = uncertain mapping.
+
+ 
+// Helpers for tuple terseness
+
+// ── Grail figures ──────────────────────────────────────────────────────
+// Lookup: data set-name → list of grail prize tokens. Each list entry is
+// either:
+//   • a short letter — "A".."G" or "LOP" — for sets whose prizes follow
+//     the standard "Prize A" / "LOP" naming convention, OR
+//   • a full prize-name string — used for SMSP sets and any other set
+//     whose prize names aren't lettered (e.g. "01 The Brush",
+//     "1.5 Original II"). Full-name entries are matched verbatim.
+// Sources are matched at DATA-build time, so any set name here MUST be
+// exactly the value used in RAW_SETS[i].set (note the two name-variants
+// the user spec used differ from the canonical data names: "Strong Chains"
+// → "Strong Chains!!", and "Dragon Ball vs Omnibus" — the original set
+// with no suffix — → "Dragon Ball VS Omnibus"). Every other entry below
+// matches its data-set name verbatim.
+
+// Resolve a prize-tuple's prize-name string to its short letter token, so
+// it can be looked up against GRAIL_FIGURES. "LOP" passes through; "Prize
+// X" → "X"; anything else (Collab Prize, SMSP themed-version names, etc.)
+// returns null and is therefore handled by the full-name branch below.
+function _grailLetter(prizeName){
+  if(prizeName === 'LOP') return 'LOP';
+  const m = /^Prize ([A-Z])$/.exec(prizeName);
+  return m ? m[1] : null;
+}
+function isGrailFigure(setName, prizeName){
+  const entries = GRAIL_FIGURES[setName];
+  if(!entries) return false;
+  // Direct full-name match — SMSP and other non-lettered sets fall through
+  // to this branch since _grailLetter() returns null for their prize names.
+  if(entries.indexOf(prizeName) !== -1) return true;
+  // Lettered fallback for sets that follow the "Prize X" / "LOP" scheme.
+  const letter = _grailLetter(prizeName);
+  return letter !== null && entries.indexOf(letter) !== -1;
+}
+ 
+
+ 
+// Sort sets chronologically (descending — newest first)
+
+ 
+ 
+// User edits store (Mercari JP / eBay / MSRP overrides — local only)
+const userEdits = {}; // {id: {mercari:'', ebay:'', bbts:''}}
+
+// Build slug → set lookup for hash routing (2.2). Also expose the inverse
+// so we can produce hash URLs from set names.
+function slugifySetName(name){
+  return String(name).toLowerCase()
+    .replace(/[^a-z0-9]+/g,'-')
+    .replace(/^-+|-+$/g,'')
+    .slice(0,80);
+}
+
+// ── State ──────────────────────────────────────────────────────────────
+let sortCol = null;
+let sortDir = 'asc';
+let lopOnly = false;
+let grailOnly = false;
+// Per-set collapse state. Each entry is a set name (matches d.set on a
+// figure). renderTable hides the data rows belonging to a collapsed set
+// and adds a `.collapsed` class to its set-header. Session-only — every
+// page load starts with all sets expanded; collapses are intentionally
+// not persisted to localStorage.
+let collapsedSets = new Set();
+// Drop any prior persisted value left over from a previous version.
+try{ localStorage.removeItem('kuji.collapsedSets.v1'); }catch(e){}
+// 2.1/2.9 View mode — 'all' | 'watchlist' | 'collection' | 'set' (set-detail)
+let viewMode = 'all';
+let activeSet = null;        // when viewMode==='set' this is the set name
+// 1.3 URL-state machinery — set to true while we're WRITING the URL so the
+// hashchange/popstate listener doesn't loop back into another render.
+let suppressUrlSync = false;
+// 2.6 Currency state — selected display currency + last-known fx rates.
+// Mercari (¥) is the canonical secondary-market price, eBay ($) is canonical
+// USD; we convert TO the selected currency on the fly when rendering.
+let displayCurrency = 'USD';
+let fxRates = null;          // {USD:1, JPY:..., EUR:..., GBP:..., AUD:...} (per 1 USD)
+let fxRatesUpdated = null;   // ISO date string when rates were last refreshed
+const FX_CACHE_KEY = 'kuji.fxRates.v1';
+const FX_TTL_MS = 24*60*60*1000;  // refresh once per 24h
+// JPY fallback rate — same JPY_PER_USD constant used elsewhere in the file
+// is the source of truth when the live FX fetch fails.
+const FX_FALLBACK = {USD:1, JPY:JPY_PER_USD, EUR:0.92, GBP:0.78, AUD:1.52};
+
+// 2.1/2.9 Watchlist + Collection — persisted in localStorage as JSON
+// arrays of *stable string keys* (set|prize|character) so the data
+// survives RAW_SETS reorderings and additions across site updates.
+// We keep them as Sets in memory for O(1) lookups, and serialise to
+// arrays of strings before writing back to storage.
+// Deferred legacy migrations. Pre-v2 storage held numeric DATA ids that must
+// be mapped through KEY_BY_ID — but KEY_BY_ID is declared thousands of lines
+// below, so reading it during load threw a ReferenceError that loadFigureSet's
+// own catch swallowed, returning an empty Set and silently wiping the user's
+// saved wishlist/collection. loadFigureSet now records the ids here instead,
+// and _flushPendingIdMigrations() completes the work once KEY_BY_ID exists.
+//
+// This array must be declared ABOVE the loadFigureSet() calls below: `const`
+// is not initialised until its declaration is evaluated, so declaring it next
+// to the function (which hoists) would reintroduce the very same bug.
+const _PENDING_ID_MIGRATIONS = [];
+
+const WATCHLIST_KEY = 'kuji.watchlist.v1';
+const COLLECTION_KEY = 'kuji.collection.v1';
+
+// One-time downgrade from a prior build's "v2" wishlist (which carried
+// priority + target metadata). The priority/target feature was reverted;
+// this preserves any wishlist keys saved during testing by copying them
+// back into the v1 store, unioned with whatever v1 already has, then
+// removes the orphaned v2 key. Self-deletes after running once.
+(function _downgradeV2WatchlistIfPresent(){
+  try{
+    const v2 = localStorage.getItem('kuji.watchlist.v2');
+    if(!v2) return;
+    const arr = JSON.parse(v2);
+    if(!Array.isArray(arr)){ localStorage.removeItem('kuji.watchlist.v2'); return; }
+    const merged = new Set();
+    const v1raw = localStorage.getItem(WATCHLIST_KEY);
+    if(v1raw){
+      try{
+        const v1arr = JSON.parse(v1raw);
+        if(Array.isArray(v1arr)) v1arr.forEach(k => { if(typeof k === 'string') merged.add(k); });
+      }catch(e){}
+    }
+    arr.forEach(e => { if(e && typeof e.key === 'string') merged.add(e.key); });
+    localStorage.setItem(WATCHLIST_KEY, JSON.stringify([...merged]));
+    localStorage.removeItem('kuji.watchlist.v2');
+  }catch(e){}
+})();
+
+const watchlist = loadFigureSet(WATCHLIST_KEY);
+const collection = loadFigureSet(COLLECTION_KEY);
+
+// ── Multi-copy collection counts ──────────────────────────────────────
+// Some collectors own >1 of the same figure (doubles bought for trade,
+// open vs sealed pairs, etc.). `collectionCounts` mirrors `collection`
+// with a per-figure quantity ≥ 1. Any key NOT in this Map but present
+// in `collection` is treated as count 1 — keeps the storage backward-
+// compatible with everyone whose history is "I own each thing once".
+const COLLECTION_COUNTS_KEY = 'kuji.collection.counts.v1';
+const collectionCounts = (() => {
+  try {
+    const raw = localStorage.getItem(COLLECTION_COUNTS_KEY);
+    if (!raw) return new Map();
+    const obj = JSON.parse(raw);
+    if (!obj || typeof obj !== 'object') return new Map();
+    const m = new Map();
+    Object.entries(obj).forEach(([k, v]) => {
+      const n = Math.max(1, Math.floor(+v) || 1);
+      if (typeof k === 'string' && n > 1) m.set(k, n);
+    });
+    return m;
+  } catch (e) { return new Map(); }
+})();
+function saveCollectionCounts() {
+  try {
+    const obj = {};
+    collectionCounts.forEach((n, k) => { if (n > 1) obj[k] = n; });
+    localStorage.setItem(COLLECTION_COUNTS_KEY, JSON.stringify(obj));
+  } catch (e) {}
+}
+function getOwnedCount(key) {
+  if (!collection.has(key)) return 0;
+  return collectionCounts.get(key) || 1;
+}
+function setOwnedCount(key, n) {
+  n = Math.max(0, Math.floor(n) || 0);
+  const wasOwned = collection.has(key);
+  const prevCount = wasOwned ? getOwnedCount(key) : 0;
+  const setName = key.split('|')[0];
+  // Same trigger detection as toggleOwn. Set-completion triggers
+  // fire only on the 0→positive transition; milestone triggers fire
+  // whenever the global figure-count / worth crosses a threshold
+  // (which can happen even on a multi-copy bump like 2 → 5).
+  const beforeSet = (!wasOwned && n > 0 && typeof _ownedInSet === 'function')
+    ? _ownedInSet(setName) : null;
+  const beforeStats = (n > prevCount && typeof _globalCollectionStats === 'function')
+    ? _globalCollectionStats() : null;
+  if (n === 0) {
+    collection.delete(key);
+    collectionCounts.delete(key);
+  } else {
+    collection.add(key);
+    if (n > 1) collectionCounts.set(key, n);
+    else collectionCounts.delete(key);
+  }
+  saveFigureSet(COLLECTION_KEY, collection);
+  saveCollectionCounts();
+  if(beforeSet){
+    const afterSet = _ownedInSet(setName);
+    _checkSetTriggers(setName, beforeSet.count, afterSet.count, afterSet.total);
+  }
+  refreshSetBalls(setName);
+  if(!wasOwned && n > 0) ownFx(DATA.find(d => d.key === key));
+  if(beforeStats){
+    const _afterStats = _globalCollectionStats();
+    _checkRankUp(beforeStats, _afterStats);
+    _checkMilestoneTriggers(beforeStats, _afterStats);
+  }
+}
+
+function loadFigureSet(storeKey){
+  try{
+    const raw = localStorage.getItem(storeKey);
+    if(!raw) return new Set();
+    const arr = JSON.parse(raw);
+    if(!Array.isArray(arr)) return new Set();
+    if(arr.length > 0 && typeof arr[0] === 'number'){
+      // Hand back an empty Set *now* and fill it in place later. Storage is
+      // left untouched until the mapping actually succeeds, so no failure
+      // on this path can destroy saved data.
+      const target = new Set();
+      _PENDING_ID_MIGRATIONS.push({
+        storeKey,
+        ids: arr.filter(n => typeof n === 'number'),
+        target
+      });
+      return target;
+    }
+    return new Set(arr.filter(x => typeof x === 'string'));
+  }catch(e){ return new Set(); }
+}
+
+// Finish any deferred numeric-id migrations. Called once KEY_BY_ID is built.
+// Populates the same Set objects already referenced by `watchlist` and
+// `collection`, then writes storage back — but only if something resolved,
+// so an unrecognised id list is preserved for a future fix rather than lost.
+function _flushPendingIdMigrations(){
+  if(!_PENDING_ID_MIGRATIONS.length) return;
+  _PENDING_ID_MIGRATIONS.forEach(({storeKey, ids, target}) => {
+    try{
+      ids.forEach(n => { const k = KEY_BY_ID[n]; if(k) target.add(k); });
+      if(target.size) saveFigureSet(storeKey, target);
+    }catch(e){}
+  });
+  _PENDING_ID_MIGRATIONS.length = 0;
+}
+function saveFigureSet(storeKey, set){
+  try{ localStorage.setItem(storeKey, JSON.stringify([...set])); }catch(e){}
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────
+function esc(str){
+  if(str===null||str===undefined) return '';
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function priceTier(price){
+  if(!price) return '';
+  if(price>=500) return 'price-tier-hot';
+  if(price>=200) return 'price-tier-high';
+  if(price>=100) return 'price-tier-mid';
+  return 'price-tier-low';
+}
+function mfcUrl(d){
+  if(d.mfcId) return 'https://myfigurecollection.net/item/'+d.mfcId;
+  const q = 'ichiban kuji '+d.set+' '+d.character;
+  return 'https://myfigurecollection.net/browse.v4.php?rootId=21&keywords='+encodeURIComponent(q);
+}
+function mercariJpSearchUrl(d){
+  // Mercari Japan listings are titled in Japanese, so an English-only
+  // query like "ichiban kuji <Set> <Character>" routinely misses
+  // matches. Strategy:
+  //   • If the set carries a Japanese title (setNameJP, scraped from
+  //     MFC's "Original name" field), query that title PLUS the
+  //     character's romaji name. The JP title gives high recall on
+  //     the set; the character name narrows the result to the
+  //     specific figure rather than every prize in the set. The
+  //     scraped JP titles already start with "一番くじ" (or
+  //     "アミューズメント一番くじ" for SMSP sets), so we don't
+  //     prepend our own prefix.
+  //   • Otherwise, fall back to "一番くじ ドラゴンボール <character>"
+  //     so figures whose set still lacks a JP name keep working.
+  // Parenthetical disambiguators on the character name (e.g. "(SS4)")
+  // are stripped before sending — they tend to be MFC-internal and
+  // rarely appear in Mercari listing titles.
+  const character = d.character.replace(/\s*\(.*?\)\s*/g,' ').trim();
+  let q;
+  if(d.setNameJP){
+    q = d.setNameJP + ' ' + character;
+  } else {
+    q = '一番くじ ドラゴンボール ' + character;
+  }
+  return 'https://jp.mercari.com/search/?keyword='+encodeURIComponent(q);
+}
+function ebaySearchUrl(d){
+  // User-spec format: filtered to Sold + Complete listings
+  const q = 'ichiban kuji '+d.set+' '+d.character.replace(/\s*\(.*?\)\s*/g,' ').trim();
+  return 'https://www.ebay.com/sch/i.html?_nkw='+encodeURIComponent(q)+'&LH_Sold=1&LH_Complete=1';
+}
+function buyeeMercariUrl(d){
+  // Buyee proxies Mercari Japan listings for buyers outside of Japan. Use the
+  // same JP-title-when-available strategy as mercariJpSearchUrl so we hit the
+  // same listings, just via Buyee's checkout.
+  const character = d.character.replace(/\s*\(.*?\)\s*/g,' ').trim();
+  const q = d.setNameJP ? (d.setNameJP + ' ' + character)
+                        : ('一番くじ ドラゴンボール ' + character);
+  return 'https://buyee.jp/mercari/search?keyword='+encodeURIComponent(q);
+}
+function mercariUsaSearchUrl(d){
+  // Mercari USA is English-only, so the romanised set name + character works.
+  const q = 'ichiban kuji '+d.set+' '+d.character.replace(/\s*\(.*?\)\s*/g,' ').trim();
+  return 'https://www.mercari.com/search/?keyword='+encodeURIComponent(q);
+}
+
+// ── 2.6 Currency conversion ───────────────────────────────────────────
+// fxRates is per-1-USD: rates.JPY = 157, rates.EUR = 0.92, etc. Mercari
+// values are JPY, eBay values are USD; we go to USD first then to display.
+const CURRENCY_SYMBOLS = {USD:'$', JPY:'¥', EUR:'€', GBP:'£', AUD:'A$'};
+const CURRENCY_DECIMALS = {USD:0, JPY:0, EUR:0, GBP:0, AUD:0};
+// Currencies whose symbol conventionally goes AFTER the number (with a
+// space). EUR is the obvious one — most European locales render
+// "100 €" rather than "€100". USD / JPY / GBP / AUD all keep the
+// symbol on the left ("$100", "¥100", "£100", "A$100").
+const CURRENCY_SYMBOL_AFTER = {EUR: true};
+
+function loadCachedFx(){
+  try{
+    const raw = localStorage.getItem(FX_CACHE_KEY);
+    if(!raw) return null;
+    const obj = JSON.parse(raw);
+    if(!obj || !obj.rates || !obj.fetchedAt) return null;
+    if(Date.now() - obj.fetchedAt > FX_TTL_MS) return null;
+    return obj;
+  }catch(e){ return null; }
+}
+function saveCachedFx(rates){
+  try{
+    localStorage.setItem(FX_CACHE_KEY, JSON.stringify({rates, fetchedAt: Date.now()}));
+  }catch(e){}
+}
+
+// Tries to refresh FX rates from a free public API (no key needed). Falls
+// back silently to FX_FALLBACK constants if the network is offline / API
+// is down. Called once on init and cached for 24h.
+async function refreshFxRates(){
+  // Try cached first
+  const cached = loadCachedFx();
+  if(cached){
+    fxRates = cached.rates;
+    fxRatesUpdated = new Date(cached.fetchedAt).toISOString().slice(0,10);
+    return;
+  }
+  // Default to fallback before the network call so the first paint is
+  // never blocked on the API.
+  fxRates = FX_FALLBACK;
+  try{
+    // open.er-api.com is a free/no-key endpoint backed by the same data
+    // exchangerate-api.com offers. No CORS issues from GitHub Pages.
+    const res = await fetch('https://open.er-api.com/v6/latest/USD');
+    if(!res.ok) throw new Error('fx fetch failed');
+    const data = await res.json();
+    if(data && data.result === 'success' && data.rates){
+      const rates = {};
+      ['USD','JPY','EUR','GBP','AUD'].forEach(c => {
+        rates[c] = data.rates[c] != null ? data.rates[c] : FX_FALLBACK[c];
+      });
+      fxRates = rates;
+      fxRatesUpdated = new Date().toISOString().slice(0,10);
+      saveCachedFx(rates);
+      // Re-render so visible prices reflect the now-live rates.
+      renderTable();
+      renderStats();
+      renderTop10();
+    }
+  }catch(e){
+    // Stick with FX_FALLBACK, but surface in the console so a prolonged
+    // open.er-api.com outage is noticeable rather than silently distorting prices.
+    console.warn('FX rate fetch failed; using fallback rates.', e);
+  }
+}
+
+// Convert a value from `from` currency to the display currency.
+function convertFromTo(value, from, to){
+  if(value == null || isNaN(value)) return null;
+  if(!fxRates) fxRates = FX_FALLBACK;
+  const rates = fxRates;
+  // Convert to USD first (canonical), then to target.
+  const usd = from === 'USD' ? value : value / (rates[from] || 1);
+  if(to === 'USD') return usd;
+  return usd * (rates[to] || 1);
+}
+function formatCurrency(value, currency){
+  if(value == null || !isFinite(value)) return '—';
+  const sym = CURRENCY_SYMBOLS[currency] || '$';
+  const dec = CURRENCY_DECIMALS[currency] || 0;
+  const num = Number(value).toLocaleString(undefined, {minimumFractionDigits:dec, maximumFractionDigits:dec});
+  // Per CURRENCY_SYMBOL_AFTER: EUR renders as "100 €", everything else
+  // sticks the symbol on the left ("$100", "¥100", "£100", "A$100").
+  return CURRENCY_SYMBOL_AFTER[currency] ? num + ' ' + sym : sym + num;
+}
+
+// ── 1.3 URL state persistence ────────────────────────────────────────
+// Round-trips a small subset of UI state (search, filters, sort, view,
+// expanded set) through location.search + location.hash. Reading runs on
+// load and on popstate; writing runs after every filter/sort change.
+const URL_FIELDS = [
+  ['search-input','q'], ['character-input','c'], ['filter-year','y'],
+  ['filter-set','s'], ['filter-type','t'], ['filter-saga','sg'],
+  ['filter-anime','an'],
+  ['min-secondary','minSec'], ['max-secondary','maxSec'],
+  ['min-msrp','minMs'],       ['max-msrp','maxMs'],
+];
+
+function readUrlState(){
+  const params = new URLSearchParams(location.search);
+  URL_FIELDS.forEach(([id, key])=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(params.has(key)) el.value = params.get(key);
+  });
+  if(params.get('lop')==='1'){
+    lopOnly = true;
+    document.getElementById('lop-toggle')?.classList.add('active');
+    document.getElementById('lop-toggle')?.setAttribute('aria-pressed','true');
+  }
+  if(params.get('grail')==='1'){
+    grailOnly = true;
+    document.getElementById('grail-toggle')?.classList.add('active');
+    document.getElementById('grail-toggle')?.setAttribute('aria-pressed','true');
+  }
+  if(params.get('sort')){
+    sortCol = params.get('sort');
+    sortDir = params.get('dir') === 'desc' ? 'desc' : 'asc';
+  }
+  if(params.get('cur')){
+    const c = params.get('cur').toUpperCase();
+    if(CURRENCY_SYMBOLS[c]){
+      displayCurrency = c;
+      const sel = document.getElementById('currency-select');
+      if(sel) sel.value = c;
+    }
+  }
+  // Tab view (?view=watchlist / collection)
+  const v = params.get('view');
+  if(v === 'watchlist' || v === 'collection') {
+    viewMode = v;
+    setActiveTab(v);
+  }
+  // Hash-routed set detail view (#/sets/:slug)
+  applyHashRoute();
+}
+
+function writeUrlState(){
+  if(suppressUrlSync) return;
+  const params = new URLSearchParams();
+  URL_FIELDS.forEach(([id, key])=>{
+    const el = document.getElementById(id);
+    const v = el && el.value ? el.value.trim() : '';
+    if(v) params.set(key, v);
+  });
+  if(lopOnly) params.set('lop','1');
+  if(grailOnly) params.set('grail','1');
+  if(sortCol){ params.set('sort', sortCol); params.set('dir', sortDir); }
+  if(displayCurrency && displayCurrency !== 'USD') params.set('cur', displayCurrency);
+  if(viewMode === 'watchlist' || viewMode === 'collection') params.set('view', viewMode);
+  const qs = params.toString();
+  const newUrl = location.pathname + (qs ? '?'+qs : '') + (location.hash || '');
+  // Only push when something actually changed — avoids cluttering history.
+  if(newUrl !== location.pathname + location.search + location.hash){
+    history.replaceState(null, '', newUrl);
+  }
+}
+
+// ── 2.2 Hash routing for set-detail pages ───────────────────────────
+function applyHashRoute(){
+  const m = /^#\/sets\/([a-z0-9-]+)/i.exec(location.hash || '');
+  if(m){
+    const slug = m[1].toLowerCase();
+    const setName = SET_BY_SLUG[slug];
+    if(setName){
+      activeSet = setName;
+      viewMode = 'set';
+      renderSetDetail(setName);
+      showSetDetailView(true);
+      return;
+    }
+  }
+  // No (or invalid) hash → return to whichever tab is active.
+  showSetDetailView(false);
+  if(viewMode === 'set'){
+    viewMode = 'all';
+    setActiveTab('all');
+  }
+  activeSet = null;
+}
+function showSetDetailView(show){
+  const view = document.getElementById('set-detail-view');
+  const figs = document.getElementById('figures-view');
+  const controls = document.getElementById('controls');
+  if(!view || !figs) return;
+  view.hidden = !show;
+  figs.hidden = show;
+  // Hide the filter strip and the result-info line (which now also
+  // contains the Reset button) when on set-detail — neither applies
+  // to a single-set view. Stats stay visible since they're global.
+  if(controls) controls.style.display = show ? 'none' : '';
+  const infoLine = document.getElementById('result-info-line');
+  if(infoLine) infoLine.style.display = show ? 'none' : '';
+  // Phones: the set page sits below the logo, top 3 and buttons, so jump
+  // straight to it instead of leaving the visitor mid-page.
+  if(show && window.innerWidth <= 700){
+    setTimeout(() => { try{ window.scrollTo({top: view.getBoundingClientRect().top + window.scrollY - 8, behavior: 'auto'}); }catch(e){} }, 120);
+  }
+}
+
+function renderSetDetail(setName){
+  const items = DATA.filter(d => d.set === setName);
+  if(items.length === 0){
+    document.getElementById('set-detail-heading').textContent = setName;
+    document.getElementById('set-detail-meta').textContent = '';
+    document.getElementById('set-detail-stats').innerHTML = '';
+    document.getElementById('set-detail-prizes').innerHTML = '<p style="padding:24px;color:var(--grey);text-align:center">No prize data available for this set.</p>';
+    return;
+  }
+  const first = items[0];
+  document.getElementById('set-detail-heading').textContent = setName;
+  const typeLabel = ({masterlise:'Masterlise','non-masterlise':'Non-Masterlise',smsp:'SMSP','40th':'40th Anniversary'})[first.type] || first.type;
+  document.getElementById('set-detail-meta').innerHTML =
+    `${esc(typeLabel)} · ${esc(first.dateStr)} · ${items.length} prize${items.length!==1?'s':''}`;
+
+  // EV-per-ticket math (audit item 2.3 hook): sum all known secondary-market
+  // values, divided by prize count, in the user's display currency.
+  // Uses Mercari → JPY → display, eBay → USD → display, prefers eBay when both.
+  let totalSecondary = 0, totalSamples = 0, totalMsrp = 0, msrpSamples = 0;
+  items.forEach(d => {
+    const valUsd = (d.ebay != null) ? d.ebay
+                 : (d.mercari != null) ? yenToUsd(d.mercari)
+                 : null;
+    if(valUsd != null){ totalSecondary += valUsd; totalSamples++; }
+    if(d.bbts != null){ totalMsrp += d.bbts; msrpSamples++; }
+  });
+  const avgSecondary = totalSamples ? totalSecondary / totalSamples : null;
+  const avgMsrp = msrpSamples ? totalMsrp / msrpSamples : null;
+  // EV per ticket = expected payout per pull, *if* you got a uniformly random
+  // prize out of this set's prize pool. This is a first-order approximation;
+  // real Kuji odds usually have weighted prize tiers — this is NOT a betting
+  // recommendation, just a reference number. Currency-converted on display.
+  const evPerTicketUsd = totalSamples ? (totalSecondary / items.length) : null;
+  const ratio = (evPerTicketUsd != null && avgMsrp != null && avgMsrp > 0)
+    ? (evPerTicketUsd / avgMsrp) : null;
+
+  const fmt = (usd) => usd == null ? '—' : formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency);
+  const stats = [
+    {label:'Prizes', value: items.length, sub:''},
+    {label:'Avg Secondary', value: fmt(avgSecondary), sub:`${totalSamples} sampled`},
+    {label:'Avg MSRP', value: fmt(avgMsrp), sub:`${msrpSamples} known`},
+    {label:'EV / Ticket', value: fmt(evPerTicketUsd), sub: ratio != null ? (ratio>=1?'≥':'<')+' break-even' : 'reference only',
+     extra: ratio != null && ratio>=1 ? 'ev-positive' : (ratio != null ? 'ev-negative' : '')},
+  ];
+  document.getElementById('set-detail-stats').innerHTML = stats.map(s =>
+    `<div class="set-stat ${s.extra||''}">
+       <div class="ss-label">${s.label}</div>
+       <div class="ss-value">${s.value}</div>
+       <div class="ss-sub">${s.sub}</div>
+     </div>`).join('');
+
+  // Prize list — re-uses the figure-card markup so we don't ship a third
+  // layout. Set-detail is mobile-friendly by default.
+  document.getElementById('set-detail-prizes').innerHTML = items.map(d => buildFigureCard(d, /*hideSet=*/true)).join('');
+  // Wire up newly-rendered card actions.
+  bindCardActions(document.getElementById('set-detail-prizes'));
+}
+
+// ── 2.1 / 2.9 Watchlist + Collection helpers ────────────────────────
+// All callers pass the figure's numeric `id` (used in data-fig-id on
+// rows/cards/lightbox buttons). We resolve that to the stable storage
+// key via KEY_BY_ID so the in-memory Set + localStorage payload are
+// always keyed consistently.
+function isWatching(id){
+  const k = KEY_BY_ID[+id]; return !!k && watchlist.has(k);
+}
+function isOwned(id){
+  const k = KEY_BY_ID[+id]; return !!k && collection.has(k);
+}
+function toggleWatch(id){
+  const k = KEY_BY_ID[+id]; if(!k) return;
+  if(watchlist.has(k)) watchlist.delete(k); else { watchlist.add(k); radarPing(); }
+  saveFigureSet(WATCHLIST_KEY, watchlist);
+  updateViewCounts();
+}
+function toggleOwn(id){
+  const k = KEY_BY_ID[+id]; if(!k) return;
+  const wasOwned = collection.has(k);
+  const setName = k.split('|')[0];
+  // Snapshot BEFORE the mutation: per-set counts (for one-away /
+  // complete triggers) AND global stats (for milestone triggers).
+  const beforeSet = wasOwned ? null : _ownedInSet(setName);
+  const beforeStats = wasOwned ? null : _globalCollectionStats();
+  if(wasOwned) {
+    // Fully remove — drop count too so the next "Own" click starts at 1.
+    collection.delete(k);
+    collectionCounts.delete(k);
+  } else {
+    collection.add(k);
+  }
+  saveFigureSet(COLLECTION_KEY, collection);
+  saveCollectionCounts();
+  updateViewCounts();
+  // Chunk 2: set completion progress depends on the collection.
+  if(typeof renderSetCompletion === 'function') renderSetCompletion();
+  // Achievement triggers — only fire on increment direction so the
+  // toasts never play when the user un-toggles a figure.
+  if(!wasOwned && beforeSet){
+    const afterSet = _ownedInSet(setName);
+    _checkSetTriggers(setName, beforeSet.count, afterSet.count, afterSet.total);
+  }
+  if(!wasOwned && beforeStats){
+    const afterStats = _globalCollectionStats();
+    _checkMilestoneTriggers(beforeStats, afterStats);
+    _checkRankUp(beforeStats, afterStats);
+  }
+  refreshSetBalls(setName);
+  if(!wasOwned) ownFx(DATA.find(d => d.key === k));
+}
+
+// Set-completion achievement helpers — used by toggleOwn() and
+// setOwnedCount() to detect when the user crosses N-1 / N thresholds
+// in any single set and to fire the matching toast.
+// ── Shenron is summoned ──────────────────────────────────────────────────
+// Two halves, joined (2026-11-29):
+//  1. The opening, the way the show does it: the page goes dark from the top
+//     with clouds and lightning, a pillar of light erupts, and the camera
+//     travels up the dragon's body to his head in one continuous move over
+//     the tall painting the anime pans across (img/shenron-rise.jpg). All
+//     CSS, on #shenron-sky.
+//  2. Then the twenty-frame anime shot (img/shenron-01…20.jpg) takes over
+//     from the burst of light: the dragon uncoils frame by frame, each frame
+//     smearing into the next while the camera keeps moving, he holds (alive,
+//     two frames cross-fading) while the message is up, and he lunges at the
+//     camera into a white-out. On #shenron-summon.
+// Click, tap or Esc skips it. Resolves true when it played, false when it
+// was skipped up front (reduced motion, pictures failed to load).
+const SHENRON_FILE = n => 'img/shenron-' + String(n).padStart(2, '0') + '.jpg';
+// file numbers in playing order: 1 = the seven balls, then S1…S19 of the shot
+const SHENRON_ORDER = [1, 2, 3, 11, 4, 12, 5, 13, 6, 14, 7, 15, 8, 16, 9, 17, 10, 18, 19, 20];
+let _shenronBusy = false;
+function summonShenron(title, sub){
+  return new Promise(resolve => {
+    if(_shenronBusy || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return resolve(false);
+    _shenronBusy = true;
+    const imgs = SHENRON_ORDER.map(n => { const im = new Image(); im.decoding = 'async'; im.src = SHENRON_FILE(n); return im; });
+    const rise = new Image(); rise.decoding = 'async'; rise.src = 'img/shenron-rise.jpg';
+    const ready = Promise.all(imgs.concat(rise).map(im => im.decode ? im.decode().catch(() => { throw 0; }) : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })));
+    const giveUp = new Promise((_, no) => setTimeout(no, 6000));
+    Promise.race([ready, giveUp]).then(() => {
+      // ── first half: sky, pillar of light, the climb up the painting ──
+      const sky = document.createElement('div');
+      sky.id = 'shenron-sky';
+      sky.setAttribute('role', 'status');
+      sky.innerHTML = '<div class="sz-dark"></div><div class="sz-clouds"></div>'
+        + '<div class="sz-rise"><img src="img/shenron-rise.jpg" alt=""><div class="sz-glow"></div></div>'
+        + '<div class="sz-beam"></div><div class="sz-bolt"></div><div class="sz-skip">Tap to skip</div>';
+      document.body.appendChild(sky);
+      // ── second half, built now and kept invisible until its cue ──
+      const ov = document.createElement('div');
+      ov.id = 'shenron-summon';
+      ov.innerHTML = '<div class="ss-cam"><div class="ss-stage">'
+        + imgs.map((im, i) => '<img class="ss-f" data-i="' + i + '" src="' + im.src + '" alt=""/>').join('')
+        + '</div></div>'
+        + '<i class="ss-rays"></i>'
+        + '<svg class="ss-bolts" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><polyline/><polyline/><polyline/></svg>'
+        + '<i class="ss-embers">' + Array.from({length: 18}, (_, i) => '<b style="left:' + (4 + i * 5.4 + Math.random() * 3).toFixed(1) + '%;animation-delay:' + (-Math.random() * 4).toFixed(2) + 's;animation-duration:' + (3 + Math.random() * 3).toFixed(2) + 's"></b>').join('') + '</i>'
+        + '<i class="ss-vig"></i><i class="ss-flash"></i>'
+        + '<div class="ss-text"><b>' + esc(title) + '</b><span>' + esc(sub || '') + '</span></div>'
+        + '<small class="ss-skip">Tap to skip</small>';
+      ov.style.pointerEvents = 'none';
+      document.body.appendChild(ov);
+      const frames = [...ov.querySelectorAll('.ss-f')], flash = ov.querySelector('.ss-flash'), bolts = ov.querySelectorAll('.ss-bolts polyline');
+      const timers = []; let z = 1, cur = -1, loop = 0, over = false;
+      // bring frame i in on top of whatever is showing; drop the one two back
+      const show = (i, slow) => {
+        const f = frames[i]; if(!f) return;
+        f.style.zIndex = ++z;
+        f.classList.remove('on', 'slow'); void f.offsetWidth;
+        f.classList.add('on'); if(slow) f.classList.add('slow');
+        const prev = cur; cur = i;
+        // a frame is only dropped once the one above it has finished fading in
+        const myZ = z;
+        setTimeout(() => { frames.forEach(g => { if(g !== f && (+g.style.zIndex || 0) < myZ) g.classList.remove('on', 'slow'); }); }, slow ? 830 : 360);
+      };
+      const bolt = strong => {
+        bolts.forEach(pl => {
+          let x = 80 + Math.random() * 840, y = -10, pts = [];
+          for(let k = 0; k < 8; k++){ pts.push(x.toFixed(0) + ',' + y.toFixed(0)); x += (Math.random() - .5) * 150; y += 40 + Math.random() * 60; }
+          pl.setAttribute('points', pts.join(' '));
+          pl.style.opacity = Math.random() > .3 ? 1 : 0;
+        });
+        setTimeout(() => bolts.forEach(pl => { pl.style.opacity = 0; }), 120);
+      };
+      const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+      const finish = () => {
+        if(over) return; over = true;
+        timers.forEach(clearTimeout); clearInterval(loop);
+        ov.classList.add('out'); sky.classList.add('out');
+        document.removeEventListener('keydown', onKey, true);
+        setTimeout(() => { ov.remove(); sky.remove(); _shenronBusy = false; resolve(true); }, 720);
+      };
+      const onKey = e => { if(e.key === 'Escape'){ e.stopPropagation(); finish(); } };
+      sky.addEventListener('click', finish);
+      ov.addEventListener('click', finish);
+      document.addEventListener('keydown', onKey, true);
+      // The climb reaches his head at about 5.1 s; the anime shot takes over there.
+      const T = 5100;
+      at(T, () => { ov.style.pointerEvents = ''; ov.classList.add('in', 'p-burst'); show(1); });
+      at(T + 230, () => show(2));
+      at(T + 1100, () => sky.remove());
+      // the dragon uncoils: S3 … S14, one every 150 ms, each blending into
+      // the next while the camera eases back
+      at(T + 450, () => { ov.classList.remove('p-burst'); ov.classList.add('p-rise'); });
+      for(let k = 0; k < 12; k++) at(T + 450 + k * 150, () => show(3 + k));
+      at(T + 1300, () => bolt(false));
+      // he is out: hold, alive (S15 ⇄ S16), message lands
+      at(T + 2250, () => {
+        ov.classList.remove('p-rise'); ov.classList.add('p-hold'); show(15, true);
+        let flip = 0;
+        loop = setInterval(() => { flip ^= 1; show(flip ? 16 : 15, true); if(Math.random() > .7) bolt(false); }, 1100);
+      });
+      // he dips his head and comes toward the camera as the picture fades away
+      at(T + 5300, () => { clearInterval(loop); ov.classList.remove('p-hold'); ov.classList.add('p-lunge'); show(17, true); });
+      at(T + 5650, () => show(18, true));
+      at(T + 6000, () => show(19, true));
+      at(T + 6250, finish);
+    }).catch(() => { _shenronBusy = false; resolve(false); });
+  });
+}
+function _ownedInSet(setName){
+  let count = 0, total = 0;
+  for(const d of DATA){
+    if(d.set !== setName) continue;
+    total++;
+    if(collection.has(d.key)) count++;
+  }
+  return {count, total};
+}
+function _checkSetTriggers(setName, prev, now, total){
+  if(total < 2) return; // single-figure sets can't have a one-away state
+  if(prev === total - 2 && now === total - 1){
+    window.showAchievement && window.showAchievement({
+      title: 'Almost there!',
+      sub: `1 figure to complete ${setName}`,
+      art: 'img/art-reaching-for-grail.jpg',
+    });
+  } else if(prev === total - 1 && now === total){
+    const toast = () => window.showAchievement && window.showAchievement({
+      title: 'Set complete!',
+      sub: `${setName} — every figure collected`,
+      art: 'img/art-goku-f1-victory.jpg',
+    });
+    // The dragon is summoned first; the usual toast follows (or stands in
+    // for it when motion is reduced or the frames could not be loaded).
+    window._fxChain = (window._fxChain || Promise.resolve()).then(() => summonShenron('Set complete!', setName)).then(() => { toast(); });
+  }
+}
+
+// ── Milestone achievement triggers ───────────────────────────────────
+// T3 — figure-count milestones (10/25/50/100 figures owned).
+// T5 — collection-value milestones ($500/$1k/$5k total worth in USD).
+//
+// Each milestone fires AT MOST ONCE per browser (persisted to
+// localStorage under kuji.achievements.fired.v1). Threshold checks
+// run on every increment-direction collection mutation. Value
+// thresholds are compared in USD (canonical) so currency switches
+// don't accidentally re-fire.
+
+const ACHIEVEMENTS_KEY = 'kuji.achievements.fired.v1';
+const FIG_MILESTONES = [
+  // Each tier gets its own art (no longer shares a single image).
+  // Drawn from the existing achievement-art bucket as a temporary
+  // placeholder until purpose-made art is provided.
+  { n: 10,  title: '10 figures collected!',  sub: "You're on your way.",       art: 'img/art-bulma-nimbus.jpg' },
+  { n: 25,  title: '25 figures collected!',  sub: 'A real shelf now.',          art: 'img/art-z-trio-sunburst.jpg' },
+  { n: 50,  title: '50 figures!',            sub: 'Halfway to a hundred.',      art: 'img/art-reaching-for-grail.jpg' },
+  { n: 100, title: '100 figures!',           sub: 'Genuine collector territory.', art: 'img/art-dragon-ride.jpg' },
+];
+const WORTH_MILESTONES = [
+  { n: 500,   title: '$500 collection!',    sub: 'Real value on the shelf.' },
+  { n: 1000,  title: '$1,000 collection!',  sub: "You're stacking grails." },
+  { n: 5000,  title: '$5,000 collection!',  sub: 'Serious dragon-ball hunter.' },
+  { n: 10000, title: '$10,000 collection!', sub: 'Eternal Dragon territory.', art: 'img/art-dragon-ride.jpg' },
+];
+
+function _loadFiredMilestones(){
+  try{
+    return JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY) || '{}') || {};
+  }catch{ return {}; }
+}
+function _markMilestoneFired(id){
+  try{
+    const fired = _loadFiredMilestones();
+    fired[id] = new Date().toISOString();
+    localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify(fired));
+  }catch{}
+}
+function _globalCollectionStats(){
+  let figs = 0, worthUsd = 0;
+  for(const d of DATA){
+    if(!collection.has(d.key)) continue;
+    const n = getOwnedCount(d.key);
+    figs += n;
+    const v = ownValueUsd(d);
+    if(v && v.usd) worthUsd += v.usd * n;
+  }
+  return { figs, worthUsd };
+}
+function _checkMilestoneTriggers(prev, now){
+  if(!window.showAchievement) return;
+  const fired = _loadFiredMilestones();
+  // Figure-count milestones — fire when threshold first crossed
+  // (prev < n && now >= n) and not previously marked.
+  for(const m of FIG_MILESTONES){
+    const id = `figs-${m.n}`;
+    if(prev.figs < m.n && now.figs >= m.n && !fired[id]){
+      _markMilestoneFired(id);
+      window.showAchievement({
+        title: m.title, sub: m.sub,
+        // Honour per-entry art override (same pattern as WORTH below);
+        // fall back to the original shared bulma-nimbus if a tier
+        // forgets to set its own.
+        art: m.art || 'img/art-bulma-nimbus.jpg',
+      });
+    }
+  }
+  // Worth milestones — same pattern, USD canonical. Each entry may
+  // carry its own `art` override; falls back to the shared sunburst
+  // art for the original tiers.
+  for(const m of WORTH_MILESTONES){
+    const id = `worth-${m.n}`;
+    if(prev.worthUsd < m.n && now.worthUsd >= m.n && !fired[id]){
+      _markMilestoneFired(id);
+      window.showAchievement({
+        title: m.title, sub: m.sub,
+        art: m.art || 'img/art-z-trio-sunburst.jpg',
+      });
+    }
+  }
+}
+
+// Delegated handler for the multi-copy +/- buttons. Lives at body
+// scope so it survives every renderTable / renderMobileCards /
+// openLightbox pass without per-call rebinding. Click on +/- adjusts
+// the count for the given figure id; if the user owns 0 the cluster
+// is hidden anyway so + is unreachable until they tap "Own".
+document.body.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.own-plus, .own-minus');
+  if(!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const id = +btn.dataset.figId;
+  const k = KEY_BY_ID[id]; if(!k) return;
+  const current = getOwnedCount(k);
+  if(btn.classList.contains('own-plus')){
+    // First click on + when count is 0 should also mark the figure as
+    // owned (some users may discover + without first toggling Own).
+    if(current === 0) setOwnedCount(k, 1);
+    else setOwnedCount(k, current + 1);
+  } else {
+    // Minus only fires when count ≥ 2 (button is hidden otherwise),
+    // so decrement is safe. Floors at 1 — to fully remove the figure,
+    // the user toggles the Own button.
+    if(current <= 1) return;
+    setOwnedCount(k, current - 1);
+  }
+  updateViewCounts();
+  if(typeof renderSetCompletion === 'function') renderSetCompletion();
+  refreshOwnExtras(id);
+});
+
+// ── Multi-copy controls ─────────────────────────────────────────────
+// Renders a tiny `+` / count-badge / `-` cluster that lives next to
+// the Own button. When the user owns exactly one (the default), only
+// a faint `+` shows so the UI stays uncluttered. When they own 2+,
+// the count appears as a chip and the `-` button shows.
+function ownershipExtrasHtml(id){
+  const k = KEY_BY_ID[+id];
+  const n = k ? getOwnedCount(k) : 0;
+  const ownedClass = n > 0 ? 'is-owned-extras' : '';
+  const countLabel = n >= 2 ? ('×' + n) : '';
+  const showMinus = n >= 2;
+  return (
+    '<span class="own-extras ' + ownedClass + '" data-fig-id="' + id + '">'
+  +   '<button type="button" class="own-minus" data-act="dec" data-fig-id="' + id + '"'
+  +     (showMinus ? '' : ' hidden') + ' aria-label="Owned one fewer">−</button>'
+  +   '<span class="own-count"' + (countLabel ? '' : ' hidden') + '>' + countLabel + '</span>'
+  +   '<button type="button" class="own-plus" data-act="inc" data-fig-id="' + id + '" aria-label="Owned one more">+</button>'
+  + '</span>'
+  );
+}
+// Called after any +/- click: refreshes every .own-extras for this id
+// and updates the dependent surfaces (Collection Value, Set Completion).
+function refreshOwnExtras(id){
+  const k = KEY_BY_ID[+id]; if(!k) return;
+  const n = getOwnedCount(k);
+  document.querySelectorAll('.own-extras[data-fig-id="' + id + '"]').forEach(node => {
+    node.classList.toggle('is-owned-extras', n > 0);
+    const minus = node.querySelector('.own-minus');
+    const count = node.querySelector('.own-count');
+    if (minus) minus.hidden = (n < 2);
+    if (count) {
+      if (n >= 2) { count.hidden = false; count.textContent = '×' + n; }
+      else { count.hidden = true; count.textContent = ''; }
+    }
+  });
+}
+function updateViewCounts(){
+  // Wishlist and Collection counts were removed from the view tabs to
+  // make room for the radar + dragon-ball icons. Only the "All" count
+  // remains.
+  document.getElementById('count-all').textContent = DATA.length.toLocaleString();
+}
+function setActiveTab(name){
+  document.querySelectorAll('.view-tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.view === name));
+}
+
+// ── Backup: export + import the user's Wishlist / Collection ────────
+// Format is a small JSON object with stable string keys (the same
+// "set|prize|character" form used in localStorage), versioned for
+// future migrations. Import is a UNION merge — saved figures from the
+// imported file are added on top of whatever's already in this
+// browser. To replace instead of merge, the user can clear site data
+// for this origin first, then import. Re-importing the same file is
+// a no-op since localStorage already has those keys.
+const BACKUP_VERSION = 1;
+function exportBackupData(){
+  const payload = {
+    version: BACKUP_VERSION,
+    source: 'Ichiban Kuji Scouter',
+    exportedAt: new Date().toISOString(),
+    watchlist: [...watchlist],
+    collection: [...collection],
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kuji-scouter-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportCollectionCsv(){
+  // Spreadsheet-friendly snapshot of the user's Wishlist + Collection.
+  // Unlike the JSON backup, this is one-way: it's meant for
+  // import into Sheets / Excel / Numbers, not for re-import here.
+  const rows = [];
+  const seen = new Set();
+  const push = (d, status) => {
+    if(!d) return;
+    const k = d.key + '|' + status;
+    if(seen.has(k)) return;
+    seen.add(k);
+    const owned = (collectionCounts && typeof collectionCounts.get === 'function')
+      ? (collectionCounts.get(d.key) || (collection.has(d.key) ? 1 : 0))
+      : (collection.has(d.key) ? 1 : 0);
+    rows.push([
+      status,
+      owned,
+      d.set || '',
+      d.prize || '',
+      d.character || '',
+      d.saga || '',
+      d.anime || '',
+      d.year || '',
+      d.bbts == null ? '' : d.bbts,         // MSRP list price (USD)
+      d.mercari == null ? '' : d.mercari,   // Mercari Japan 3-mo avg (JPY)
+      d.ebay == null ? '' : d.ebay,         // eBay 3-mo avg sold (USD)
+      d.id != null ? d.id : '',
+    ]);
+  };
+  // Order: Owned first, then Wishlist, so the spreadsheet reads as
+  // "what I have" → "what I want".
+  collection.forEach(key => push(DATA.find(x => x.key === key), 'Owned'));
+  watchlist.forEach(key => push(DATA.find(x => x.key === key), 'Wishlist'));
+
+  const header = ['Status','Owned Qty','Set','Prize','Character','Saga','Anime','Year','MSRP (USD)','Mercari avg (JPY)','eBay avg (USD)','ID'];
+  const escape = v => {
+    const s = String(v ?? '');
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s;
+  };
+  // BOM keeps Excel from mangling non-ASCII characters in titles.
+  const csv = '﻿' + [header, ...rows].map(r => r.map(escape).join(',')).join('\r\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kuji-scouter-collection-' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function importBackupData(file){
+  if(!file) return;
+  // Chunk 2: defensive 1 MB cap so an oversized JSON can't freeze the tab.
+  if(file.size > 1_000_000){
+    alert('Backup file is too large (>1 MB). Try again with the file you exported from this site.');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onerror = () => alert('Could not read that file. Try again, or pick a different backup.');
+  reader.onload = e => {
+    let obj;
+    try { obj = JSON.parse(e.target.result); }
+    catch(err){ alert('Import failed — that file is not valid JSON.'); return; }
+    if(!obj || obj.version !== BACKUP_VERSION){
+      alert('Import failed — backup-file format not recognised. Expected version ' + BACKUP_VERSION + '.');
+      return;
+    }
+    const wlAdd  = (Array.isArray(obj.watchlist)  ? obj.watchlist  : []).filter(k => typeof k === 'string');
+    const colAdd = (Array.isArray(obj.collection) ? obj.collection : []).filter(k => typeof k === 'string');
+    let wlNew = 0, colNew = 0;
+    wlAdd.forEach(k => { if(!watchlist.has(k))  { watchlist.add(k);  wlNew++;  } });
+    colAdd.forEach(k => { if(!collection.has(k)){ collection.add(k); colNew++; } });
+    saveFigureSet(WATCHLIST_KEY, watchlist);
+    saveFigureSet(COLLECTION_KEY, collection);
+    updateViewCounts();
+    renderTable();
+    if(typeof renderSetCompletion === 'function') renderSetCompletion();
+    alert('Imported successfully — added ' + wlNew + ' to Wishlist and ' + colNew + ' to Collection. (Items already saved on this browser were left alone.)');
+  };
+  reader.readAsText(file);
+}
+
+// Format an ISO date (YYYY-MM-DD) as a short, locale-aware label, e.g.
+// "Nov 3, 2025". Returns null for falsy/invalid inputs so callers can
+// fall back to the neutral state.
+function formatUpdatedDate(iso){
+  if(!iso) return null;
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return null;
+  return d.toLocaleDateString('en-US', {year:'numeric', month:'short', day:'numeric'});
+}
+ 
+// Trend direction for one marketplace ('ebay' or 'mercari'): 'up', 'down'
+// or 'neutral'. Uses the same confirmed brand-new sales as the price and
+// the chart: the median of the last 90 days against the median of the 90
+// days before. Medians rather than means because the data is sparse and
+// one outlier in a small sample would otherwise flip the arrow.
+// (Windows and thresholds live with salesTrend(), further down.)
+function computeTrend(d, market){
+  const tr = salesTrend(d, market);
+  return !tr || tr.dir === 'flat' ? 'neutral' : tr.dir;
+}
+ 
+// HTML for the directional arrow that sits immediately to the LEFT of the
+// price. Always rendered (even in the neutral case) so columns stay
+// aligned across the whole table.
+function trendArrowHtml(d, market){
+  const t = computeTrend(d, market);
+  if(t === 'up')   return '<span class="price-trend price-trend-up"   aria-label="trending up"  title="Typical price over the last 3 months is higher than in the 3 months before">▲</span>';
+  if(t === 'down') return '<span class="price-trend price-trend-down" aria-label="trending down" title="Typical price over the last 3 months is lower than in the 3 months before">▼</span>';
+  return             '<span class="price-trend price-trend-neutral" aria-label="no clear trend" title="Steady, or not enough recent sales to call a trend">—</span>';
+}
+ 
+// Caption under the eBay price. Figures priced from confirmed-new sales
+// (d.ebayStats, set when data/ebay-prices.json is merged) say so and show
+// how many sales and the low-high range; fewer than 3 sales gets a
+// "Low confidence" tag. Everything else keeps the older caption.
+function priceStatsNoteHtml(st, fromCurrency, fallbackLabel){
+  if(!st) return `<span class="price-avg-note">${fallbackLabel}</span>`;
+  const money = v => formatCurrency(convertFromTo(v, fromCurrency, displayCurrency), displayCurrency);
+  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
+  const range = st.n > 1 && st.hi > st.lo ? ` · ${esc(money(st.lo))}–${esc(money(st.hi))}` : '';
+  const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
+  return `<span class="price-avg-note">Typical new · ${span}</span>`
+       + `<span class="price-updated-note">${st.n} new sale${st.n === 1 ? '' : 's'}${range}</span>${low}`;
+}
+// Phone-card version of the caption: sale count and window on one short
+// line, plus the same "Low confidence" tag the table shows.
+function cardStatsNoteHtml(st){
+  if(!st) return '';
+  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'in 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
+  const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
+  return `<span class="fc-note">${st.n} sale${st.n === 1 ? '' : 's'} · ${span}</span>${low}`;
+}
+function ebayStatsNoteHtml(d){
+  return priceStatsNoteHtml(d && d.ebayStats, 'USD', 'Last 3-mo avg (eBay)');
+}
+function mercariStatsNoteHtml(d){
+  return priceStatsNoteHtml(d && d.mercariStats, 'JPY', 'Last 3-mo avg (Mercari JP)');
+}
+
+// HTML for the "Last updated: …" line that sits below the existing
+// "Last 3-mo avg" label. Falls back to a neutral em-dash when no
+// timestamp is recorded for that figure-site.
+function updatedNoteHtml(iso){
+  const label = formatUpdatedDate(iso);
+  return label
+    ? `<span class="price-updated-note">Last updated: ${label}</span>`
+    : `<span class="price-updated-note price-updated-none">Last updated: —</span>`;
+}
+ 
+// ── Stats ──────────────────────────────────────────────────────────────
+// Tick a number up (or down) to its new value instead of swapping it.
+// `text` is the finished label ("408", "~$1,912"); only its number part
+// moves, the rest stays put. Calling it again with the same text does
+// nothing, so re-renders never restart the count; a new value counts on
+// from whatever is showing. Reduced-motion visitors get the value at once.
+function countUpText(el, text, ms){
+  if(!el) return;
+  text = String(text);
+  if(el.dataset.countFinal === text) return;
+  el.dataset.countFinal = text;
+  if(el._countRaf){ cancelAnimationFrame(el._countRaf); el._countRaf = 0; }
+  const m = text.match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!m || still || document.hidden){ el.textContent = text; el._countShown = m ? parseFloat(m[2].replace(/,/g, '')) : 0; return; }
+  const to = parseFloat(m[2].replace(/,/g, ''));
+  const from = typeof el._countShown === 'number' ? el._countShown : 0;
+  const dec = (m[2].split('.')[1] || '').length;
+  const grouped = m[2].indexOf(',') !== -1;
+  const dur = ms || 900, t0 = performance.now();
+  const fmt = v => grouped ? v.toLocaleString('en-US', {minimumFractionDigits: dec, maximumFractionDigits: dec}) : v.toFixed(dec);
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    const v = from + (to - from) * e;
+    el._countShown = v;
+    if(k < 1){ el.textContent = m[1] + fmt(v) + m[3]; el._countRaf = requestAnimationFrame(step); }
+    else { el.textContent = text; el._countShown = to; el._countRaf = 0; }
+  };
+  el._countRaf = requestAnimationFrame(step);
+}
+// The three most valuable figures, shown as picture tiles where the four
+// stat tiles used to be. The tiles are rebuilt only when the top three
+// change; a price or currency change just ticks the number.
+function renderTop3Tiles(ranked){
+  const host = document.getElementById('top3-tiles');
+  if(!host) return;
+  const ids = ranked.map(x => x.d.id).join(',');
+  if(host.dataset.ids !== ids){
+    host.dataset.ids = ids;
+    const LABELS = ['Most valuable', 'Second', 'Third'];
+    host.innerHTML = ranked.map((x, i) => {
+      const d = x.d, img = d.dbKujiImg || d.setImg || '';
+      return '<button type="button" class="top3-tile top3-r' + (i + 1) + '" data-fig-id="' + d.id + '">'
+        + '<span class="top3-rank">#' + (i + 1) + '</span>'
+        + '<span class="top3-pic">' + (img ? '<img decoding="async" src="' + esc(img) + '" alt="" onerror="this.style.display=\'none\'"/>' : '') + '</span>'
+        + '<span class="top3-text">'
+        +   '<span class="top3-label">' + LABELS[i] + '</span>'
+        +   '<span class="top3-name">' + (d.isGrail ? GRAIL_MARK_HTML : '') + esc(d.character) + '</span>'
+        +   '<span class="top3-meta">' + esc(d.set) + ' · ' + esc(d.prize) + '</span>'
+        +   '<span class="top3-price"></span>'
+        +   '<span class="top3-basis"></span>'
+        + '</span></button>';
+    }).join('');
+    if(!host._wired){
+      host._wired = true;
+      host.addEventListener('click', e => {
+        const t = e.target.closest('.top3-tile');
+        if(t) openFigure(t.dataset.figId);
+      });
+    }
+  }
+  ranked.forEach((x, i) => {
+    const tile = host.children[i];
+    if(!tile) return;
+    const d = x.d;
+    const display = (x.source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(x.usd, 'USD', displayCurrency), displayCurrency);
+    const st = x.source === 'ebay' ? d.ebayStats : d.mercariStats;
+    const where = x.source === 'ebay' ? 'eBay' : 'Mercari JP, converted';
+    const basis = st ? where + ' · ' + st.n + ' new sale' + (st.n === 1 ? '' : 's') + (st.low ? ' · low confidence' : '') : where + ' · older average';
+    countUpText(tile.querySelector('.top3-price'), display);
+    tile.querySelector('.top3-basis').textContent = basis;
+    tile.setAttribute('aria-label', 'Number ' + (i + 1) + ' most valuable: ' + d.character + ', ' + display + '. Open details');
+  });
+}
+function renderStats(){
+  const sets = new Set(DATA.map(d=>d.set));
+  const total = DATA.length;
+  // Rank by value-in-USD so figures with only a Mercari JP price are eligible.
+  // figureValueUsd() returns {usd, source}: 'ebay' for native USD, 'mercari'
+  // for converted yen, null when neither marketplace has a price.
+  const ranked = DATA
+    .map(d => { const v = figureValueUsd(d); return v.usd === null ? null : {d, usd: v.usd, source: v.source}; })
+    .filter(Boolean)
+    .sort((x, y) => y.usd - x.usd)
+    .slice(0, 3);
+  renderTop3Tiles(ranked);
+  countUpText(document.getElementById('stat-sets'), sets.size);
+  countUpText(document.getElementById('stat-figs'), total);
+  // "prices checked": the most recent refresh date on any figure.
+  let checked = '';
+  DATA.forEach(d => { [d.ebayUpdated, d.mercariUpdated].forEach(v => { if(typeof v === 'string' && v > checked) checked = v; }); });
+  const chkWrap = document.getElementById('stat-checked-wrap'), chk = document.getElementById('stat-checked');
+  if(chkWrap && chk && /^\d{4}-\d{2}-\d{2}/.test(checked)){
+    chk.textContent = new Date(checked.slice(0, 10) + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'});
+    chkWrap.hidden = false;
+  }
+  // Total Grails — count of figures matching the GRAIL_FIGURES table.
+  // Computed off the static dataset (not the filtered view) so the card
+  // stays a stable "this many grails exist" headline rather than fluctuating
+  // with whatever filter the user currently has on.
+  const grailCount = DATA.reduce((n,d)=>n + (d.isGrail?1:0), 0);
+  countUpText(document.getElementById('stat-grails'), grailCount);
+
+  // ── Chunk 1: One-shot scouter "scan-in" animation on first paint ──
+  // Adds .scan-in to every stat-value / stat-sub element exactly once
+  // (subsequent currency switches and FX refreshes don't re-trigger).
+  // Reduced-motion users get the final state immediately via the
+  // @media (prefers-reduced-motion: reduce) override in <style>.
+  if(!renderStats._scannedIn){
+    renderStats._scannedIn = true;
+    document.querySelectorAll('#stats-bar .stat-value, #stats-bar .stat-sub')
+      .forEach(el => {
+        // Reset triggers a reflow so the animation actually fires when
+        // the page hydrates from a server-rendered "—" placeholder.
+        el.classList.remove('scan-in');
+        // eslint-disable-next-line no-unused-expressions
+        void el.offsetWidth;
+        el.classList.add('scan-in');
+      });
+  }
+}
+ 
+// ── Top 10 ─────────────────────────────────────────────────────────────
+// Open any figure's pop-up (picture, prices, sales chart) by id, from
+// places that aren't a table row: Top 10 cards, the compare window.
+function openFigure(id){
+  const d = DATA.find(x => x.id === +id);
+  if(!d) return;
+  const box = document.createElement('div');
+  box.dataset.figId = d.id;
+  const img = d.dbKujiImg || d.setImg || '';
+  if(img) box.dataset.large = img;
+  openLightbox({currentTarget: box});
+}
+function renderTop10(){
+  // Build (figure, value-in-USD, source) triples. Figures with neither an
+  // eBay USD nor a Mercari JP price are excluded. eBay wins ties because
+  // figureValueUsd() prefers eBay when both are present (current behaviour).
+  const ranked = DATA
+    .map(d => {
+      const {usd, source} = figureValueUsd(d);
+      return usd === null ? null : {item: d, usd, source};
+    })
+    .filter(Boolean)
+    .sort((a,b) => b.usd - a.usd)
+    .slice(0,10);
+  const card = ({item, usd, source}, i) => {
+    // Canonical USD → display currency. Mercari-derived values are a yen
+    // conversion, flagged with "~"; eBay-backed values are exact.
+    const display = (source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency);
+    const st = source === 'ebay' ? item.ebayStats : item.mercariStats;
+    const where = source === 'ebay' ? 'eBay' : 'Mercari JP, converted';
+    const basis = st ? `${where} · ${st.n} new sale${st.n === 1 ? '' : 's'}${st.low ? ' · low confidence' : ''}` : `${where} · older average`;
+    const img = item.dbKujiImg || item.setImg || null;
+    return `
+    <button type="button" class="t10-card t10-rank-${i+1}${i<3?' t10-podium':''}" data-fig-id="${item.id}" aria-label="Number ${i+1}: ${esc(item.character)}, ${esc(display)}. Open details">
+      <span class="t10-rank">${i+1}</span>
+      <span class="t10-img">${img ? `<img loading="lazy" decoding="async" src="${esc(img)}" alt="" onerror="this.style.display='none'"/>` : ''}</span>
+      <span class="t10-body">
+        <span class="t10-name">${item.isGrail?GRAIL_MARK_HTML:''}${esc(item.character)}</span>
+        <span class="t10-meta">${esc(item.set)} · ${esc(item.prize)}</span>
+        <span class="t10-price">${esc(display)}</span>
+        <span class="t10-basis">${esc(basis)}</span>
+      </span>
+    </button>`;
+  };
+  const list = document.getElementById('top10-list');
+  // #1 to #3 live in the tiles above the table (renderTop3Tiles), so the
+  // dropdown carries on from #4 instead of repeating them.
+  list.innerHTML = `<div class="t10-rest">${ranked.slice(3).map((r, i) => card(r, i + 3)).join('')}</div>`;
+}
+document.getElementById('top10-list').addEventListener('click', e => {
+  const c = e.target.closest('.t10-card');
+  if(c) openFigure(c.dataset.figId);
+});
+document.getElementById('top10-toggle').addEventListener('click',function(){
+  const opened = this.classList.toggle('open');
+  document.getElementById('top10-body').classList.toggle('visible');
+  this.setAttribute('aria-expanded', opened);
+});
+ 
+// ── Populate filters ───────────────────────────────────────────────────
+function populateFilters(){
+  const years = [...new Set(DATA.map(d=>d.year))].sort((a,b)=>a-b);
+  const yearSel = document.getElementById('filter-year');
+  years.forEach(y=>{const o=document.createElement('option');o.value=y;o.textContent=y;yearSel.appendChild(o);});
+ 
+  const setSel = document.getElementById('filter-set');
+  const setNames = [];
+  RAW_SETS.forEach(s=>{if(!setNames.includes(s.set))setNames.push(s.set);});
+  setNames.forEach(sn=>{const o=document.createElement('option');o.value=sn;o.textContent=sn;setSel.appendChild(o);});
+ 
+  // Saga filter — preserve user-specified order
+  const sagaSel = document.getElementById('filter-saga');
+  // Only sagas that have at least one figure get an option, so no choice leads to an empty table.
+  const _sagasWithFigures = new Set(DATA.map(d => d.saga));
+  SAGAS.filter(sg => _sagasWithFigures.has(sg)).forEach(sg=>{const o=document.createElement('option');o.value=sg;o.textContent=sg;sagaSel.appendChild(o);});
+ 
+  // Anime filter
+  const animeSel = document.getElementById('filter-anime');
+  ANIMES.forEach(an=>{const o=document.createElement('option');o.value=an;o.textContent=an;animeSel.appendChild(o);});
+}
+ 
+// ── Filter & Sort ──────────────────────────────────────────────────────
+function getFiltered(){
+  const q = document.getElementById('search-input').value.trim().toLowerCase();
+  const cq = document.getElementById('character-input').value.trim().toLowerCase();
+  const yr = document.getElementById('filter-year').value;
+  const st = document.getElementById('filter-set').value;
+  const tp = document.getElementById('filter-type').value;
+  const sg = document.getElementById('filter-saga').value;
+  const an = document.getElementById('filter-anime').value;
+  // Currency-aware ranges. Inputs are in the user's display currency;
+  // we'll convert each row's stored ¥/USD value to the same currency
+  // before comparing.
+  const minSec = parseFloat(document.getElementById('min-secondary').value)||0;
+  const maxSec = parseFloat(document.getElementById('max-secondary').value)||Infinity;
+  const minMs  = parseFloat(document.getElementById('min-msrp').value)||0;
+  const maxMs  = parseFloat(document.getElementById('max-msrp').value)||Infinity;
+ 
+  return DATA.filter(d=>{
+    // 2.1/2.9 View-mode pre-filter: when on Watchlist or Collection tab,
+    // restrict to only members of that Set first. The remaining filters
+    // narrow within that subset, so users can search inside their
+    // collection or filter their watchlist by year.
+    if(viewMode === 'watchlist' && !watchlist.has(d.key)) return false;
+    if(viewMode === 'collection' && !collection.has(d.key)) return false;
+
+    // Prize-filter buttons. LOP and Grail toggle independently; when BOTH
+    // are active we show the UNION (LOP OR Grail) — a row passes if it is
+    // either LOP or grail-flagged. When only one is active we restrict to
+    // that subset; when neither is active the filter is a no-op.
+    if(lopOnly && grailOnly){
+      if(!d.isLOP && !d.isGrail) return false;
+    } else if(lopOnly){
+      if(!d.isLOP) return false;
+    } else if(grailOnly){
+      if(!d.isGrail) return false;
+    }
+    if(yr && d.year!==+yr) return false;
+    if(st && d.set!==st) return false;
+    if(tp && figureLineType(d)!==tp) return false;
+    if(sg && d.saga!==sg) return false;
+    if(an && d.anime!==an) return false;
+    // Secondary-market range — single, currency-aware.
+    // Pick eBay USD when present (canonical), else convert Mercari ¥ to
+    // USD via JPY_PER_USD, then convert that USD amount into the user's
+    // display currency for comparison against the input range. Rows
+    // with neither price are excluded when ANY range bound is set.
+    if(minSec>0 || maxSec!==Infinity){
+      const usd = (d.ebay != null) ? d.ebay
+                : (d.mercari != null) ? yenToUsd(d.mercari)
+                : null;
+      if(usd == null) return false;
+      const inDisp = convertFromTo(usd, 'USD', displayCurrency);
+      if(inDisp < minSec || inDisp > maxSec) return false;
+    }
+    // MSRP range — also follows the display currency.
+    if(minMs>0 || maxMs!==Infinity){
+      const usd = (d.bbts != null) ? +d.bbts : null;
+      if(usd == null) return false;
+      const inDisp = convertFromTo(usd, 'USD', displayCurrency);
+      if(inDisp < minMs || inDisp > maxMs) return false;
+    }
+    if(cq && !d.character.toLowerCase().includes(cq)) return false;
+    // Generalised search — matches across set name, prize letter,
+    // character, saga, anime, and year so the "Search anything…" placeholder
+    // is accurate. d.prize is the full token ("Prize A" / "LOP" / "Collab
+    // Prize" / etc.); searching against it as a string lets the user type
+    // either "lop" or "prize a" and have it land.
+    if(q){
+      const hay = [d.character, d.set, d.prize, d.saga, d.anime, String(d.year)]
+        .filter(v => v != null && v !== '')
+        .join(' ')
+        .toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+ 
+function getSortedGrouped(filtered){
+  // Build the set→items map in the order sets first appear in `filtered`,
+  // preserving the chronological ordering RAW_SETS was sorted into above.
+  // NOTE: this function is only used when no column sort is active
+  // (sortCol === null). When the user clicks a column header we go down
+  // the flat path via getSortedFlat() so set-header grouping is ignored.
+  const setOrder = [];
+  const setMap = {};
+  filtered.forEach(d=>{
+    if(!setMap[d.set]){setMap[d.set]=[];setOrder.push(d.set);}
+    setMap[d.set].push(d);
+  });
+  return {setOrder, setMap};
+}
+ 
+// Flat sort used whenever a column header is active. We DECOUPLE entries
+// from their set-header parents so the user gets a single sorted list of
+// every individual entry across all sets, rather than sets sorted as a
+// unit with their children riding along. The set name is still visible
+// per-row via the existing "Ichiban Kuji Set" column, so the user keeps
+// the set context even though the visual grouping is gone.
+function getSortedFlat(filtered){
+  return [...filtered].sort((a,b)=>{
+    let av=a[sortCol], bv=b[sortCol];
+    if(av==null && bv==null) return 0;
+    if(av==null) return 1;          // nulls sort to the end regardless of direction
+    if(bv==null) return -1;
+    if(typeof av==='string') av=av.toLowerCase(), bv=bv.toLowerCase();
+    if(av<bv) return sortDir==='asc'?-1:1;
+    if(av>bv) return sortDir==='asc'?1:-1;
+    return 0;
+  });
+}
+ 
+// ── 1.2 Mobile card builder (module-scope so it's reusable) ──────────
+// Renders the same per-figure data as a stacked card. Used by the
+// mobile breakpoint inside renderTable AND by the set-detail view (2.2).
+// When hideSet is true (set-detail mode), the redundant "set name" row
+// is dropped since the page header already shows it.
+// Small tag under a figure's name giving its official product line (from
+// Bandai's Ichiban Kuji prize list) when that differs from the set's own
+// label, e.g. THE GIGANT NAME or MASTERLISE PLUS inside a Masterlise set.
+// Skipped when the name already says it ("… (Snap Figure)") and for prizes
+// Bandai sells without a line name.
+// The "Set type" filter works per figure: a prize inside a Masterlise set
+// that Bandai sells under another line (THE GIGANT NAME, SOFVICS, KING
+// CLUSTAR, BURSTANT, or no line at all) counts as Non-Masterlise.
+function figureLineType(d){
+  if(!d || d.type !== 'masterlise' || !d.line) return d ? d.type : '';
+  return /^Masterlise/i.test(d.line) ? 'masterlise' : 'non-masterlise';
+}
+function lineTagHtml(d){
+  if(!d || !d.line || /no line name/i.test(d.line)) return '';
+  const key = d.line.replace(/^The /i, '').split(' ')[0].toLowerCase();
+  if(String(d.character || '').toLowerCase().indexOf(key) !== -1) return '';
+  return '<span class="line-tag" title="Official product line for this prize">' + esc(d.line) + '</span>';
+}
+// Phone cards: the five shop/search links sit behind a "Links" button so a
+// card is about half as tall. One listener for every card.
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.fc-more');
+  if(!b) return;
+  const card = b.closest('.figure-card');
+  if(!card) return;
+  const open = card.classList.toggle('links-open');
+  b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  b.textContent = open ? 'Links ▴' : 'Links ▾';
+});
+function buildFigureCard(d, hideSet){
+  const ed = userEdits[d.id]||{};
+  const lopClass = d.isLOP?'lop-card':'';
+  const typeClass = d.type === 'non-masterlise' ? 'nm-card'
+                  : d.type === 'smsp' ? 'smsp-card'
+                  : d.type === '40th' ? 'fortieth-card' : '';
+  const figImg = d.dbKujiImg || d.setImg || null;
+  const thumbHtml = figImg
+    ? `<div class="fc-thumb" data-fig-id="${d.id}" data-large="${esc(figImg)}"><img loading="lazy" decoding="async" alt="${esc(d.character)}" src="${esc(figImg)}" onerror="this.onerror=null;this.style.display='none';this.parentNode.classList.add('thumb-empty');"/></div>`
+    : `<div class="fc-thumb thumb-empty" data-fig-id="${d.id}"></div>`;
+
+  const mNative = (ed.mercari || d.mercari) || null;
+  const mDisp = mNative ? formatCurrency(convertFromTo(+mNative, 'JPY', displayCurrency), displayCurrency) : '—';
+  const mTrend = computeTrend(d, 'mercari');
+  const eNative = (ed.ebay || d.ebay) || null;
+  const eDisp = eNative ? formatCurrency(convertFromTo(+eNative, 'USD', displayCurrency), displayCurrency) : '—';
+  const eTrend = computeTrend(d, 'ebay');
+  const msrpRaw = ed.bbts || d.bbts || null;
+  const msrpDisp = msrpRaw ? formatCurrency(convertFromTo(+msrpRaw, 'USD', displayCurrency), displayCurrency) : '—';
+
+  const watchOn = isWatching(d.id);
+  const ownOn = isOwned(d.id);
+  const setSlug = SLUG_BY_SET[d.set] || slugifySetName(d.set);
+  const setRow = hideSet ? '' :
+    `<div class="fc-set"><a href="#/sets/${setSlug}">${esc(d.set)}</a> · ${esc(d.dateStr)}</div>`;
+
+  // Chunk 1: is-grail toggles the corner-stamp on the figure-card thumb.
+  const grailClass = d.isGrail ? 'is-grail' : '';
+  return `<article class="figure-card ${lopClass} ${typeClass} ${grailClass}" data-id="${d.id}">
+    ${thumbHtml}
+    <div class="fc-body">
+      ${setRow}
+      <div class="fc-character">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.character)}${lineTagHtml(d)}</div>
+      <div class="fc-prize ${d.isLOP?'lop':''}">${esc(d.prize)} · ${esc(d.saga||'? Saga')}</div>
+      <div class="fc-grid">
+        <div><div class="k">MSRP</div><div class="v">${msrpDisp}</div></div>
+        <div><div class="k">Year</div><div class="v">${d.year}</div></div>
+        <div><div class="k">Mercari ${mTrend==='up'?'▲':mTrend==='down'?'▼':''}</div><div class="v ${mTrend==='up'?'up':mTrend==='down'?'down':''}">${mDisp}${salesSparkSvg(d, 'mercari', d.id)}${cardStatsNoteHtml(d.mercariStats)}</div></div>
+        <div><div class="k">eBay ${eTrend==='up'?'▲':eTrend==='down'?'▼':''}</div><div class="v ${eTrend==='up'?'up':eTrend==='down'?'down':''}">${eDisp}${salesSparkSvg(d, 'ebay', d.id)}${cardStatsNoteHtml(d.ebayStats)}</div></div>
+      </div>
+      <div class="fc-actions">
+        <button class="fc-more" type="button" aria-expanded="false" aria-label="Show shop and search links">Links ▾</button>
+        <span class="fc-links">
+        <a href="${mfcUrl(d)}" target="_blank" rel="noopener">MFC ↗</a>
+        <a href="${ebaySearchUrl(d)}" target="_blank" rel="noopener">eBay ↗</a>
+        <a href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener">Mercari JP ↗</a>
+        <a href="${mercariUsaSearchUrl(d)}" target="_blank" rel="noopener">Mercari US ↗</a>
+        <a href="${buyeeMercariUrl(d)}" target="_blank" rel="noopener">Buyee ↗</a>
+        </span>
+        <button class="watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button" aria-pressed="${watchOn}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
+        <button class="own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button" aria-pressed="${ownOn}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
+        ${ownershipExtrasHtml(d.id)}
+        <button class="compare-btn ${isComparing(d.id)?'is-comparing':''}" data-fig-id="${d.id}" type="button" aria-pressed="${isComparing(d.id)}">${isComparing(d.id)?'✓ Comparing':'⚖ Compare'}</button>
+      </div>
+    </div>
+  </article>`;
+}
+
+// ── Render Table ───────────────────────────────────────────────────────
+function renderTable(){
+  const filtered = getFiltered();
+  renderSagaCard();
+  updateScouterBtnPower();
+  const tbody = document.getElementById('tableBody');
+  const noRes = document.getElementById('no-results');
+  const info = document.getElementById('result-info');
+
+  if(filtered.length===0){
+    tbody.innerHTML='';
+    // Pick the right empty-state messaging. If the user is on Wishlist or
+    // Collection AND has actually flagged nothing yet, show the inviting
+    // "Start your collection" card; otherwise (active filters returning
+    // nothing, set-detail with no match) show the "no figures match"
+    // copy. All three empty states share the same Trunks art.
+    if(viewMode === 'watchlist' && watchlist.size === 0){
+      noRes.innerHTML = `<div class="empty-state-card">
+        <img src="${Math.random() < 0.5 ? 'img/empty-wishlist-shenron.jpg' : 'img/art-bulma-goku-drive.jpg'}" alt=""/>
+        <div class="empty-state-text">
+          <h2>Start your wishlist</h2>
+          <p>Tap the <img class="copy-icon" src="img/radar.png" alt="Wishlist"/> on any figure to track it here. Once you mark one, it'll show up so you can see what you're chasing at a glance.</p>
+        </div>
+      </div>`;
+    } else if(viewMode === 'collection' && collection.size === 0){
+      noRes.innerHTML = `<div class="empty-state-card">
+        <img src="${Math.random() < 0.5 ? 'img/empty-collection-capsules.jpg' : 'img/art-goku-gaming.jpg'}" alt=""/>
+        <div class="empty-state-text">
+          <h2>Start your collection</h2>
+          <p>Tap the <img class="copy-icon" src="img/dragonball.png" alt="Collection"/> on any figure in the table to mark it as owned. Your set-by-set progress shows up in the Collection Progress radar above.</p>
+        </div>
+      </div>`;
+    } else {
+      // "Scouter recalibrating" — random pick between the two anime
+      // repair stills so a hot-filtered session shows variety across
+      // re-empty events. The narrative fit: the user's filters returned
+      // nothing → the scouter is busy being recalibrated.
+      const repairPool = ['img/empty-search-radar.jpg', 'img/empty-search-radar.jpg', 'img/scouter-repair-1.jpg', 'img/scouter-repair-2.jpg'];
+      const repairArt = repairPool[Math.floor(Math.random() * repairPool.length)];
+      noRes.innerHTML = `<div class="empty-state-card">
+        <img src="${repairArt}" alt=""/>
+        <div class="empty-state-text">
+          <h2>Scouter recalibrating…</h2>
+          <p>No targets locked in this configuration. Widen your saga, year, or set filter — or hit Reset to clear them all.</p>
+        </div>
+      </div>`;
+    }
+    noRes.style.display='block';
+    info.textContent='';
+    return;
+  }
+  noRes.style.display='none';
+ 
+  // Builds one <tr class="data-row"> string for a single DATA item.
+  // Pulled out so both rendering modes (grouped + flat-sorted) can share
+  // the exact same row markup. References d.set / d.dateStr / d.type
+  // directly — every item already carries those — so the row stays
+  // self-contained when the parent set-header isn't being drawn.
+  function buildDataRow(d){
+    const sn = d.set;
+    const dateStr = d.dateStr;
+    const ed = userEdits[d.id]||{};
+    const lopClass = d.isLOP?'lop-row':'';
+    const grailClass = d.isGrail?'grail-row':'';
+    const prizeClass = d.isLOP?'prize-lop':d.prize.startsWith('Collab')?'prize-collab':'prize-normal';
+    // Set-name HTML — bare text. Grail figures are signalled by the 💎
+    // prefix on the prize letter (see col-prize cell below); no colour
+    // scheme is applied to grail rows beyond that.
+    const setNameHtml = esc(sn);
+ 
+    // Image: prefer prize-specific dbKujiImg, fall back to set-level setImg,
+    // then a clean empty placeholder. No letter fallback; no MFC fallback.
+    const figImg = d.dbKujiImg || d.setImg || null;
+    let thumbHtml;
+    if(figImg){
+      thumbHtml = `<div class="thumb-box" data-fig-id="${d.id}" data-large="${esc(figImg)}">
+        <img loading="lazy" decoding="async" alt="${esc(d.character)}" src="${esc(figImg)}"
+             onerror="this.onerror=null;this.style.display='none';this.parentNode.classList.add('thumb-empty');this.parentNode.removeAttribute('data-large');"/>
+      </div>`;
+    } else {
+      thumbHtml = `<div class="thumb-box thumb-empty" data-fig-id="${d.id}"></div>`;
+    }
+ 
+    // MFC link
+    const mfcClass = d.mfcId ? 'mfc-direct' : '';
+    const mfcLabel = d.mfcId ? 'MFC ↗' : 'Search ↗';
+    const mfcHref = mfcUrl(d);
+ 
+    // MSRP column — link if a product page is on file, plain text if
+    // MSRP only, empty click-to-enter cell if no price is on file.
+    let bbtsCell;
+    const userBbts = ed.bbts;
+    const bbtsValRaw = userBbts || d.bbts || '';
+    // MSRP values are stored in USD, but we render them in the
+    // user's selected display currency (same conversion path used by
+    // Mercari and eBay above) so the column matches the currency
+    // picker at the top of the page.
+    if(bbtsValRaw){
+      const bbtsConverted = convertFromTo(+bbtsValRaw, 'USD', displayCurrency);
+      const bbtsFormatted = esc(formatCurrency(bbtsConverted, displayCurrency));
+      if(d.bbtsLink){
+        bbtsCell = `<a class="bbts-link" href="${esc(d.bbtsLink)}" target="_blank" rel="noopener">${bbtsFormatted}</a>`;
+      } else {
+        bbtsCell = `<span class="bbts-plain price-display ${userBbts?'has-value':''}" data-id="${d.id}" data-field="bbts">${bbtsFormatted}</span>`;
+      }
+    } else {
+      bbtsCell = `<span class="bbts-empty price-display" data-id="${d.id}" data-field="bbts"></span>`;
+    }
+ 
+
+    // Mercari JP — directional arrow + avg price + per-site refresh timestamp.
+    // 2.6: The avg is converted to displayCurrency on render. The on-row
+    // value is formatted in the user's chosen currency; the native ¥
+    // amount is kept in a <small> footnote so the source-of-truth never
+    // disappears. When displayCurrency === 'JPY' the converted value
+    // matches the native one, so we suppress the redundant footnote.
+    const mercariValRaw = ed.mercari || d.mercari || '';
+    const mercariNative = mercariValRaw ? Number(mercariValRaw) : null;
+    const mercariConverted = mercariNative != null
+      ? convertFromTo(mercariNative, 'JPY', displayCurrency) : null;
+    const mercariTrend = computeTrend(d, 'mercari');
+    const mercariArrow = trendArrowHtml(d, 'mercari');
+    const mercariColorClass = mercariTrend === 'up' ? 'price-text-up'
+                            : mercariTrend === 'down' ? 'price-text-down'
+                            : 'price-text-neutral';
+    const mercariPlaceholder = CURRENCY_SYMBOL_AFTER[displayCurrency]
+      ? `— ${CURRENCY_SYMBOLS[displayCurrency]}` : `${CURRENCY_SYMBOLS[displayCurrency]} —`;
+    const mercariDisplay = mercariConverted != null
+      ? `<span class="price-display has-value ${mercariColorClass}" data-id="${d.id}" data-field="mercari">${esc(formatCurrency(mercariConverted, displayCurrency))}</span>`
+      : `<span class="price-display placeholder" data-id="${d.id}" data-field="mercari">${esc(mercariPlaceholder)}</span>`;
+    const mercariNativeNote = mercariNative != null && displayCurrency !== 'JPY'
+      ? `<span class="price-avg-note" style="opacity:.7">≈ ¥${mercariNative.toLocaleString()}</span>` : '';
+    const mercariSearchBtn = `<a class="price-search-btn" title="Search Mercari Japan (sold listings)" href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search Mercari Japan for ${esc(d.character)}">🔍</a>`;
+    const mercariCell = `<span class="price-main">${mercariArrow}${mercariDisplay}${mercariSearchBtn}</span>${salesSparkSvg(d, 'mercari', d.id)}${mercariStatsNoteHtml(d)}${mercariNativeNote}${updatedNoteHtml(d.mercariUpdated)}`;
+
+    // eBay — directional arrow + avg price + 🔍 search button + per-site refresh timestamp.
+    // 2.6: same currency-conversion treatment as Mercari above.
+    const ebayValRaw = ed.ebay || d.ebay || '';
+    const ebayNative = ebayValRaw ? Number(ebayValRaw) : null;
+    const ebayConverted = ebayNative != null
+      ? convertFromTo(ebayNative, 'USD', displayCurrency) : null;
+    const ebayTrend = computeTrend(d, 'ebay');
+    const ebayArrow = trendArrowHtml(d, 'ebay');
+    const ebayColorClass = ebayTrend === 'up' ? 'price-text-up'
+                         : ebayTrend === 'down' ? 'price-text-down'
+                         : 'price-text-neutral';
+    const ebayPlaceholder = CURRENCY_SYMBOL_AFTER[displayCurrency]
+      ? `— ${CURRENCY_SYMBOLS[displayCurrency]}` : `${CURRENCY_SYMBOLS[displayCurrency]} —`;
+    const ebayDisplay = ebayConverted != null
+      ? `<span class="price-display has-value ${ebayColorClass}" data-id="${d.id}" data-field="ebay">${esc(formatCurrency(ebayConverted, displayCurrency))}</span>`
+      : `<span class="price-display placeholder" data-id="${d.id}" data-field="ebay">${esc(ebayPlaceholder)}</span>`;
+    const ebayNativeNote = ebayNative != null && displayCurrency !== 'USD'
+      ? `<span class="price-avg-note" style="opacity:.7">≈ $${ebayNative.toLocaleString()}</span>` : '';
+    // Chunk 2: sales sparkline. salesSparkSvg() returns '' when
+    // there are fewer than 2 in-window points so rows with no history
+    // don't sprout an empty box.
+    const ebayCell = `<span class="price-main">${ebayArrow}${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${salesSparkSvg(d, 'ebay', d.id)}${ebayStatsNoteHtml(d)}${ebayNativeNote}${updatedNoteHtml(d.ebayUpdated)}`;
+
+    // 2.1/2.9 actions cell — star + own toggle. Pressing either one
+    // updates the in-memory Set, persists to localStorage, and re-renders
+    // counts. We don't re-render the whole table on toggle (would lose
+    // scroll position); we just update the button visuals.
+    const watchOn = isWatching(d.id);
+    const ownOn = isOwned(d.id);
+    const cmpOn = isComparing(d.id);
+    const actionsCell = `<td class="col-actions">
+      <button class="fig-action-btn watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button"
+              aria-pressed="${watchOn}" title="${watchOn?'Remove from watchlist':'Add to watchlist'}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"></button>
+      <button class="fig-action-btn own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button"
+              aria-pressed="${ownOn}" title="${ownOn?'Remove from collection':'Mark as owned'}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"></button>
+      ${ownershipExtrasHtml(d.id)}
+      <button class="compare-btn cmp-pill ${cmpOn?'is-comparing':''}" data-fig-id="${d.id}" type="button"
+              aria-pressed="${cmpOn}" title="${cmpOn?'Remove from compare':'Add to compare (up to 4 figures)'}">${cmpOn?'✓ Comparing':'⚖ Compare'}</button>
+    </td>`;
+ 
+    // Saga / Anime tags (with uncertain marker)
+    const sagaTag = d.saga
+      ? `<span class="saga-tag${d.sagaUncertain?' uncertain':''}">${d.sagaUncertain?'? ':''}${esc(d.saga)}</span>`
+      : `<span class="saga-tag uncertain">? Saga</span>`;
+    const animeTag = d.anime
+      ? `<span class="anime-tag${d.animeUncertain?' uncertain':''}">· ${d.animeUncertain?'? ':''}${esc(d.anime)}</span>`
+      : `<span class="anime-tag uncertain">· ? Anime</span>`;
+ 
+    // Per-row set-type tag removed at user request — the set-header above
+    // each group already shows the type via its coloured badge, the
+    // left-border colour, and the title colour, so the inline per-row
+    // tag duplicated information that was already obvious. The block
+    // below stays in place as a no-op so the existing template literal
+    // string interpolation (`${typeTag}`) keeps working without churn.
+    const typeTag = '';
+ 
+    // 2.2 — Set name links to its detail page (#/sets/:slug).
+    const setSlug = SLUG_BY_SET[sn] || slugifySetName(sn);
+    const setLinkedHtml = `<a class="set-detail-link" href="#/sets/${setSlug}" style="color:inherit;text-decoration:none;border-bottom:1px dotted #444">${setNameHtml}</a>`;
+
+    return `<tr class="data-row ${lopClass} ${grailClass}" data-id="${d.id}">
+      <td class="col-thumb">${thumbHtml}</td>
+      <td class="col-set">${setLinkedHtml} <span style="color:#444;font-size:10px">(${esc(dateStr)})</span>${typeTag}
+        <div class="col-meta-line">${sagaTag}${animeTag}</div>
+      </td>
+      <td class="col-prize"><span class="${prizeClass}">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.prize)}</span></td>
+      <td class="col-char">${esc(d.character)}${lineTagHtml(d)}</td>
+      <td class="col-mfc"><a class="${mfcClass}" href="${mfcHref}" target="_blank" rel="noopener">${mfcLabel}</a></td>
+      <td class="col-year">${d.year}</td>
+      <td class="col-edit" style="text-align:right">${bbtsCell}</td>
+      <td class="col-price-cell">${mercariCell}</td>
+      <td class="col-price-cell">${ebayCell}</td>
+      ${actionsCell}
+    </tr>`;
+  }
+
+  // buildFigureCard() is defined at module scope below so it can also be
+  // used by renderMobileCards() and renderSetDetail(); see further down.
+
+  const rows = [];
+ 
+  if(sortCol){
+    // ── Flat-sorted view ──────────────────────────────────────────────
+    // A column header is active. We deliberately IGNORE set-header
+    // grouping and emit one sorted list of every individual entry
+    // across all sets. Set-header rows are skipped entirely; each row's
+    // existing "Ichiban Kuji Set" column still tells the user which set
+    // it belongs to. Clicking the column header to clear the sort (or
+    // hitting Reset) returns sortCol to null and falls through to the
+    // grouped branch below, restoring the original nested layout.
+    const sortedFlat = getSortedFlat(filtered);
+    const totalSets = new Set(sortedFlat.map(d=>d.set)).size;
+    info.textContent=`Showing ${sortedFlat.length} figure${sortedFlat.length!==1?'s':''} across ${totalSets} set${totalSets!==1?'s':''} · sorted by ${sortCol} (${sortDir})`;
+    sortedFlat.forEach(d=>rows.push(buildDataRow(d)));
+  } else {
+    // ── Default grouped view ─────────────────────────────────────────
+    // No column sort active — render with set-headers and entries
+    // nested under their parent set, in the chronological set order
+    // from RAW_SETS. This is the original/default behaviour.
+    const {setOrder, setMap} = getSortedGrouped(filtered);
+    const totalSets = setOrder.length;
+    info.textContent=`Showing ${filtered.length} figure${filtered.length!==1?'s':''} across ${totalSets} set${totalSets!==1?'s':''}`;
+ 
+    setOrder.forEach(sn=>{
+      const items = setMap[sn];
+      const dateStr = items[0].dateStr;
+      const setType = items[0].type;
+      const badgeMap = {
+        'masterlise':{cls:'badge-masterlise', label:'Masterlise', headerCls:''},
+        'non-masterlise':{cls:'badge-nonmasterlise', label:'Non-Masterlise', headerCls:'nm-row'},
+        'smsp':{cls:'badge-smsp', label:'SMSP', headerCls:'smsp-row'},
+        '40th':{cls:'badge-fortieth', label:'40th Anniversary', headerCls:'fortieth-row'},
+      };
+      const bd = badgeMap[setType] || badgeMap['masterlise'];
+      const setSlug = SLUG_BY_SET[sn] || slugifySetName(sn);
+      // The .sh-name class on the <a> means the existing per-type colour
+      // rules in the stylesheet ("tr.set-header.nm-row .sh-name", etc)
+      // apply to it normally. We do NOT add an inline style here — that
+      // would beat the class selector and force the link grey/blue.
+      // Chunk 1: data-saga attr drives per-saga tint via CSS — see the
+      // tr.set-header[data-saga="…"] rules in the <style> block. Only
+      // emitted for plain "masterlise" set-types since NM / SMSP / 40th
+      // keep their product-line colour. Falls back to empty (orange).
+      const sagaAttr = (setType === 'masterlise') ? sagaSlug(items[0].saga) : '';
+      const sagaAttrHtml = sagaAttr ? ` data-saga="${sagaAttr}"` : '';
+      const isCollapsed = collapsedSets.has(sn);
+      const collapsedClass = isCollapsed ? ' collapsed' : '';
+      const dataSetAttr = ` data-set-name="${esc(sn)}"`;
+      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}"${sagaAttrHtml}${dataSetAttr}><td colspan="10">
+        <a class="sh-name set-detail-link" href="#/sets/${setSlug}">${esc(sn)}</a>
+        <span class="set-badge ${bd.cls}">${bd.label}</span>
+        <span class="sh-meta">${esc(dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
+        <span class="set-balls-slot">${setBallsHtml(sn)}</span>
+        <span class="set-own-slot">${ownAllBtnHtml(sn)}</span>
+        <button type="button" class="set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
+      </td></tr>`);
+
+      // Stamp each data row with the set name so the collapse handler
+      // can target them; pre-hide if this set is collapsed.
+      const hiddenAttr = isCollapsed ? ' style="display:none"' : '';
+      const dataRowHtml = items.map(d => {
+        const row = buildDataRow(d);
+        return row.replace(/^<tr/, '<tr data-set-name="' + esc(sn) + '"' + hiddenAttr);
+      });
+      rows.push(...dataRowHtml);
+    });
+  }
+
+  tbody.innerHTML = rows.join('');
+
+  // ── 1.2 Mobile card list — same data, stacked card layout ─────────
+  // Renders all rows from `filtered` (ignoring set-header grouping; the
+  // mobile list inserts a single card-set-header per group instead of a
+  // colspan row). Visible only at <700px via CSS.
+  renderMobileCards(filtered);
+
+  // Lightbox listeners
+  tbody.querySelectorAll('.thumb-box').forEach(el=>{
+    el.addEventListener('click', openLightbox);
+  });
+  // 2.1/2.9 Star + own listeners (delegated below would be cleaner but
+  // we have <500 rows worst-case so per-row binding is fine).
+  bindCardActions(tbody);
+
+  // 1.3 Round-trip filter state to URL.
+  writeUrlState();
+}
+
+// ── 1.2 Mobile card renderer ──────────────────────────────────────────
+function renderMobileCards(filtered){
+  const list = document.getElementById('card-list');
+  if(!list) return;
+  if(!filtered || filtered.length === 0){
+    list.innerHTML = '<p style="padding:24px;color:var(--grey);text-align:center">No figures match your filters.</p>';
+    return;
+  }
+  // Group by set, in the same order as the table view.
+  const setOrder = [];
+  const setMap = {};
+  filtered.forEach(d=>{
+    if(!setMap[d.set]){ setMap[d.set] = []; setOrder.push(d.set); }
+    setMap[d.set].push(d);
+  });
+  const html = setOrder.map(sn => {
+    const items = setMap[sn];
+    const setType = items[0].type;
+    const headerCls = setType==='non-masterlise'?'nm-header'
+                    : setType==='smsp'?'smsp-header'
+                    : setType==='40th'?'fortieth-header'
+                    : '';
+    const setSlug = SLUG_BY_SET[sn] || slugifySetName(sn);
+    // Mirror the table's saga-tint behaviour for the mobile card header.
+    const sagaAttr = (setType === 'masterlise') ? sagaSlug(items[0].saga) : '';
+    const sagaAttrHtml = sagaAttr ? ` data-saga="${sagaAttr}"` : '';
+    const isCollapsed = collapsedSets.has(sn);
+    const collapsedClass = isCollapsed ? ' collapsed' : '';
+    // Each figure card gets data-set-name so the collapse handler can
+    // target it; pre-hide if this set starts collapsed.
+    const hiddenAttr = isCollapsed ? ' style="display:none"' : '';
+    const figureCards = items.map(d => {
+      const html = buildFigureCard(d, false);
+      return html.replace(/^<article/, '<article data-set-name="' + esc(sn) + '"' + hiddenAttr);
+    }).join('');
+    return `
+      <div class="card-set-header ${headerCls}${collapsedClass}"${sagaAttrHtml} data-set-name="${esc(sn)}">
+        <h3><a href="#/sets/${setSlug}" style="color:inherit;text-decoration:none">${esc(sn)}</a></h3>
+        <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}</div>
+        <div class="set-balls-slot">${setBallsHtml(sn)}</div>
+        <div class="set-own-slot">${ownAllBtnHtml(sn)}</div>
+        <button type="button" class="set-collapse-btn card-set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
+      </div>
+      ${figureCards}
+    `;
+  }).join('');
+  list.innerHTML = html;
+  bindCardActions(list);
+}
+
+// ── 2.1/2.9 Bind watch/own buttons inside any container ──────────────
+function bindCardActions(root){
+  if(!root) return;
+  root.querySelectorAll('.watch-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = +btn.dataset.figId;
+      toggleWatch(id);
+      const watching = isWatching(id);
+      btn.classList.toggle('is-watching', watching);
+      btn.setAttribute('aria-pressed', watching);
+      // V2: buttons contain an <img class="btn-icon"> + <span class="btn-label">.
+      // Only update the label span so the icon stays in place. Icon-only
+      // table buttons have no label — they rely on the class for state.
+      const lbl = btn.querySelector('.btn-label');
+      if(lbl) lbl.textContent = watching ? 'Watching' : 'Watch';
+      btn.title = watching ? 'Remove from watchlist' : 'Add to watchlist';
+      // If the user is currently looking AT their watchlist tab and they
+      // unstar a figure, re-render so it disappears from the view.
+      if(viewMode === 'watchlist' && !watching) renderTable();
+    });
+  });
+  root.querySelectorAll('.own-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = +btn.dataset.figId;
+      toggleOwn(id);
+      const owned = isOwned(id);
+      btn.classList.toggle('is-owned', owned);
+      btn.setAttribute('aria-pressed', owned);
+      const lbl = btn.querySelector('.btn-label');
+      if(lbl) lbl.textContent = owned ? 'Owned' : 'Own';
+      btn.title = owned ? 'Remove from collection' : 'Mark as owned';
+      refreshOwnExtras(id);
+      if(viewMode === 'collection' && !owned) renderTable();
+    });
+  });
+  // Mobile-card image lightbox (table thumbs are wired separately above).
+  root.querySelectorAll('.fc-thumb').forEach(el => {
+    if(el.classList.contains('thumb-empty')) return;
+    el.addEventListener('click', openLightbox);
+  });
+}
+ 
+// ── Inline Edit ────────────────────────────────────────────────────────
+function startEdit(e){
+  const span = e.currentTarget;
+  const id = +span.dataset.id;
+  const field = span.dataset.field;
+  const ed = userEdits[id]||{};
+  const d = DATA.find(x=>x.id===id);
+  const baseline = d ? d[field] : null;
+  const currentVal = ed[field] != null && ed[field] !== '' ? ed[field] : (baseline!=null ? baseline : '');
+  const prefix = field==='mercari'?'¥':'$';
+ 
+  const input = document.createElement('input');
+  input.className = 'edit-input';
+  input.type = 'text';
+  input.value = currentVal;
+  input.placeholder = prefix+' enter avg';
+ 
+  span.parentNode.replaceChild(input,span);
+  input.focus();
+  input.select();
+ 
+  function save(){
+    if(!userEdits[id]) userEdits[id]={};
+    const v = input.value.replace(/[^0-9.]/g,'');
+    userEdits[id][field] = v;
+    renderTable();
+  }
+  input.addEventListener('blur',save);
+  input.addEventListener('keydown',ev=>{
+    if(ev.key==='Enter'){input.blur();}
+    if(ev.key==='Escape'){input.blur();}
+  });
+}
+ 
+// ── 1.6 Lightbox / detail dialog ──────────────────────────────────────
+// Now an aria-modal=true dialog with backdrop-click + ESC dismissal,
+// basic focus-trap (Tab cycles through visible buttons), and richer
+// per-figure content inside the modal: MSRP, Mercari ¥, eBay $ in the
+// user's display currency, plus deep-links to MFC, eBay search, Mercari search, and watch/own toggles.
+let _lastFocusBeforeLightbox = null;
+let _lightboxFigureId = null;
+
+function openLightbox(e){
+  const box = e.currentTarget;
+  if(box.classList.contains('thumb-empty')) return;
+  const id = +box.dataset.figId;
+  if(isNaN(id)) return;
+  const d = DATA.find(x => x.id === id);
+  if(!d) return;
+  _lightboxFigureId = id;
+  _lastFocusBeforeLightbox = document.activeElement;
+
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  const cap = document.getElementById('lightbox-caption');
+  const sub = document.getElementById('lightbox-sub');
+  const stats = document.getElementById('lightbox-stats');
+  const actions = document.getElementById('lightbox-actions');
+
+  const largeUrl = box.dataset.large || null;
+  if(!largeUrl){
+    img.style.display = 'none';
+    img.src = '';
+    img.alt = '';
+  } else {
+    img.style.display = 'block';
+    img.src = largeUrl;
+    img.alt = d.character;
+  }
+  cap.textContent = d.character;
+  const setSlug = SLUG_BY_SET[d.set] || slugifySetName(d.set);
+  sub.innerHTML = `<a href="#/sets/${setSlug}" style="color:var(--orange);text-decoration:none">${esc(d.set)}</a> · <strong>${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.prize)}</strong> · ${esc(d.dateStr)}<br><em style="color:#888">${esc(d.saga||'? Saga')} · ${esc(d.anime||'? Anime')}${d.line && !/no line name/i.test(d.line) ? ' · ' + esc(d.line) : ''}</em>`;
+
+  // Stat tiles
+  const ed = userEdits[id] || {};
+  const mNative = ed.mercari || d.mercari || null;
+  const eNative = ed.ebay || d.ebay || null;
+  const msrp    = ed.bbts || d.bbts || null;
+  const mDisp = mNative ? formatCurrency(convertFromTo(+mNative, 'JPY', displayCurrency), displayCurrency) : '—';
+  const eDisp = eNative ? formatCurrency(convertFromTo(+eNative, 'USD', displayCurrency), displayCurrency) : '—';
+  const msrpDisp = msrp ? formatCurrency(convertFromTo(+msrp, 'USD', displayCurrency), displayCurrency) : '—';
+  stats.innerHTML = `
+    <div class="lightbox-stat"><div class="ls-label">MSRP</div><div class="ls-value">${msrpDisp}</div></div>
+    <div class="lightbox-stat"><div class="ls-label">Mercari JP</div><div class="ls-value">${mDisp}</div></div>
+    <div class="lightbox-stat"><div class="ls-label">eBay</div><div class="ls-value">${eDisp}</div></div>
+    <div class="lightbox-stat"><div class="ls-label">Year</div><div class="ls-value">${d.year}</div></div>
+  `;
+
+  renderLightboxChart(id, d);
+
+  const watchOn = isWatching(id);
+  const ownOn = isOwned(id);
+  const cmpOn = isComparing(id);
+  actions.innerHTML = `
+    <a href="${mfcUrl(d)}" target="_blank" rel="noopener">MFC ↗</a>
+    <a href="${ebaySearchUrl(d)}" target="_blank" rel="noopener">eBay Sold ↗</a>
+    <a href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener">Mercari JP ↗</a>
+    <button type="button" class="lb-watch ${watchOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
+    <button type="button" class="lb-own ${ownOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
+    ${ownershipExtrasHtml(id)}
+    <button type="button" class="lb-compare compare-btn ${cmpOn?'is-comparing':''}" data-fig-id="${id}" aria-pressed="${cmpOn}">${cmpOn?'✓ Comparing':'⚖ Compare'}</button>
+  `;
+  actions.querySelectorAll('.lb-watch').forEach(btn => btn.addEventListener('click', () => {
+    toggleWatch(id);
+    const on = isWatching(id);
+    btn.classList.toggle('is-on', on);
+    const lbl = btn.querySelector('.btn-label');
+    if(lbl) lbl.textContent = on ? 'Watching' : 'Watch';
+    // Refresh matching buttons in the table/cards. Icon-only table
+    // buttons (.fig-action-btn) have no .btn-label and are state-driven
+    // by class alone.
+    document.querySelectorAll(`.watch-btn[data-fig-id="${id}"]`).forEach(b=>{
+      b.classList.toggle('is-watching', on);
+      b.setAttribute('aria-pressed', on);
+      const l = b.querySelector('.btn-label');
+      if(l) l.textContent = on ? 'Watching' : 'Watch';
+    });
+  }));
+  actions.querySelectorAll('.lb-own').forEach(btn => btn.addEventListener('click', () => {
+    toggleOwn(id);
+    const on = isOwned(id);
+    btn.classList.toggle('is-on', on);
+    const lbl = btn.querySelector('.btn-label');
+    if(lbl) lbl.textContent = on ? 'Owned' : 'Own';
+    document.querySelectorAll(`.own-btn[data-fig-id="${id}"]`).forEach(b=>{
+      b.classList.toggle('is-owned', on);
+      b.setAttribute('aria-pressed', on);
+      const l = b.querySelector('.btn-label');
+      if(l) l.textContent = on ? 'Owned' : 'Own';
+    });
+    refreshOwnExtras(id);
+  }));
+  // Lightbox compare button — toggleCompare() already calls
+  // syncCompareRowButtons(id) internally, which finds and updates
+  // every .compare-btn matching this id (table, mobile card, and
+  // this lightbox button). No extra wiring needed beyond the click.
+  actions.querySelectorAll('.lb-compare').forEach(btn => btn.addEventListener('click', () => {
+    toggleCompare(id);
+  }));
+
+  lb.classList.add('open');
+  lb.setAttribute('aria-hidden','false');
+  lockLightbox();
+  // Move focus inside the dialog (close button is a stable focus target).
+  setTimeout(() => document.getElementById('lightbox-close')?.focus(), 0);
+}
+
+function closeLightbox(){
+  const lb = document.getElementById('lightbox');
+  lb.classList.remove('open');
+  lb.setAttribute('aria-hidden','true');
+  document.getElementById('lightbox-img').src = '';
+  _disposeLightboxChartListeners();
+  const chartEl = document.getElementById('lightbox-chart');
+  if(chartEl){ chartEl.innerHTML = ''; chartEl.hidden = true; }
+  _lightboxFigureId = null;
+  if(_lastFocusBeforeLightbox && _lastFocusBeforeLightbox.focus){
+    try{ _lastFocusBeforeLightbox.focus(); }catch(e){}
+  }
+}
+
+// Backdrop click closes the dialog (the inner content stops propagation
+// via the inline onclick attribute on #lightbox-inner).
+document.getElementById('lightbox').addEventListener('click', closeLightbox);
+document.getElementById('lightbox-close').addEventListener('click', e=>{e.stopPropagation();closeLightbox();});
+
+// Keyboard handling: ESC closes, Tab cycles within the dialog.
+document.addEventListener('keydown', e=>{
+  const lb = document.getElementById('lightbox');
+  if(!lb.classList.contains('open')) return;
+  if(e.key === 'Escape'){ closeLightbox(); return; }
+  if(e.key === 'Tab'){
+    // Basic focus trap — collect focusable inner elements and cycle.
+    const focusables = lb.querySelectorAll('button, a[href], [tabindex]:not([tabindex="-1"])');
+    if(focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if(e.shiftKey && document.activeElement === first){
+      e.preventDefault(); last.focus();
+    } else if(!e.shiftKey && document.activeElement === last){
+      e.preventDefault(); first.focus();
+    }
+  }
+});
+ 
+// ── Sort headers ───────────────────────────────────────────────────────
+// Three-state cycle on the active column: asc → desc → cleared.
+// Clearing returns sortCol to null, which puts renderTable() back into
+// the default grouped view (set-headers visible, entries nested under
+// their parent set). Clicking a different column always starts at asc.
+document.querySelectorAll('thead th.sortable').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const col = th.dataset.col;
+    if(sortCol===col){
+      // same column re-clicked: asc → desc → cleared (back to grouped)
+      if(sortDir==='asc'){
+        sortDir='desc';
+      } else {
+        sortCol=null;
+        sortDir='asc';
+      }
+    } else {
+      sortCol = col;
+      sortDir = 'asc';
+    }
+    document.querySelectorAll('thead th.sortable').forEach(t=>t.classList.remove('sort-asc','sort-desc'));
+    if(sortCol) th.classList.add(sortDir==='asc'?'sort-asc':'sort-desc');
+    renderTable();
+  });
+});
+ 
+// ── Filter listeners ───────────────────────────────────────────────────
+['search-input','character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary','min-msrp','max-msrp']
+  .forEach(id => document.getElementById(id).addEventListener('input', renderTable));
+['filter-year','filter-set','filter-type','filter-saga','filter-anime']
+  .forEach(id => document.getElementById(id).addEventListener('change', renderTable));
+
+document.getElementById('lop-toggle').addEventListener('click',function(){
+  lopOnly=!lopOnly;
+  this.classList.toggle('active',lopOnly);
+  this.setAttribute('aria-pressed', lopOnly);
+  renderTable();
+});
+// Grail toggle — independent of LOP. When both are on, getFiltered()
+// returns the union (LOP OR Grail) rather than the intersection.
+document.getElementById('grail-toggle').addEventListener('click',function(){
+  grailOnly=!grailOnly;
+  this.classList.toggle('active',grailOnly);
+  this.setAttribute('aria-pressed', grailOnly);
+  renderTable();
+});
+
+// Mobile filter accordion: toggle the collapsed body open/closed and
+// keep the chevron + aria-expanded in sync. Also computes how many
+// filters are currently active so the toggle pill shows a count
+// badge like "Filters (3) ▾".
+(function(){
+  const toggle = document.getElementById('filter-collapse-toggle');
+  const body   = document.getElementById('filter-collapse-body');
+  const badge  = document.getElementById('fct-count');
+  if(!toggle || !body) return;
+  toggle.addEventListener('click', () => {
+    const isOpen = body.classList.toggle('is-open');
+    toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  });
+  // Recompute the active-filter badge whenever an input changes.
+  function refreshBadge(){
+    if(!badge) return;
+    const fields = ['character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary','min-msrp','max-msrp'];
+    let n = 0;
+    fields.forEach(id => { const el = document.getElementById(id); if(el && el.value) n++; });
+    if(typeof lopOnly !== 'undefined' && lopOnly) n++;
+    if(typeof grailOnly !== 'undefined' && grailOnly) n++;
+    if(typeof viewMode !== 'undefined' && (viewMode === 'watchlist' || viewMode === 'collection')) n++;
+    if(n > 0){ badge.hidden = false; badge.textContent = n; }
+    else { badge.hidden = true; badge.textContent = ''; }
+  }
+  document.getElementById('controls').addEventListener('input', refreshBadge);
+  document.getElementById('controls').addEventListener('click', refreshBadge);
+  // First-paint sync — reflects any state restored from URL hash / localStorage.
+  setTimeout(refreshBadge, 0);
+})();
+
+document.getElementById('reset-btn').addEventListener('click',()=>{
+  ['search-input','character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary','min-msrp','max-msrp']
+    .forEach(id => document.getElementById(id).value = '');
+  lopOnly=false;
+  grailOnly=false;
+  document.getElementById('lop-toggle').classList.remove('active');
+  document.getElementById('lop-toggle').setAttribute('aria-pressed','false');
+  document.getElementById('grail-toggle').classList.remove('active');
+  document.getElementById('grail-toggle').setAttribute('aria-pressed','false');
+  sortCol=null; sortDir='asc';
+  document.querySelectorAll('thead th.sortable').forEach(t=>t.classList.remove('sort-asc','sort-desc'));
+  // Tab back to "All" too — Reset is the user's "panic button".
+  viewMode = 'all';
+  setActiveTab('all');
+  renderTable();
+});
+
+// Per-set collapse / expand — event-delegated so it survives every
+// renderTable() pass. Clicks the right-side button on a set-header row
+// (table) or card-set-header (mobile); flips display on every
+// .data-row / .figure-card with the matching data-set-name. State is
+// session-only — page reloads reset everything to expanded.
+document.body.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.set-collapse-btn');
+  if(!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const sn = btn.dataset.setCollapse;
+  if(!sn) return;
+  const willCollapse = !collapsedSets.has(sn);
+  if(willCollapse) collapsedSets.add(sn); else collapsedSets.delete(sn);
+  // Update set-headers + their rows in place (no re-render needed).
+  const sel = `[data-set-name="${(window.CSS && CSS.escape) ? CSS.escape(sn) : sn.replace(/"/g,'\\"')}"]`;
+  document.querySelectorAll(sel).forEach(el => {
+    if(el.matches('tr.set-header, .card-set-header')){
+      el.classList.toggle('collapsed', willCollapse);
+      const innerBtn = el.querySelector('.set-collapse-btn');
+      if(innerBtn){
+        innerBtn.textContent = willCollapse ? '▸' : '▾';
+        const label = (willCollapse ? 'Expand ' : 'Collapse ') + sn;
+        innerBtn.setAttribute('aria-label', label);
+        innerBtn.setAttribute('title', label);
+      }
+    } else {
+      el.style.display = willCollapse ? 'none' : '';
+    }
+  });
+});
+
+// ── 2.1/2.9 View tabs ─────────────────────────────────────────────────
+document.querySelectorAll('.view-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const v = tab.dataset.view;
+    // Clicking the already-active Wishlist/Collection tab toggles it
+    // back to "All" (a separate Reset click is no longer required).
+    // The "All" tab itself is a no-op when already active.
+    let nextMode;
+    if(v === viewMode){
+      if(v === 'all') return;
+      nextMode = 'all';
+    } else {
+      nextMode = v;
+    }
+    // Leaving set-detail mode (if any) when switching tabs.
+    if(location.hash){
+      suppressUrlSync = true;
+      history.replaceState(null, '', location.pathname + location.search);
+      suppressUrlSync = false;
+    }
+    // The eyecatch card covers the screen, and the view swaps behind it.
+    playEyecatch(nextMode === 'watchlist' ? 'Wishlist' : nextMode === 'collection' ? 'Collection' : 'All figures', () => {
+      viewMode = nextMode;
+      setActiveTab(nextMode);
+      showSetDetailView(false);
+      renderTable();
+    });
+  });
+});
+
+// ── 2.6 Currency picker ───────────────────────────────────────────────
+function refreshRangeCurrencyLabels(){
+  // The two range filters carry a `(<symbol>)` chip beside their label
+  // so the user can see at a glance what currency their numeric input
+  // is interpreted as. Updates whenever the picker changes.
+  const sym = CURRENCY_SYMBOLS[displayCurrency] || '$';
+  const sec = document.getElementById('cur-secondary');
+  const msr = document.getElementById('cur-msrp');
+  if(sec) sec.textContent = '(' + sym + ')';
+  if(msr) msr.textContent = '(' + sym + ')';
+}
+document.getElementById('currency-select').addEventListener('change', e => {
+  displayCurrency = e.target.value;
+  refreshRangeCurrencyLabels();
+  renderTable();
+  renderStats();
+  renderTop10();
+  // If the set-detail view is open, refresh its EV math too.
+  if(viewMode === 'set' && activeSet) renderSetDetail(activeSet);
+});
+
+// ── 2.2 Set-detail back button + hash routing ─────────────────────────
+document.getElementById('set-detail-back').addEventListener('click', () => {
+  suppressUrlSync = true;
+  history.replaceState(null, '', location.pathname + location.search);
+  suppressUrlSync = false;
+  applyHashRoute();
+  renderTable();
+});
+window.addEventListener('hashchange', () => {
+  applyHashRoute();
+  // When entering set-detail we don't need to re-render the table; when
+  // leaving it we do, so re-render unconditionally — it's cheap.
+  renderTable();
+});
+window.addEventListener('popstate', () => {
+  // Re-read URL state then re-render.
+  applyHashRoute();
+  renderTable();
+});
+
+// ── About / credit modal ──────────────────────────────────────────────
+(function(){
+  const modal = document.getElementById('about-modal');
+  const btn   = document.getElementById('about-btn');
+  const close = document.getElementById('about-close');
+  if(!modal || !btn) return;
+  function open(){
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => close && close.focus(), 0);
+  }
+  function dismiss(){
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+    btn.focus();
+  }
+  btn.addEventListener('click', open);
+  if(close) close.addEventListener('click', dismiss);
+  // Backdrop click dismisses; #about-inner has onclick stopPropagation.
+  modal.addEventListener('click', dismiss);
+  // Esc key dismisses when open.
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && !modal.hidden) dismiss();
+  });
+})();
+
+// ══ Round 3 effects (2026-11-29) ══════════════════════════════════════
+// Where the last tap or click landed, so effects can start from that spot.
+document.addEventListener('pointerdown', e => { window._lastPointer = {x: e.clientX, y: e.clientY, t: Date.now()}; }, true);
+function _fxPoint(){
+  const p = window._lastPointer;
+  return (p && Date.now() - p.t < 2000) ? p : {x: innerWidth / 2, y: innerHeight / 2};
+}
+function _fxMotion(){ return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+// ── Eyecatch: a real card from the show, played when the view changes ──
+const EYECATCH = Array.from({length: 10}, (_, i) => 'img/eyecatch-' + String(i + 1).padStart(2, '0') + '.jpg');
+let _ecNext = null, _ecLast = -1, _ecBusy = false;
+function _ecPreload(){
+  let i; do { i = Math.floor(Math.random() * EYECATCH.length); } while(i === _ecLast);
+  const im = new Image(); im.decoding = 'async'; im.src = EYECATCH[i];
+  _ecNext = {i, im};
+}
+window.addEventListener('load', () => setTimeout(_ecPreload, 1200));
+// Calls onCovered() once the screen is hidden behind the card (or straight
+// away when the eyecatch cannot play), so the view swaps out of sight.
+function playEyecatch(label, onCovered){
+  const ready = _ecNext && _ecNext.im.complete && _ecNext.im.naturalWidth > 0;
+  if(_ecBusy || !ready || !_fxMotion()){
+    if(!_ecNext || (_ecNext.im.complete && !_ecNext.im.naturalWidth)) _ecPreload();
+    onCovered();
+    return;
+  }
+  _ecBusy = true;
+  const src = EYECATCH[_ecNext.i];
+  _ecLast = _ecNext.i;
+  _ecPreload();
+  const ov = document.createElement('div');
+  ov.id = 'eyecatch';
+  ov.innerHTML = '<div class="ec-card"><div class="ec-blur" style="background-image:url(' + src + ')"></div><img src="' + src + '" alt=""></div>'
+    + '<div class="ec-label">' + esc(label) + '</div><div class="ec-bars"><i></i><i></i><i></i></div>';
+  document.body.appendChild(ov);
+  let covered = false, done = false;
+  const cover = () => { if(covered) return; covered = true; try { onCovered(); } catch(e){ console.error(e); } };
+  const end = () => { if(done) return; done = true; cover(); ov.remove(); _ecBusy = false; };
+  setTimeout(cover, 330);
+  setTimeout(end, 1950);
+  ov.addEventListener('click', end);
+}
+
+// ── Dragon radar ping (figure added to the wishlist) ──
+function radarPing(){
+  if(!_fxMotion()) return;
+  const p = _fxPoint(), el = document.createElement('div');
+  el.className = 'radar-ping';
+  el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  el.innerHTML = '<i></i><i></i><i></i><u></u><b>On your radar</b>';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2300);
+}
+
+// ── Owned: the BOM! cloud the filter capsules use, at the tap ──
+function ownFx(d, size){
+  if(!_fxMotion()) return;
+  const p = _fxPoint();
+  if(window._bomPuff) window._bomPuff(p.x, p.y, size || 170);
+}
+
+// ── Own every figure in a set with one tap ──
+function ownAllBtnHtml(setName){
+  const st = _ownedInSet(setName);
+  if(!st.total) return '';
+  if(st.count >= st.total) return '<span class="set-own-all is-done" title="You own every figure in this set">&#10003; All owned</span>';
+  const left = st.total - st.count;
+  return '<button type="button" class="set-own-all" data-own-all="' + esc(setName) + '" title="Mark every figure in this set as owned">Own all' + (st.count ? ' (' + left + ' left)' : '') + '</button>';
+}
+function ownAllInSet(setName){
+  const figs = DATA.filter(d => d.set === setName && !collection.has(d.key));
+  if(!figs.length) return;
+  const beforeSet = _ownedInSet(setName), beforeStats = _globalCollectionStats(), prevLit = _setBallsLit(setName).lit;
+  figs.forEach(d => collection.add(d.key));
+  saveFigureSet(COLLECTION_KEY, collection);
+  saveCollectionCounts();
+  updateViewCounts();
+  if(typeof renderSetCompletion === 'function') renderSetCompletion();
+  renderTable();
+  // light the newly earned balls with their pop
+  document.querySelectorAll('.set-balls-slot').forEach(slot => {
+    const host = slot.closest('[data-set-name]');
+    if(host && host.dataset.setName === setName) slot.querySelectorAll('.set-balls i.on').forEach((el, k) => { if(k >= prevLit) el.classList.add('new'); });
+  });
+  ownFx(null, 210);
+  const afterSet = _ownedInSet(setName), afterStats = _globalCollectionStats();
+  if(afterSet.total >= 2 && beforeSet.count < afterSet.total && afterSet.count === afterSet.total){
+    window._fxChain = (window._fxChain || Promise.resolve()).then(() => summonShenron('Set complete!', setName)).then(() => {
+      window.showAchievement && window.showAchievement({title: 'Set complete!', sub: setName + ' — every figure collected', art: 'img/art-goku-f1-victory.jpg'});
+    });
+  }
+  _checkMilestoneTriggers(beforeStats, afterStats);
+  _checkRankUp(beforeStats, afterStats);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-own-all]');
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  ownAllInSet(b.dataset.ownAll);
+}, true);
+
+// ── The seven dragon balls, each with its own stars ──
+const _DB_STAR = (cx, cy, r) => { let p = ''; for(let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; p += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2); } return '<path d="' + p + 'Z" fill="#d5261c" stroke="#8f1208" stroke-width=".8" stroke-linejoin="round"/>'; };
+const _DB_RING = (n, R) => Array.from({length: n}, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [50 + R * Math.cos(a), 52 + R * Math.sin(a)]; });
+const _DB_LAYOUT = {1: [[50, 52]], 2: [[40, 58], [60, 46]], 3: _DB_RING(3, 15), 4: _DB_RING(4, 17), 5: _DB_RING(5, 18), 6: [[50, 52], ..._DB_RING(5, 20)], 7: [[50, 52], ..._DB_RING(6, 21)]};
+const _DB_SIZE = {1: 15, 2: 12, 3: 11, 4: 10, 5: 9.2, 6: 8.6, 7: 8};
+const _DB_SVG = {};
+function dragonBallSvg(n){
+  if(_DB_SVG[n]) return _DB_SVG[n];
+  return (_DB_SVG[n] = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="dbg' + n + '" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".3" stop-color="#ffb63a"/><stop offset=".68" stop-color="#f08a0a"/><stop offset="1" stop-color="#b95400"/></radialGradient></defs>'
+    + '<circle cx="50" cy="50" r="48" fill="url(#dbg' + n + ')" stroke="#8a3d00" stroke-width="2"/>' + _DB_LAYOUT[n].map(q => _DB_STAR(q[0], q[1], _DB_SIZE[n])).join('')
+    + '<ellipse cx="33" cy="24" rx="15" ry="8" fill="#fff" opacity=".55" transform="rotate(-32 33 24)"/></svg>');
+}
+// Seven balls stand for the whole set, whatever its size: all seven only
+// when every figure is owned, at least one as soon as the set is started.
+function _setBallsLit(setName){
+  const st = _ownedInSet(setName);
+  if(!st.count) return {lit: 0, st};
+  return {lit: st.count >= st.total ? 7 : Math.min(6, Math.max(1, Math.floor(7 * st.count / st.total))), st};
+}
+function setBallsHtml(setName){
+  const {lit, st} = _setBallsLit(setName);
+  if(!lit) return '';
+  let h = '<span class="set-balls' + (lit === 7 ? ' is-full' : '') + '" data-balls="' + lit + '" title="' + st.count + ' of ' + st.total + ' owned" aria-label="' + st.count + ' of ' + st.total + ' figures owned">';
+  for(let n = 1; n <= 7; n++) h += '<i class="' + (n <= lit ? 'on' : '') + '" style="--i:' + (n - 1) + '">' + dragonBallSvg(n) + '</i>';
+  return h + '</span>';
+}
+// The power level is no longer shown on the Profile button (Cole asked for it
+// to be removed, 2026-11-29); it lives inside the profile. With the element
+// gone this is a no-op, kept so its callers need no changes.
+function updateScouterBtnPower(){
+  const el = document.getElementById('scouter-btn-power');
+  if(!el || typeof _globalCollectionStats !== 'function') return;
+  const st = _globalCollectionStats();
+  if(!st.figs){ el.hidden = true; return; }
+  el.textContent = Math.round(st.worthUsd).toLocaleString();
+  el.hidden = false;
+}
+function refreshSetBalls(setName){
+  updateScouterBtnPower();
+  document.querySelectorAll('.set-balls-slot').forEach(slot => {
+    const host = slot.closest('[data-set-name]');
+    if(!host || host.dataset.setName !== setName) return;
+    const old = slot.querySelector('.set-balls'), prev = old ? +old.dataset.balls : 0;
+    slot.innerHTML = setBallsHtml(setName);
+    slot.querySelectorAll('.set-balls i.on').forEach((el, k) => { if(k >= prev) el.classList.add('new'); });
+    const own = host.querySelector('.set-own-slot');
+    if(own) own.innerHTML = ownAllBtnHtml(setName);
+  });
+}
+
+// ── Rank-up, modelled on the Budokai 3 level-up screen ──
+function _rankIndex(power){
+  const R = window.POWER_RANKS || []; let ri = 0;
+  R.forEach((r, i) => { if(power >= r.min) ri = i; });
+  return ri;
+}
+function _checkRankUp(prev, now){
+  const R = window.POWER_RANKS;
+  if(!R || !prev || !now) return;
+  const pa = Math.round(prev.worthUsd), pb = Math.round(now.worthUsd);
+  const a = _rankIndex(pa), b = _rankIndex(pb);
+  if(b <= a) return;
+  window._fxChain = (window._fxChain || Promise.resolve()).then(() => showRankUp(R[a], R[b], R[b + 1], pa, pb, now.figs));
+}
+function showRankUp(from, to, next, pa, pb, figs){
+  return new Promise(resolve => {
+    if(!_fxMotion() || !from || !to) return resolve(false);
+    const imgs = [from.img, to.img].map(src => { const im = new Image(); im.decoding = 'async'; im.src = src; return im; });
+    const ready = Promise.all(imgs.map(im => im.decode ? im.decode().catch(() => { throw 0; }) : new Promise((ok, no) => { im.onload = ok; im.onerror = no; })));
+    Promise.race([ready, new Promise((_, no) => setTimeout(no, 5000))]).then(() => {
+      const ov = document.createElement('div');
+      ov.id = 'rank-up';
+      ov.setAttribute('role', 'status');
+      const pct = next ? Math.max(4, Math.min(100, (pb - to.min) / (next.min - to.min) * 100)) : 100;
+      ov.innerHTML = '<div class="ru-por"><img class="ru-cur" src="' + from.img + '" alt=""><img class="ru-new" src="' + to.img + '" alt=""></div>'
+        + '<div class="ru-band"><img src="' + from.img + '" alt=""><i></i></div><div class="ru-white"></div>'
+        + '<div class="ru-big">Rank Up!!</div>'
+        + '<div class="ru-panel">'
+        +   '<div class="ru-row" style="--i:0"><span>Rank</span><span><s>' + esc(from.name) + ' &#9654;</s> <b>' + esc(to.name) + '</b></span></div>'
+        +   '<div class="ru-row" style="--i:1"><span>Power level</span><span><s>' + pa.toLocaleString() + ' &#9654;</s> <b class="ru-pl">' + pa.toLocaleString() + '</b></span></div>'
+        +   '<div class="ru-row" style="--i:2"><span>Figures owned</span><b>' + figs + '</b></div>'
+        +   '<div class="ru-row" style="--i:3"><span>Next rank</span><span>' + (next ? esc(next.name) + ' at <b>' + next.min.toLocaleString() + '</b>' : '<b>Top rank reached</b>') + '</span></div>'
+        +   '<div class="ru-bar" style="--pct:' + pct.toFixed(1) + '%"><i></i></div>'
+        + '</div><div class="ru-hint">Tap to close</div>';
+      document.body.appendChild(ov);
+      const timers = [];
+      let done = false;
+      const finish = () => {
+        if(done) return; done = true;
+        timers.forEach(clearTimeout);
+        document.removeEventListener('keydown', onKey, true);
+        ov.classList.add('out');
+        setTimeout(() => { ov.remove(); resolve(true); }, 320);
+      };
+      const onKey = e => { if(e.key === 'Escape'){ e.stopPropagation(); finish(); } };
+      requestAnimationFrame(() => ov.classList.add('go'));
+      timers.push(setTimeout(() => ov.classList.add('s2'), 1250));
+      timers.push(setTimeout(() => ov.classList.add('s3'), 2000));
+      timers.push(setTimeout(() => {
+        const el = ov.querySelector('.ru-pl'); let k = 0;
+        const tick = () => { if(done || !el) return; k++; el.textContent = Math.round(pa + (pb - pa) * k / 20).toLocaleString(); if(k < 20) timers.push(setTimeout(tick, 35)); };
+        tick();
+      }, 3100));
+      timers.push(setTimeout(finish, 9000));
+      ov.addEventListener('click', finish);
+      document.addEventListener('keydown', onKey, true);
+    }).catch(() => resolve(false));
+  });
+}
+
+// ── Kid Goku on the Nimbus: back to top ──
+(function(){
+  const btn = document.createElement('button');
+  btn.id = 'nimbus-top';
+  btn.type = 'button';
+  btn.setAttribute('aria-label', 'Back to top');
+  btn.title = 'Back to top';
+  btn.innerHTML = '<img src="img/nimbus-goku.png" alt="" draggable="false">';
+  document.body.appendChild(btn);
+  let flying = false;
+  const sync = () => { if(!flying) btn.classList.toggle('show', window.scrollY > 1400); };
+  window.addEventListener('scroll', sync, {passive: true});
+  sync();
+  btn.addEventListener('click', () => {
+    if(flying) return;
+    const jump = () => window.scrollTo({top: 0, behavior: 'auto'}); // the page is very long: jump, don't glide
+    if(!_fxMotion()){ jump(); return; }
+    flying = true;
+    btn.classList.add('fly');
+    setTimeout(jump, 420);
+    setTimeout(() => { btn.classList.remove('fly', 'show'); flying = false; sync(); }, 780);
+  });
+})();
+
+// ── More filters: fold the second filter row away (desktop) ──────────
+// Closed on every visit, like the Top 10. Opens by itself if one of the
+// hidden filters is already in use, and shows how many are in use.
+(function(){
+  const controls = document.getElementById('controls');
+  const btn = document.getElementById('more-filters-toggle');
+  const badge = document.getElementById('mf-count');
+  if(!controls || !btn) return;
+  const HIDDEN = ['filter-saga','filter-anime','filter-type','min-secondary','max-secondary','min-msrp','max-msrp'];
+  const active = () => HIDDEN.filter(id => { const el = document.getElementById(id); return el && el.value; }).length;
+  function setOpen(open){
+    controls.classList.toggle('more-closed', !open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function refresh(){
+    const n = active();
+    if(badge){ badge.hidden = n === 0; badge.textContent = n || ''; }
+    return n;
+  }
+  setOpen(false);
+  btn.addEventListener('click', () => setOpen(controls.classList.contains('more-closed')));
+  controls.addEventListener('input', refresh);
+  controls.addEventListener('change', refresh);
+  controls.addEventListener('click', () => setTimeout(refresh, 0));
+  // Filters restored from the address bar or set by a link (saga banner etc.).
+  setTimeout(() => { if(refresh() > 0) setOpen(true); }, 0);
+  window._moreFiltersSync = () => { if(refresh() > 0) setOpen(true); };
+  window.addEventListener('load', window._moreFiltersSync);
+})();
+
+// Collection Progress album: tapping a figure opens it.
+(function(){
+  const list = document.getElementById('sc-list');
+  if(!list) return;
+  list.addEventListener('click', e => {
+    const own = e.target.closest && e.target.closest('.sc-own[data-own-id]');
+    if(own){
+      e.stopPropagation();
+      const id = +own.dataset.ownId;
+      toggleOwn(id);
+      // keep the Own buttons in the figure table in step
+      const on = isOwned(id);
+      document.querySelectorAll('.own-btn[data-fig-id="' + id + '"]').forEach(btn => {
+        btn.classList.toggle('is-owned', on);
+        btn.setAttribute('aria-pressed', on);
+        const l = btn.querySelector('.btn-label');
+        if(l) l.textContent = on ? 'Owned' : 'Own';
+        btn.title = on ? 'Remove from collection' : 'Mark as owned';
+      });
+      if(typeof refreshOwnExtras === 'function') refreshOwnExtras(id);
+      return;
+    }
+    const b = e.target.closest && e.target.closest('.sc-fig[data-fig-id]');
+    if(b) openFigure(b.dataset.figId);
+  });
+})();
+
+// ── Buttons the size of the capsules ─────────────────────────────────
+// Collection Progress and Profile take their width from the Search and
+// Character capsules below them, and the space between them from the gap
+// between those two capsules, so the buttons line up over the capsules.
+(function(){
+  const row = document.querySelector('.cp-header-row');
+  const a = document.getElementById('search-input'), b = document.getElementById('character-input');
+  if(!row || !a || !b) return;
+  function sync(){
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    if(!ra.width || !rb.width) return;                    // filters hidden (set page): keep the last size
+    const sameRow = Math.abs(ra.top - rb.top) < 4 && rb.left > ra.right;
+    if(!sameRow || window.innerWidth < 901){ row.classList.remove('cap-sized'); return; }
+    row.style.setProperty('--cap-w', ra.width.toFixed(1) + 'px');
+    row.style.setProperty('--cap-gap', (rb.left - ra.right).toFixed(1) + 'px');
+    row.classList.remove('cap-tight');
+    row.classList.add('cap-sized');
+    // On narrower laptops the capsules are shorter than the words "Collection
+    // Progress" need: first try tighter lettering, and if the words still do
+    // not fit, give the buttons back their own natural width.
+    const cut = () => [...row.querySelectorAll('.dev-screen')].some(el => el.scrollWidth > el.clientWidth + 1);
+    if(cut()){ row.classList.add('cap-tight'); if(cut()) row.classList.remove('cap-sized', 'cap-tight'); }
+  }
+  sync();
+  window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+  if('ResizeObserver' in window){ try{ new ResizeObserver(sync).observe(document.getElementById('controls')); }catch(e){} }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
+})();
+
+// ── Saga pictures, saga banner, gallery shelf ─────────────────────────
+// Each saga lists [file, caption]; files live in img/ as <file>.jpg.
+// Only pictures that really belong to that saga go here.
+const SAGA_ART = {
+  "Dragon Ball Saga": [["saga-dragon-ball-1","Goku meets Bulma"],["saga-dragon-ball-2","Master Roshi's Kamehameha"],["saga-dragon-ball-3","Yamcha vs. Goku"],["art-bulma-goku-drive","Art by Akira Toriyama"],["art-dragon-ball-promo","Art by Akira Toriyama"],["art-bulma-bike-color","Art by Akira Toriyama"]],
+  "21st Tenkaichi Budokai Saga": [["saga-21st-budokai-1","Krillin and Jackie Chun"],["saga-21st-budokai-2","Milk delivery training"],["saga-21st-budokai-3","Jackie Chun's Sleepy Boy Technique"],["saga-21st-budokai-4","Goku vs. Giran"],["saga-21st-budokai-5","Giran's Merry-Go-Round Gum"]],
+  "Red Ribbon Army Saga": [["saga-red-ribbon-1","The Red Ribbon Army flag"],["saga-red-ribbon-2","Goku kicks Colonel Silver"],["saga-red-ribbon-3","General Blue"],["saga-red-ribbon-4","Mercenary Tao attacks Goku"],["saga-red-ribbon-5","Goku vs. Mercenary Tao"],["saga-red-ribbon-6","Commander Red, Staff Officer Black and General Blue"],["saga-red-ribbon-7","Goku vs. Major Metallitron"]],
+  "Fortuneteller Baba Saga": [["saga-baba-1b","Spike the Devil Man"],["saga-baba-2","Goku vs. Grandpa Gohan"],["saga-baba-3b","Goku reunites with Grandpa Gohan"],["saga-baba-4","Goku and Grandpa Gohan"],["saga-baba-5","Grandpa Gohan"],["saga-baba-6","The Pilaf Machine"]],
+  "22nd Tenkaichi Budokai Saga": [["saga-22nd-budokai-1","Tien vs. Jackie Chun"],["saga-22nd-budokai-2","Tien's Tri-Beam"],["saga-22nd-budokai-3","Tien breaks Yamcha's leg"],["saga-22nd-budokai-4","Krillin vs. Chiaotzu"],["saga-22nd-budokai-5","Master Shen and his students"],["saga-22nd-budokai-6","Chiaotzu's telekinesis"]],
+  "Piccolo Daimao Saga": [["saga-piccolo-daimao-1","Goku confronts King Piccolo"],["saga-piccolo-daimao-2","King Piccolo on his throne"],["saga-piccolo-daimao-3","The Evil Containment Wave"],["art-toriyama-24","Art by Akira Toriyama"],["saga-piccolo-daimao-4","King Piccolo regains his youth"],["saga-piccolo-daimao-5","Goku finds Krillin"],["saga-piccolo-daimao-6","Cymbal vs. Yajirobe"]],
+  "23rd Tenkaichi Budokai": [["saga-23rd-budokai-1","Goku vs. Piccolo Jr."],["saga-23rd-budokai-2b","Goku arrives, all grown up"],["saga-23rd-budokai-3b","Piccolo Jr. reflects the Evil Containment Wave"],["saga-23rd-budokai-4","Tien vs. Cyborg Tao"],["saga-23rd-budokai-5","Hero's Exploding Wave"]],
+  "Saiyan Saga": [["saga-saiyan-1","Gohan's rage against Raditz"],["saga-saiyan-2","Beam struggle with Vegeta"],["saga-saiyan-3","It's over 9000!"],["saga-saiyan-4","Great Ape Gohan"],["saga-saiyan-5","The Special Beam Cannon"],["saga-saiyan-6","Nappa vs. Piccolo and Krillin"],["saga-saiyan-7","Vegeta and Nappa"]],
+  "Namek Saga": [["saga-namek-1b","Goku turns Super Saiyan"],["saga-namek-2","Goku vs. Frieza"],["saga-namek-3","Porunga is summoned"],["saga-namek-4","Captain Ginyu's body change"],["art-img-6340","Art by Akira Toriyama"]],
+  "Android Saga": [["saga-android-1b","Goku shows off Instant Transmission"],["saga-android-2","Future Trunks slices Frieza"],["saga-android-3b","Android 18 vs. Vegeta"],["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2b","Super Saiyan 2 Gohan vs. Perfect Cell"],["art-trunks","Art by Akira Toriyama"],["art-cell","Art by Akira Toriyama"]],
+  "Cell Saga": [["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2b","Super Saiyan 2 Gohan vs. Perfect Cell"],["saga-cell-3b","The Cell Juniors"],["saga-cell-4b","Goku vs. Cell"],["saga-cell-5b","The Father-Son Kamehameha"],["art-cell","Art by Akira Toriyama"]],
+  "Buu Saga": [["saga-buu-1b","Majin Vegeta"],["saga-buu-2b","Goku vs. Majin Vegeta"],["saga-buu-3b","Super Saiyan 3 Goku vs. Majin Buu"],["saga-buu-4b","The Fusion Dance"],["saga-buu-5b","Vegito"],["saga-buu-6b","Kid Buu's Super Kamehameha"],["art-buu-vs-saiyans","Art by Akira Toriyama"]],
+  "Beerus Saga": [["saga-beerus-r1","Beerus vs. Super Saiyan God Goku"],["saga-beerus-r2","Beerus stops Goku's punch"],["saga-beerus-r3","Beerus's Sphere of Destruction"],["saga-beerus-r4","Beerus and Whis"],["saga-beerus-r5","Super Saiyan Goku faces Beerus"],["saga-beerus-r6","Beerus gets serious"],["saga-beerus-r7","Super Saiyan God Goku"],["saga-beerus-r8","Goku's Kamehameha"]],
+  "Resurrection F Saga": [["saga-resurrection-f-r1","Frieza returns"],["saga-resurrection-f-r2","Frieza arrives on Earth"],["saga-resurrection-f-r3","Goku and Vegeta train under Whis"],["saga-resurrection-f-r4","Goku vs. Vegeta in training"],["saga-resurrection-f-r5","Super Saiyan Blue"],["saga-resurrection-f-r6","Earth's defenders gather"],["saga-resurrection-f-r7","Gohan powers up"],["saga-resurrection-f-r8","Frieza takes aim"]],
+  "Future Saga": [["saga-future-1b","Goku Black arrives"],["saga-future-2","Goku Black vs. Goku"],["saga-future-3b","Father-Son Galick Gun"],["saga-future-4","Vegito vs. Zamasu"],["saga-future-5","Goku Black"],["saga-future-6","Zamasu in Goku's body"]],
+  "Tournament of Power Saga": [["saga-tournament-of-power-1","Ultra Instinct Goku punches Jiren"],["saga-tournament-of-power-2","Jiren at full power"],["saga-tournament-of-power-3","Goku vs. Jiren"],["saga-tournament-of-power-4","Goku and Frieza's final attack"],["saga-tournament-of-power-5","Team Universe 7"],["saga-tournament-of-power-6","Vegeta's Final Flash"],["saga-tournament-of-power-7","Super Saiyan Blue Kaio-ken"]],
+  "Movies Saga": [["saga-movies-1","Broly"],["saga-movies-2","Super Gogeta"],["saga-movies-3","Gogeta Blue"],["saga-movies-4","Broly charges"],["saga-movies-5","Super Saiyan Goku vs. Cooler"],["saga-movies-6","Orange Piccolo"],["saga-movies-7","Cell Max"],["saga-bardock-2","Bardock reaches out"],["saga-bardock-4","Bardock charges Frieza's army"],["saga-bardock-5","Bardock's Full Power Energy Wave"],["saga-bardock-6","Bardock fights back"]],
+  "Bardock Saga": [["saga-bardock-1","Great Ape Shugesh"],["saga-bardock-2","Bardock reaches out"],["saga-bardock-3","Frieza's Supernova"],["saga-bardock-4","Bardock charges Frieza's army"],["saga-bardock-5","Bardock's Full Power Energy Wave"],["saga-bardock-6","Bardock fights back"]],
+  "Daima Saga": [["saga-daima-1","Toriyama's Daima character art"],["saga-daima-2","Toriyama's Daima villains"],["saga-daima-3","Dragon Ball Daima"],["saga-daima-4","Toriyama's Mini Goku design"],["saga-daima-5","The Daima crew"],["saga-daima-6","Super Giant Gomah"],["saga-daima-7","Glorio powers up"]],
+  "Black Star Dragon Ball Saga": [["saga-blackstar-1b","Ultimate Shenron"],["saga-blackstar-2","Goku ready to fight"],["saga-blackstar-3","Goku and Uub"],["art-gt-trio","Art by Akira Toriyama"],["saga-blackstar-4","Goku vs. General Rilldo"],["saga-blackstar-5","Goku vs. Ledgic"]],
+  "Baby Saga": [["saga-baby-1b","Goku vs. Baby Vegeta"],["saga-baby-2b","Super Saiyan 4 Goku"],["saga-baby-3","Super Baby Vegeta"],["saga-baby-4","Super Saiyan 4 Goku's 10x Kamehameha"],["saga-baby-5","Pan stops Golden Great Ape Baby"],["saga-baby-6","Golden Great Ape Baby defeated"]],
+  "Super 17 Saga": [["saga-super-17-1b","Super 17 overpowers Goku"],["saga-super-17-2b","Super Dragon Fist"],["saga-super-17-3b","Super Saiyan Goku vs. Super 17"],["saga-super-17-4","Hell's Flash"],["saga-super-17-5","Dr. Myuu"]],
+  "Shadow Dragon Saga": [["saga-shadow-dragon-1b","Gogeta deflects the Negative Karma Ball"],["saga-shadow-dragon-2b","Syn Shenron swallows the Dragon Balls"],["saga-shadow-dragon-3b","Goku and Pan vs. Haze Shenron"],["saga-shadow-dragon-4b","Super Saiyan 4 Gogeta's Big Bang Kamehameha"],["saga-shadow-dragon-5","Super Saiyan 4 Gogeta"],["saga-shadow-dragon-6","The final farewell"],["saga-shadow-dragon-7","Rage Shenron's Bolt Barrage"]],
+  "Super Dragon Ball Heroes Saga": [["saga-heroes-1","The Prison Planet cast"],["saga-heroes-2","Vegito Blue"],["saga-heroes-3","Hearts vs. Gogeta"]],
+  "Dragon Ball Legends Saga": [["saga-legends-1","Dragon Ball Legends"],["saga-legends-2","Shallot"],["saga-legends-3",""]]
+};
+// Width ÷ height of every saga picture, so the banner can work out how many
+// fit before any of them have loaded. Regenerate when pictures are added.
+const SAGA_AR = {"saga-beerus-r1":1.78,"saga-beerus-r2":1.78,"saga-beerus-r3":1.78,"saga-beerus-r4":1.78,"saga-beerus-r5":1.78,"saga-beerus-r6":1.78,"saga-beerus-r7":1.78,"saga-beerus-r8":1.78,"saga-resurrection-f-r1":1.78,"saga-resurrection-f-r2":1.78,"saga-resurrection-f-r3":1.78,"saga-resurrection-f-r4":1.78,"saga-resurrection-f-r5":1.78,"saga-resurrection-f-r6":1.78,"saga-resurrection-f-r7":1.78,"saga-resurrection-f-r8":1.78,"art-bulma-bike-color":1.11,"art-bulma-goku-drive":1.65,"art-buu-vs-saiyans":2.5,"art-cell":0.73,"art-dragon-ball-promo":1.45,"art-gt-trio":2.02,"art-img-6340":0.71,"art-toriyama-24":0.68,"art-trunks":0.85,"saga-21st-budokai-1":1.34,"saga-21st-budokai-2":1.34,"saga-21st-budokai-3":1.34,"saga-21st-budokai-4":1.33,"saga-21st-budokai-5":1.34,"saga-22nd-budokai-1":1.33,"saga-22nd-budokai-2":1.33,"saga-22nd-budokai-3":1.33,"saga-22nd-budokai-4":1.33,"saga-22nd-budokai-5":1.33,"saga-22nd-budokai-6":1.34,"saga-23rd-budokai-1":1.33,"saga-23rd-budokai-2b":1.33,"saga-23rd-budokai-3b":1.33,"saga-23rd-budokai-4":1.33,"saga-23rd-budokai-5":1.33,"saga-android-1b":1.33,"saga-android-2":1.33,"saga-android-3b":1.33,"saga-baba-1b":1.33,"saga-baba-2":1.34,"saga-baba-3b":1.33,"saga-baba-4":1.33,"saga-baba-5":1.33,"saga-baba-6":1.34,"saga-baby-1b":1.33,"saga-baby-2b":1.33,"saga-baby-3":1.33,"saga-baby-4":1.33,"saga-baby-5":1.33,"saga-baby-6":1.33,"saga-bardock-1":1.33,"saga-bardock-2":1.33,"saga-bardock-3":1.33,"saga-bardock-4":1.33,"saga-bardock-5":1.33,"saga-bardock-6":1.33,"saga-beerus-1":1.78,"saga-beerus-2b":1.78,"saga-beerus-3":1.77,"saga-beerus-4":1.78,"saga-beerus-5":1.78,"saga-beerus-6":1.79,"saga-blackstar-1b":1.33,"saga-blackstar-2":1.33,"saga-blackstar-3":1.33,"saga-blackstar-4":1.78,"saga-blackstar-5":1.33,"saga-buu-1b":1.34,"saga-buu-2b":1.78,"saga-buu-3b":1.78,"saga-buu-4b":1.78,"saga-buu-5b":1.78,"saga-buu-6b":1.78,"saga-cell-1":1.33,"saga-cell-2b":1.33,"saga-cell-3b":1.33,"saga-cell-4b":1.33,"saga-cell-5b":1.33,"saga-daima-1":1.03,"saga-daima-2":2.17,"saga-daima-3":1.78,"saga-daima-4":0.69,"saga-daima-5":1.78,"saga-daima-6":1.78,"saga-daima-7":1.78,"saga-dragon-ball-1":1.34,"saga-dragon-ball-2":1.33,"saga-dragon-ball-3":1.34,"saga-future-1b":1.78,"saga-future-2":1.78,"saga-future-3b":1.73,"saga-future-4":1.78,"saga-future-5":1.78,"saga-future-6":1.78,"saga-heroes-1":1.95,"saga-heroes-2":1.9,"saga-heroes-3":1.78,"saga-legends-1":1.78,"saga-legends-2":1.78,"saga-legends-3":1.84,"saga-movies-1":1.78,"saga-movies-2":1.33,"saga-movies-3":1.78,"saga-movies-4":1.78,"saga-movies-5":1.84,"saga-movies-6":1.78,"saga-movies-7":1.78,"saga-namek-1b":1.33,"saga-namek-2":1.25,"saga-namek-3":1.34,"saga-namek-4":1.78,"saga-piccolo-daimao-1":1.33,"saga-piccolo-daimao-2":1.34,"saga-piccolo-daimao-3":1.33,"saga-piccolo-daimao-4":1.33,"saga-piccolo-daimao-5":1.33,"saga-piccolo-daimao-6":1.33,"saga-red-ribbon-1":1.34,"saga-red-ribbon-2":1.34,"saga-red-ribbon-3":1.33,"saga-red-ribbon-4":1.33,"saga-red-ribbon-5":1.33,"saga-red-ribbon-6":1.34,"saga-red-ribbon-7":1.34,"saga-resurrection-f-1":1.77,"saga-resurrection-f-2":1.77,"saga-resurrection-f-3":1.77,"saga-resurrection-f-4":1.78,"saga-resurrection-f-5":1.85,"saga-resurrection-f-6":1.78,"saga-saiyan-1":1.33,"saga-saiyan-2":1.33,"saga-saiyan-3":1.33,"saga-saiyan-4":1.33,"saga-saiyan-5":1.33,"saga-saiyan-6":1.33,"saga-saiyan-7":1.33,"saga-shadow-dragon-1b":1.33,"saga-shadow-dragon-2b":1.36,"saga-shadow-dragon-3b":1.33,"saga-shadow-dragon-4b":1.33,"saga-shadow-dragon-5":1.33,"saga-shadow-dragon-6":1.33,"saga-shadow-dragon-7":1.47,"saga-super-17-1b":1.33,"saga-super-17-2b":1.33,"saga-super-17-3b":1.48,"saga-super-17-4":1.33,"saga-super-17-5":1.33,"saga-tournament-of-power-1":1.78,"saga-tournament-of-power-2":1.78,"saga-tournament-of-power-3":1.78,"saga-tournament-of-power-4":1.78,"saga-tournament-of-power-5":1.78,"saga-tournament-of-power-6":1.75,"saga-tournament-of-power-7":1.75};
+// Toriyama pieces shown in the gallery (rank pictures and the four
+// achievement-only pieces are left out so they stay rewards).
+const GALLERY_ART = ["art-333992", "art-bulma-bike-color", "art-bulma-goku-drive", "art-buu-vs-saiyans", "art-capsule-corp-race", "art-cell", "art-dragon-ball-promo", "art-f1-car", "art-flying-formation", "art-flying-formation-cyan", "art-gang-card", "art-goku-army-bike", "art-goku-astronaut", "art-goku-dragon-bird", "art-goku-gaming", "art-gt-trio", "art-img-6340", "art-original-gang", "art-pirate-goku", "art-scooter-saiyans", "art-toriyama-23", "art-toriyama-24", "art-toriyama-41", "art-toriyama-46", "art-toriyama-50", "art-toriyama-57", "art-toriyama-58", "art-toriyama-59", "art-toriyama-74", "art-toriyama-76", "art-toriyama-83", "art-toriyama-99", "art-tournament-of-power", "art-trunks", "art-z-fighters-lineup", "art-z-trio-sunburst", "manga-spine.png"];
+const _artSrc = f => 'img/' + f + (/\.\w+$/.test(f) ? '' : '.jpg');
+// One flat list for the shelf and the viewer: Toriyama art first, then the sagas in filter order.
+let GALLERY = null;
+function buildGallery(){
+  if(GALLERY) return GALLERY;
+  const seen = new Set(), list = [];
+  GALLERY_ART.forEach(f => { seen.add(f); list.push({f, group: 'Akira Toriyama art', cap: ''}); });
+  const order = (typeof SAGAS !== 'undefined' ? SAGAS : Object.keys(SAGA_ART));
+  order.forEach(sg => (SAGA_ART[sg] || []).forEach(([f, cap]) => {
+    if(seen.has(f)) return;
+    seen.add(f);
+    list.push({f, group: sg, cap: cap || ''});
+  }));
+  GALLERY = list;
+  return list;
+}
+function openGalView(file){
+  const list = buildGallery(), box = document.getElementById('gal-view');
+  if(!box) return;
+  let i = Math.max(0, list.findIndex(g => g.f === file));
+  const img = document.getElementById('gv-img'), cap = document.getElementById('gv-cap');
+  const show = () => {
+    const g = list[i];
+    // Saga pictures have a sharper copy for this full-size view (name-hd.jpg);
+    // if it is missing the normal picture is shown instead.
+    const hd = /^saga-/.test(g.f) ? 'img/' + g.f + '-hd.jpg' : '';
+    img.onerror = hd ? () => { img.onerror = null; img.src = _artSrc(g.f); } : null;
+    img.src = hd || _artSrc(g.f);
+    img.alt = (g.cap || g.group);
+    cap.innerHTML = esc(g.cap || g.group) + '<small>' + (g.cap ? esc(g.group) + ' &middot; ' : '') + (i + 1) + ' of ' + list.length + '</small>';
+  };
+  const step = n => { i = (i + n + list.length) % list.length; show(); };
+  const close = () => { box.hidden = true; img.onerror = null; img.src = ''; document.removeEventListener('keydown', onKey, true); };
+  const onKey = e => {
+    if(e.key === 'Escape'){ e.stopPropagation(); close(); }
+    else if(e.key === 'ArrowRight') step(1);
+    else if(e.key === 'ArrowLeft') step(-1);
+  };
+  document.getElementById('gv-prev').onclick = e => { e.stopPropagation(); step(-1); };
+  document.getElementById('gv-next').onclick = e => { e.stopPropagation(); step(1); };
+  document.getElementById('gv-close').onclick = e => { e.stopPropagation(); close(); };
+  img.onclick = e => { e.stopPropagation(); step(1); };
+  box.onclick = close;
+  let tx = null;
+  box.ontouchstart = e => { tx = e.touches[0].clientX; };
+  box.ontouchend = e => {
+    if(tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if(Math.abs(dx) > 45) step(dx < 0 ? 1 : -1);
+  };
+  document.addEventListener('keydown', onKey, true);
+  show();
+  box.hidden = false;
+}
+function initArtShelf(){
+  const row = document.getElementById('as-row');
+  if(!row || row.childElementCount) return;
+  const list = buildGallery();
+  let html = '', group = null;
+  list.forEach(g => {
+    if(g.group !== group){ group = g.group; html += '<div class="as-chap" title="' + esc(group) + '"><span>' + esc(group) + '</span></div>'; }
+    html += '<button type="button" class="as-item' + (/spine/.test(g.f) ? ' as-wide' : '') + '" data-g="' + esc(g.f) + '" title="' + esc(g.cap || g.group) + '"><img loading="lazy" decoding="async" src="' + _artSrc(g.f) + '" alt="' + esc(g.cap || g.group) + '"></button>';
+  });
+  row.innerHTML = html;
+  const count = document.getElementById('as-count');
+  if(count) count.textContent = list.length + ' pictures: Akira Toriyama art first, then every saga in order. Tap one to see it full size.';
+  row.addEventListener('click', e => { const b = e.target.closest('.as-item'); if(b) openGalView(b.dataset.g); });
+  // A picture that fails to load takes its frame with it instead of leaving an empty box.
+  row.addEventListener('error', e => { const b = e.target.closest && e.target.closest('.as-item'); if(b) b.remove(); }, true);
+  const nudge = dir => row.scrollBy({left: dir * row.clientWidth * .8, behavior: MOTION_OK() ? 'smooth' : 'auto'});
+  const p = document.getElementById('as-prev'), n = document.getElementById('as-next');
+  if(p) p.onclick = () => nudge(-1);
+  if(n) n.onclick = () => nudge(1);
+}
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initArtShelf); else initArtShelf();
+
+let _sagaCardKey = null, _sagaCardPicks = {saga: null, seq: [], picks: []};
+// Which pictures the banner shows. Each saga has its own shuffled order and a
+// bookmark (kept in this browser). The banner shows as many as fit, starting
+// at the bookmark, then the bookmark moves on by that many, so every picture
+// gets its turn before any repeats.
+function _sagaSeq(sg, art){
+  const n = art.length, KEY = 'kuji.sagaRot.v1';
+  let st = {};
+  try{ st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ st = {}; }
+  let rec = st[sg];
+  if(!rec || !Array.isArray(rec.o) || rec.o.length !== n || rec.o.some(v => !(v >= 0 && v < n))){
+    const o = Array.from({length: n}, (_, i) => i);
+    for(let i = n - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    rec = {o, p: 0};
+  }
+  const seq = rec.o.map((_, k) => art[rec.o[(rec.p + k) % n]]);
+  const commit = k => { rec.p = (rec.p + k) % n; st[sg] = rec; try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+  return {seq, commit};
+}
+// How many of these pictures fit side by side in `avail` pixels, at the size
+// the stylesheet gives them (keep the numbers here in step with .sgc-pic img).
+function _sagaFitCount(seq, avail){
+  const vw = window.innerWidth, phone = vw <= 700;
+  const H = phone ? 104 : 150, border = phone ? 6 : 8, overlap = 14;
+  const maxW = phone ? 0.44 * vw : (vw <= 1100 ? Math.min(230, 0.24 * vw) : Math.min(290, 0.17 * vw));
+  let used = 0, k = 0;
+  for(const [f] of seq){
+    const w = (String(f).indexOf('fig:') === 0 ? H : Math.min(maxW, H * (SAGA_AR[f] || 1.34))) + border;
+    const next = used + w - (k ? overlap : 0);
+    if(k >= 1 && next > avail) break;
+    used = next; k++;
+    if(k >= 8) break;
+  }
+  return Math.max(1, k);
+}
+function _sagaPicsHtml(picks, sg){
+  return picks.map(([f, cap, src], k) => {
+    const isFig = String(f).indexOf('fig:') === 0;
+    return '<button type="button" class="sgc-pic' + (isFig ? ' sgc-figpic' : '') + '" style="--k:' + k + '" '
+      + (isFig ? 'data-fig="' + esc(f.slice(4)) + '"' : 'data-g="' + esc(f) + '"')
+      + ' title="' + esc(cap || sg) + '"><img src="' + esc(isFig ? src : _artSrc(f)) + '" alt="' + esc(cap || sg) + '" decoding="async"></button>';
+  }).join('');
+}
+function _sagaAvail(el){
+  const cs = getComputedStyle(el), txt = el.querySelector('.sgc-text');
+  const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if(cs.flexDirection === 'column' || !txt) return inner - 8;
+  return inner - txt.getBoundingClientRect().width - (parseFloat(cs.columnGap) || 20) - 46;   // 46 = room for the orange slash and the tilt
+}
+// ── One banner, four kinds: Kuji set, character, saga, anime ──
+// The most specific filter in use decides which banner shows (a set beats a
+// character, a character beats a saga, a saga beats an anime), so there is
+// never more than one banner above the figures.
+function _bannerSubject(){
+  const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const st = val('filter-set'), cq = val('character-input').trim(), sg = val('filter-saga'), an = val('filter-anime');
+  if(st){ const rows = DATA.filter(d => d.set === st); if(rows.length) return {kind: 'set', key: 'set:' + st, title: st, rows}; }
+  if(cq.length >= 3){
+    const q = cq.toLowerCase(), rows = DATA.filter(d => (d.character || '').toLowerCase().includes(q));
+    if(rows.length) return {kind: 'char', key: 'char:' + q, title: cq, rows, q};
+  }
+  if(sg && SAGA_ART[sg] && SAGA_ART[sg].length){ const rows = DATA.filter(d => d.saga === sg); if(rows.length) return {kind: 'saga', key: sg, title: sg, rows}; }
+  if(an){ const rows = DATA.filter(d => d.anime === an); if(rows.length) return {kind: 'anime', key: 'anime:' + an, title: an, rows}; }
+  return null;
+}
+// The pictures each kind of banner draws from. Entries are [name, caption]
+// for gallery art, or ['fig:<id>', caption, photo] for a figure's own photo.
+function _bannerPool(sub){
+  const figPic = d => ['fig:' + d.id, (d.prize ? d.prize + ' · ' : '') + d.character, d.dbKujiImg];
+  const figs = rows => rows.filter(d => d.dbKujiImg).map(figPic);
+  if(sub.kind === 'saga') return SAGA_ART[sub.title].slice();
+  if(sub.kind === 'set') return figs(sub.rows);
+  const allArt = sagas => { const seen = new Set(), out = []; sagas.forEach(sn => (SAGA_ART[sn] || []).forEach(p => { if(!seen.has(p[0])){ seen.add(p[0]); out.push(p); } })); return out; };
+  if(sub.kind === 'anime'){
+    const order = (typeof SAGAS !== 'undefined' ? SAGAS : Object.keys(SAGA_ART));
+    const mine = new Set(sub.rows.map(d => d.saga));
+    const art = allArt(order.filter(sn => mine.has(sn)));
+    return art.length ? art : figs(sub.rows);
+  }
+  // character: saga pictures whose caption names the character, then the
+  // character's own figures (most valuable first) to fill any space left
+  const STOP = new Set(['super','saiyan','son','ssj','ss','god','blue','kid','mini','great','ape','full','power','form','final','ultra','instinct','the','and','vs','of','in','a']);
+  const words = sub.q.split(/[^a-z0-9]+/).filter(w => w.length > 1);
+  const core = words.filter(w => !STOP.has(w)), need = core.length ? core : words;
+  const art = allArt(Object.keys(SAGA_ART)).filter(p => { const c = (p[1] || '').toLowerCase(); return c && need.every(w => c.includes(w)); });
+  const byValue = sub.rows.slice().sort((x, y) => ((figureValueUsd(y) || {}).usd || 0) - ((figureValueUsd(x) || {}).usd || 0));
+  return art.length >= 4 ? art : art.concat(figs(byValue));
+}
+let _bannerTimer = null;
+function renderSagaCard(){
+  const sub = _bannerSubject();
+  // While a character is being typed, wait for a pause so the banner does not
+  // redraw (and use up its rotation) on every keystroke.
+  if(sub && sub.kind === 'char' && sub.key !== _sagaCardPicks.saga){
+    clearTimeout(_bannerTimer);
+    _bannerTimer = setTimeout(() => _drawBanner(_bannerSubject()), 450);
+    return;
+  }
+  clearTimeout(_bannerTimer);
+  _drawBanner(sub);
+}
+function _drawBanner(sub){
+  const el = document.getElementById('saga-card');
+  if(!el) return;
+  const key = (sub ? sub.key : '') + '|' + displayCurrency;
+  if(key === _sagaCardKey) return;
+  _sagaCardKey = key;
+  const pool = sub ? _bannerPool(sub) : [];
+  if(!sub || !pool.length){ el.hidden = true; el.innerHTML = ''; _sagaCardPicks = {saga: null, seq: [], picks: []}; return; }
+  const rows = sub.rows, sg = sub.title;
+  const isNewSaga = _sagaCardPicks.saga !== sub.key;
+  let rot = null;
+  if(isNewSaga){ rot = _sagaSeq(sub.key, pool); _sagaCardPicks = {saga: sub.key, seq: rot.seq, picks: rot.seq.slice(0, 1)}; }
+  const sets = new Set(rows.map(d => d.set)).size;
+  let top = null, tv = 0, total = 0;
+  rows.forEach(d => { const v = (figureValueUsd(d) || {}).usd || 0; total += v; if(v > tv){ tv = v; top = d; } });
+  const money = usd => '~' + esc(formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency));
+  const topLine = top
+    ? '<br>Top: <button type="button" class="sgc-top" data-fig="' + top.id + '">' + esc(top.character) + '</button> <b>' + money(tv) + '</b>'
+    : '';
+  const TYPE = {masterlise: 'Masterlise', 'non-masterlise': 'Non-Masterlise', smsp: 'SMSP', '40th': '40th Anniversary'};
+  const eyebrow = {saga: 'Now scanning', set: 'Now scanning · Kuji set', char: 'Now scanning · Character', anime: 'Now scanning · Anime'}[sub.kind];
+  const subLine = sub.kind === 'set'
+    ? '<b>' + rows.length + '</b> prize' + (rows.length === 1 ? '' : 's') + (rows[0].dateStr ? ' · ' + esc(rows[0].dateStr) : '') + (rows[0].type ? ' · ' + esc(TYPE[rows[0].type] || rows[0].type) : '')
+      + topLine + (total ? '<br>Whole set: <b>' + money(total) + '</b>' : '')
+    : '<b>' + rows.length + '</b> figure' + (rows.length === 1 ? '' : 's') + ' in <b>' + sets + '</b> set' + (sets === 1 ? '' : 's') + topLine;
+  // backdrop: gallery art if the banner has any, otherwise the set's own poster
+  const firstArt = _sagaCardPicks.seq.find(p => String(p[0]).indexOf('fig:') !== 0);
+  const bg = firstArt ? _artSrc(firstArt[0]) : (rows.find(d => d.setImg) || {}).setImg || '';
+  el.innerHTML = '<div class="sgc-bg"' + (bg ? ' style="background-image:url(\'' + esc(bg) + '\')"' : '') + '></div><div class="sgc-shade"></div><div class="sgc-slash"></div>'
+    + '<div class="sgc-text"><div class="sgc-eyebrow">' + eyebrow + '</div><div class="sgc-title">' + esc(sg) + '</div>'
+    + '<div class="sgc-sub">' + subLine + '</div></div>'
+    + '<div class="sgc-pics"></div>';
+  // Text first, then as many pictures as fit beside it (not a fixed three).
+  el.hidden = false;
+  const fit = _sagaFitCount(_sagaCardPicks.seq, _sagaAvail(el));
+  if(rot) rot.commit(fit);
+  _sagaCardPicks.picks = _sagaCardPicks.seq.slice(0, fit);
+  el.querySelector('.sgc-pics').innerHTML = _sagaPicsHtml(_sagaCardPicks.picks, sg);
+  el.onclick = e => {
+    const pic = e.target.closest('.sgc-pic'), fig = e.target.closest('.sgc-top');
+    if(pic && pic.dataset.fig && typeof openFigure === 'function') openFigure(+pic.dataset.fig);
+    else if(pic) openGalView(pic.dataset.g);
+    else if(fig && typeof openFigure === 'function') openFigure(+fig.dataset.fig);
+  };
+  el.hidden = false;
+  if(isNewSaga){ el.classList.remove('sgc-in'); void el.offsetWidth; el.classList.add('sgc-in'); }
+}
+
+// When the window changes size the banner re-counts how many pictures fit
+// (same pictures, same order; the bookmark does not move).
+window.addEventListener('resize', () => {
+  const el = document.getElementById('saga-card');
+  if(!el || el.hidden || !_sagaCardPicks.saga || !_sagaCardPicks.seq.length) return;
+  const fit = _sagaFitCount(_sagaCardPicks.seq, _sagaAvail(el));
+  if(fit === _sagaCardPicks.picks.length) return;
+  _sagaCardPicks.picks = _sagaCardPicks.seq.slice(0, fit);
+  const box = el.querySelector('.sgc-pics');
+  if(box) box.innerHTML = _sagaPicsHtml(_sagaCardPicks.picks, (el.querySelector('.sgc-title') || {}).textContent || '');
+});
+
+// ── Easter-egg: click the scouter logo for a random Toriyama panel ────
+(function(){
+  const modal = document.getElementById('art-modal');
+  const close = document.getElementById('art-modal-close');
+  const img   = document.getElementById('art-modal-img');
+  const logo  = document.querySelector('.hero-logo');
+  if(!modal || !logo) return;
+  // Easter-egg carousel rotation. Tournament-of-Power removed — it's
+  // now the Top 10 backdrop and would be redundant here. Added: the
+  // Buu banner that was demoted from Top 10 (still on disk, finally
+  // gets a home), the un-painted "gang with Roshi" piece (sister of
+  // the painted footer-right image), the Z-fighters lineup, the
+  // Capsule Corp racing car (Trunks + Bulma + Bulla), and Goku riding
+  // the red dragon-bird. Latest additions: kid-Goku + bunny-Bulma on
+  // the Capsule Corp AF4029 bike and Goku in WWII US-Army sergeant
+  // kit on a wartime Harley — both straight from Toriyama's color
+  // motorcycle series, reducing repetition in the rotation.
+  const gallery = [
+    'img/art-pirate-goku.jpg',
+    'img/art-gt-trio.jpg',
+    'img/art-flying-formation.jpg',
+    'img/art-f1-car.jpg',
+    'img/art-z-trio-sunburst.jpg',
+    'img/art-scooter-saiyans.jpg',
+    'img/art-dragon-ball-promo.jpg',
+    'img/art-buu-vs-saiyans.jpg',
+    'img/art-gang-card.jpg',
+    'img/art-z-fighters-lineup.jpg',
+    'img/art-capsule-corp-race.jpg',
+    'img/art-goku-dragon-bird.jpg',
+    'img/art-bulma-bike-color.jpg',
+    'img/art-goku-army-bike.jpg',
+    'img/art-goku-astronaut.jpg',
+    'img/art-flying-formation-cyan.jpg',
+    'img/art-trunks.jpg',
+
+    // Bulk Toriyama art bucket (art.zip — May 2026 drop).
+    'img/art-toriyama-23.jpg',
+    'img/art-toriyama-24.jpg',
+    'img/art-toriyama-41.jpg',
+    'img/art-toriyama-46.jpg',
+    'img/art-toriyama-50.jpg',
+    'img/art-toriyama-57.jpg',
+    'img/art-toriyama-58.jpg',
+    'img/art-toriyama-59.jpg',
+    'img/art-toriyama-74.jpg',
+    'img/art-toriyama-76.jpg',
+    'img/art-toriyama-83.jpg',
+    'img/art-toriyama-99.jpg',
+    'img/art-333992.jpg',
+    'img/art-img-6340.jpg',
+  ];
+  let lastIdx = -1;
+  function pick(){
+    // Avoid showing the same image twice in a row.
+    let i;
+    do { i = Math.floor(Math.random() * gallery.length); } while(gallery.length > 1 && i === lastIdx);
+    lastIdx = i;
+    return gallery[i];
+  }
+  // Collector profile — recomputed on every open so fresh toggles
+  // reflect immediately. Hidden when the user has nothing collected
+  // yet so the first-time experience is still the art-only easter
+  // egg. All helpers (figureValueUsd, convertFromTo, formatCurrency,
+  // displayCurrency, DATA, collection, getOwnedCount) come from the
+  // surrounding script scope.
+  // Power level = what the owned figures are worth in US dollars (kept
+  // in dollars whatever currency is on display, so ranks never shift
+  // with exchange rates). Each rank starts at `min`.
+  // Thresholds raised 2026-11-29: the whole catalogue is worth about
+  // $52,700, so Ultra Instinct now takes more than half of it. Pictures are
+  // anime frames only (never from a game), 1280 px wide.
+  const POWER_RANKS = [
+    {min: 0,     name: 'Earthling',                     img: 'img/rank-hd-1-earthling.jpg'},
+    {min: 250,   name: 'Turtle School Student',         img: 'img/rank-hd-2-turtle-school.jpg'},
+    {min: 750,   name: 'Z Fighter',                     img: 'img/rank-hd-3-z-fighter.jpg'},
+    {min: 1500,  name: 'Saiyan Elite',                  img: 'img/rank-hd-4-saiyan-elite.jpg'},
+    {min: 3000,  name: 'Super Saiyan',                  img: 'img/rank-hd-5-super-saiyan.jpg'},
+    {min: 5000,  name: 'Super Saiyan 2',                img: 'img/rank-hd-6-super-saiyan-2.jpg'},
+    {min: 9001,  name: 'Super Saiyan 3 (over 9000!)',   img: 'img/rank-hd-7-super-saiyan-3.jpg'},
+    {min: 15000, name: 'Super Saiyan God',              img: 'img/rank-hd-8b-super-saiyan-god.jpg'},
+    {min: 30000, name: 'Ultra Instinct',                img: 'img/rank-hd-9-ultra-instinct.jpg'},
+  ];
+  window.POWER_RANKS = POWER_RANKS; // the rank-up effect reads these
+  function populateProfile(){
+    const el = document.getElementById('art-modal-stats');
+    if(!el) return;
+    const money = (v, cur) => formatCurrency(convertFromTo(v, cur, displayCurrency), displayCurrency);
+    const owned = (collection && collection.size) ? DATA.filter(d => collection.has(d.key)) : [];
+    if(!owned.length){
+      el.innerHTML = '<div class="pl-box"><div class="pl-label">Power level</div><div class="pl-value">—</div>'
+        + '<div class="pl-rank">No reading yet</div>'
+        + '<div class="pl-next">Tap the dragon ball button on any figure to mark it as owned. Your scouter reads the value of your collection and ranks it, from Earthling up to Ultra Instinct.</div></div>';
+      el.hidden = false;
+      return;
+    }
+    const n = d => getOwnedCount(d.key) || 1;
+    let figs = 0, grails = 0, worthUsd = 0, ebayUsd = 0, ebayN = 0, mercJpy = 0, mercN = 0;
+    const valued = [];
+    owned.forEach(d => {
+      const c = n(d);
+      figs += c;
+      if(d.isGrail) grails += c;
+      const v = ownValueUsd(d);
+      if(v && v.usd){ worthUsd += v.usd * c; valued.push({d, usd: v.usd, source: v.source}); }
+      if(+d.ebay > 0){ ebayUsd += d.ebay * c; ebayN += c; }
+      if(+d.mercari > 0){ mercJpy += d.mercari * c; mercN += c; }
+    });
+    // Sets in progress / complete.
+    const sets = {};
+    for(const d of DATA){
+      const s = sets[d.set] || (sets[d.set] = {name: d.set, owned: 0, total: 0});
+      s.total++;
+      if(collection.has(d.key)) s.owned++;
+    }
+    const started = Object.values(sets).filter(s => s.owned > 0);
+    const complete = started.filter(s => s.owned === s.total).length;
+    const closest = started.filter(s => s.owned < s.total)
+      .sort((a, b) => (a.total - a.owned) - (b.total - b.owned) || b.owned / b.total - a.owned / a.total)
+      .slice(0, 3);
+    // Power level and rank.
+    const power = Math.round(worthUsd);
+    let ri = 0;
+    POWER_RANKS.forEach((r, i) => { if(power >= r.min) ri = i; });
+    const rank = POWER_RANKS[ri], next = POWER_RANKS[ri + 1];
+    const pct = next ? Math.max(3, Math.min(100, (power - rank.min) / (next.min - rank.min) * 100)) : 100;
+    const nextLine = next
+      ? esc(money(next.min - power, 'USD')) + ' more in collection value to reach ' + esc(next.name)
+      : 'Top rank reached.';
+    const top = valued.sort((a, b) => b.usd - a.usd).slice(0, 3);
+    const row = (label, value, small) => '<div class="ams-row"><span>' + label + (small ? '<small>' + small + '</small>' : '') + '</span><b>' + value + '</b></div>';
+    el.innerHTML =
+        '<div class="pl-box">'
+      +   '<div class="pl-art"><img src="' + rank.img + '" alt="" onerror="this.parentNode.style.display=\'none\'"/><span>Rank ' + (ri + 1) + ' of ' + POWER_RANKS.length + '</span></div>'
+      +   '<div class="pl-label">Power level</div>'
+      +   '<div class="pl-value" data-power="' + power.toLocaleString('en-US') + '">0</div>'
+      +   '<div class="pl-rank">' + esc(rank.name) + '</div>'
+      +   '<div class="pl-bar" role="img" aria-label="Progress to the next rank: ' + Math.round(pct) + '%"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
+      +   '<div class="pl-next">' + nextLine + '</div>'
+      +   '<div class="pl-how">Power level = the value of the figures you own, in US dollars: the shop price while a shop still sells it, the resale price once it is sold out.</div></div>'
+      + '<div class="ams-title">Ranks</div>'
+      + '<ol class="pl-ladder">' + POWER_RANKS.map((r, i) => {
+          const got = i <= ri, short = r.name.replace(/ \(.*\)$/, '');
+          const need = formatCurrency(convertFromTo(r.min, 'USD', displayCurrency), displayCurrency);
+          return '<li class="' + (got ? 'is-got' : 'is-locked') + (i === ri ? ' is-now' : '') + '" title="' + esc(short) + (got ? '' : ' — unlocks at ' + esc(need)) + '">'
+            + '<span class="pl-thumb"><img loading="lazy" decoding="async" src="' + r.img + '" alt=""/>' + (got ? '' : '<b>?</b>') + '</span>'
+            + '<small>' + (got ? esc(short) : esc(need)) + '</small></li>';
+        }).join('') + '</ol>'
+      + '<div class="ams-title">Your collection</div>'
+      + row('Figures owned', figs)
+      + row('Grails owned', grails)
+      + row('Value on eBay', ebayN ? esc(money(ebayUsd, 'USD')) : '—', ebayN + ' of ' + figs + ' figures have an eBay price')
+      + row('Value on Mercari Japan', mercN ? esc(money(mercJpy, 'JPY')) : '—', mercN + ' of ' + figs + ' figures have a Mercari price')
+      + row('Sets complete', complete + (complete > 0 ? ' <button type="button" class="pl-replay" data-shenron="1">▶ Summon Shenron</button>' : ''))
+      + row('Sets in progress', started.length - complete)
+      + '<div class="ams-title">Most valuable pieces</div>'
+      + (top.length ? '<ol class="pf-list">' + top.map(({d, usd, source}) => {
+          const img = d.dbKujiImg || d.setImg || null;
+          return '<li>' + (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt=""/>' : '')
+            + '<span class="pf-text">' + esc(d.character) + '<small>' + esc(d.set) + ' · ' + esc(d.prize) + '</small></span>'
+            + '<span class="pf-val">' + (source === 'mercari' ? '~' : '') + esc(money(usd, 'USD')) + '</span></li>';
+        }).join('') + '</ol>' : '<div class="pf-none">None of your figures has a price on file yet.</div>')
+      + '<div class="ams-title">Closest to finishing</div>'
+      + (closest.length ? '<ul class="pf-list">' + closest.map(s => {
+          const left = s.total - s.owned;
+          return '<li><span class="pf-text">' + esc(s.name) + '<small>' + s.owned + ' of ' + s.total + ' owned · ' + left + ' to go</small>'
+            + '<span class="pf-set-bar"><i style="width:' + (s.owned / s.total * 100).toFixed(0) + '%"></i></span></span></li>';
+        }).join('') + '</ul>' : '<div class="pf-none">' + (complete ? 'Every set you have started is complete.' : 'Start a set to see it here.') + '</div>');
+    el.hidden = false;
+    // The reading ticks up from zero each time the profile is opened.
+    const pv = el.querySelector('.pl-value[data-power]');
+    if(pv) countUpText(pv, pv.dataset.power, 1100);
+    // "Summon Shenron" replay (the profile panel stops clicks from bubbling, so listen here)
+    el.onclick = e => { if(e.target.closest('[data-shenron]')) summonShenron('Shenron', 'Your wish has been granted'); };
+  }
+  function open(){
+    populateProfile();
+    modal.hidden = false;
+    modal.setAttribute('aria-hidden', 'false');
+    setTimeout(() => close && close.focus(), 0);
+  }
+  // Expose open() so the visible header button (and any future trigger)
+  // can re-use the exact same code path as the logo easter egg.
+  window.openScouterProfile = open;
+  function dismiss(){
+    modal.hidden = true;
+    modal.setAttribute('aria-hidden', 'true');
+    img.src = ''; // free the bitmap
+  }
+  // Self-heal on broken image src — if the chosen file 404s (e.g. an
+  // upload was missed), keep picking until we find one that loads.
+  // Bounded by gallery length so we never infinite-loop if EVERY file
+  // is missing.
+  let _failAttempts = 0;
+  img.addEventListener('error', () => {
+    if(!modal || modal.hidden) return; // ignore the deliberate src='' on dismiss
+    if(_failAttempts >= gallery.length){ _failAttempts = 0; return; }
+    _failAttempts++;
+    img.src = pick();
+  });
+  img.addEventListener('load', () => { _failAttempts = 0; });
+  logo.addEventListener('click', e => { e.preventDefault(); open(); });
+  logo.setAttribute('title', 'Open your Scouter Profile');
+  // Visible header button — same handler as the logo easter egg so
+  // there's now a discoverable entry point alongside the hidden one.
+  const profileBtn = document.getElementById('scouter-profile-btn');
+  if(profileBtn) profileBtn.addEventListener('click', e => { e.preventDefault(); open(); });
+  // Clicking the art inside the modal cycles to the next piece so the
+  // caption's "Tap the art for another" promise actually works.
+  img.addEventListener('click', e => {
+    e.stopPropagation(); // don't bubble to the backdrop dismiss handler
+    img.src = pick();
+  });
+  const galleryLink = document.getElementById('art-modal-gallery-link');
+  if(galleryLink) galleryLink.addEventListener('click', () => {
+    dismiss();
+    const shelf = document.getElementById('art-shelf');
+    if(shelf) shelf.scrollIntoView({behavior: 'auto', block: 'center'}); // the page is very long, so jump rather than glide
+  });
+  if(close) close.addEventListener('click', dismiss);
+  modal.addEventListener('click', dismiss);
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && !modal.hidden) dismiss();
+  });
+})();
+
+// ── Achievement toast API ─────────────────────────────────────────────
+// Globally-callable showAchievement({title, sub, art}) — used by the
+// collection trigger hooks in renderSetCompletion + the milestone
+// triggers in toggleOwn/setOwnedCount (wired in later phases).
+//
+// Behavior:
+//   - Populates the toast markup with the payload's title/sub/art.
+//   - Slides in (or fades, under prefers-reduced-motion) bottom-right.
+//   - Auto-dismisses after 3.5s.
+//   - If called while another toast is showing, queues sequentially
+//     with an 800ms gap so multiple milestone fires don't squash each
+//     other (e.g. a single owned-toggle that crosses both a figure-
+//     count AND a value milestone).
+//   - Dedupes consecutive calls with the same title (e.g. double-
+//     toggling) to avoid stutter.
+
+// ── Capsule "BOM!" puff ─────────────────────────────────────────────
+// Spawns a comic-book cloud puff next to a capsule's right-side press
+// button cap. Three triggers, one per natural interaction with the
+// capsule:
+//   • Toggle / button capsules (LOP, Grail, view tabs, Reset) — fire
+//     immediately on click. The click IS the action.
+//   • Dropdown capsules (Year / Kuji Set / Saga / Anime / Set Type)
+//     — fire on `change`, NOT on the click that opens the menu, so
+//     the puff only goes off once the user actually picks a value.
+//   • Text & numeric input capsules (Search, Character, price Min /
+//     Max) — fire on debounced `input` (400 ms after typing stops),
+//     so the puff goes off once per typed-string rather than once
+//     per keystroke.
+// CSS keyframes (under `.capsule-puff` near the end of the stylesheet)
+// handle pop+fade; node auto-removes at 700 ms. Reduced-motion users
+// see nothing — the puff stays in the DOM briefly but `display:none`.
+(function setupCapsulePuff(){
+  const root = document.getElementById('controls');
+  if(!root) return;
+  // Inline cloud-burst SVG with "BOM!" text. White fill, cyan stroke
+  // for the cloud; scouter-yellow fill + red stroke for the text
+  // (paint-order: stroke so the red ring sits underneath the yellow).
+  const PUFF_SVG =
+    '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
+  +   '<path d="M50,8 C58,5 65,12 70,8 C77,5 82,12 80,20 C90,22 95,30 90,38 C95,45 92,55 84,58 C90,68 82,78 72,75 C70,85 58,90 50,82 C42,90 30,85 28,75 C18,78 10,68 16,58 C8,55 5,45 10,38 C5,30 10,22 20,20 C18,12 23,5 30,8 C35,12 42,5 50,8 Z" '
+  +     'fill="#ffffff" stroke="#7fe5ff" stroke-width="4" stroke-linejoin="round"/>'
+  +   '<g transform="translate(50 56) rotate(-6)">'
+  +     '<text text-anchor="middle" dominant-baseline="central" '
+  +       'font-family="Bebas Neue, system-ui, sans-serif" font-size="30" font-weight="900" '
+  +       'fill="#ffc400" stroke="#dc2626" stroke-width="3" style="paint-order:stroke">BOM!</text>'
+  +   '</g>'
+  + '</svg>';
+  // The same cloud, at any point and size, for the "owned" effect.
+  window._bomPuff = (x, y, size) => {
+    const puff = document.createElement('div');
+    puff.className = 'capsule-puff';
+    puff.style.left = x + 'px';
+    puff.style.top  = y + 'px';
+    if(size){ puff.style.width = size + 'px'; puff.style.height = size + 'px'; }
+    puff.innerHTML = PUFF_SVG;
+    document.body.appendChild(puff);
+    setTimeout(() => puff.remove(), 700);
+  };
+  function spawn(capsule){
+    if(!capsule) return;
+    const r = capsule.getBoundingClientRect();
+    // Anchor just past the right-side knob (cap protrudes ~25 px past
+    // the capsule body — see ::after rule at top:50%; right:-25px).
+    const x = r.right + 14;
+    const y = r.top + r.height / 2;
+    const puff = document.createElement('div');
+    puff.className = 'capsule-puff';
+    puff.style.left = x + 'px';
+    puff.style.top  = y + 'px';
+    puff.innerHTML = PUFF_SVG;
+    document.body.appendChild(puff);
+    setTimeout(() => puff.remove(), 700);
+  }
+
+  // 1. Toggle / button capsules — fire on click.
+  const CLICK_SEL = '#lop-toggle, #grail-toggle, #controls .view-tab, #reset-btn';
+  root.addEventListener('click', e => {
+    const cap = e.target.closest(CLICK_SEL);
+    if(cap) spawn(cap);
+  });
+
+  // 2. Dropdown capsules — fire on `change` (after a value is picked,
+  //    not on the click that opens the menu).
+  const CHANGE_SEL = '.ctrl-year, .ctrl-kuji-set, .ctrl-saga, .ctrl-anime, .ctrl-set-type';
+  root.addEventListener('change', e => {
+    const cap = e.target.closest(CHANGE_SEL);
+    if(cap) spawn(cap);
+  });
+
+  // 3. Text / numeric input capsules — fire on debounced `input`
+  //    so each typed-string yields one puff once typing settles.
+  const INPUT_SEL = '.ctrl-search, .ctrl-character, .range-cap';
+  const INPUT_DEBOUNCE_MS = 400;
+  const textTimers = new WeakMap();
+  root.addEventListener('input', e => {
+    const cap = e.target.closest(INPUT_SEL);
+    if(!cap) return;
+    // Only fire when the input actually has a value — clearing the
+    // field down to empty shouldn't trigger.
+    const inp = e.target;
+    if(!inp.value || !inp.value.trim()) {
+      clearTimeout(textTimers.get(cap));
+      textTimers.delete(cap);
+      return;
+    }
+    clearTimeout(textTimers.get(cap));
+    const id = setTimeout(() => {
+      spawn(cap);
+      textTimers.delete(cap);
+    }, INPUT_DEBOUNCE_MS);
+    textTimers.set(cap, id);
+  });
+
+  // 4. Toolbar currency picker — same dropdown semantics as the filter
+  //    selects above. It lives outside #controls (in #toolbar) so it
+  //    needs its own change listener. Puff is anchored on #toolbar so
+  //    the cloud appears next to the toolbar's right-side knob.
+  const toolbar = document.getElementById('toolbar');
+  if(toolbar){
+    toolbar.addEventListener('change', e => {
+      if(e.target.id === 'currency-select') spawn(toolbar);
+    });
+  }
+})();
+
+(function setupAchievementToast(){
+  const toast = document.getElementById('achievement-toast');
+  if(!toast) return;
+  const artEl   = document.getElementById('achievement-art');
+  const titleEl = document.getElementById('achievement-title');
+  const subEl   = document.getElementById('achievement-sub');
+  const queue = [];
+  let active = false;
+  let lastTitle = null;
+  let currentAnim = null;
+
+  const reducedMotion = () =>
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function animate(frames, duration){
+    if(currentAnim) currentAnim.cancel();
+    currentAnim = toast.animate(frames, {
+      duration: reducedMotion() ? 200 : duration,
+      easing: 'ease-out',
+      fill: 'forwards',
+    });
+    return currentAnim;
+  }
+
+  function show(payload){
+    artEl.src   = payload.art || '';
+    artEl.alt   = payload.title || '';
+    titleEl.textContent = payload.title || '';
+    subEl.textContent   = payload.sub   || '';
+    toast.setAttribute('aria-hidden', 'false');
+    // Web Animations API — sidesteps CSS-transition cascade weirdness.
+    // Slides up + fades in over 350ms.
+    animate([
+      { opacity: 0, transform: 'translateY(20px) scale(0.96)' },
+      { opacity: 1, transform: 'translateY(0) scale(1)'      },
+    ], 350);
+    lastTitle = payload.title;
+    setTimeout(hide, 3500);
+  }
+  function hide(){
+    // Fade-out animation (350ms) then teardown.
+    animate([
+      { opacity: 1, transform: 'translateY(0) scale(1)'      },
+      { opacity: 0, transform: 'translateY(10px) scale(0.98)' },
+    ], 350);
+    setTimeout(() => {
+      toast.setAttribute('aria-hidden', 'true');
+      artEl.src = ''; // free the bitmap
+      active = false;
+      // 800ms breather before showing the next queued toast — gives
+      // the user a moment to register one milestone before the next.
+      if(queue.length){
+        const next = queue.shift();
+        setTimeout(() => { active = true; show(next); }, 800);
+        active = true;
+      }
+    }, 380); // matches the 350ms hide animation + small buffer
+  }
+  window.showAchievement = function(payload){
+    if(!payload || !payload.title) return;
+    // Dedupe consecutive identical fires.
+    if(payload.title === lastTitle && active) return;
+    if(active){ queue.push(payload); return; }
+    active = true;
+    show(payload);
+  };
+})();
+
+// ── Backup buttons (Export + Import in the footer) ────────────────────
+document.getElementById('export-data-btn').addEventListener('click', exportBackupData);
+document.getElementById('export-csv-btn').addEventListener('click', exportCollectionCsv);
+document.getElementById('import-data-input').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  importBackupData(file);
+  // Reset the input value so re-importing the same file fires `change` again.
+  e.target.value = '';
+});
+// Keyboard support for the <label> wrapping the file-input — without
+// this, Tab + Enter on the label does nothing because labels aren't
+// inherently focusable buttons. Tabindex=0 on the markup makes it
+// reachable; this listener triggers the file picker on Enter/Space.
+document.querySelector('label[for="import-data-input"]').addEventListener('keydown', e => {
+  if(e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
+    document.getElementById('import-data-input').click();
+  }
+});
+
+/* ════════════════════════════════════════════════════════════════════════
+   CHUNK 2: FEATURES — sparklines / set-completion / compare
+   Defines: salesSparkSvg, isComparing/toggleCompare, renderCompareBar,
+   openCompareModal/closeCompareModal, renderSetCompletion,
+   updateCollectorPanelsVisibility. Wires event listeners and runs
+   initial renders.
+   ════════════════════════════════════════════════════════════════════════ */
+
+// ── Sales history: one shared source for the row sparkline, the trend
+//    arrow and the lightbox chart ──
+// Everything here reads the same confirmed brand-new sales the headline
+// price is built from (see typicalNewPrice), for both marketplaces, back
+// to SALES_FLOOR_ISO. Older unverified rows are never plotted, so the
+// chart, the arrow and the price can't disagree about what was sold.
+const SALES_FLOOR_ISO = '2024-01-01';
+const SALES_YEAR_ISO  = '2026-01-01';
+const SALES_MARKETS = {
+  ebay:    {label: 'eBay',       color: '#3a9fd6', cur: 'USD'},
+  mercari: {label: 'Mercari JP', color: '#d07f24', cur: 'JPY'},
+};
+const SALES_TREND_DAYS = 90;      // recent window, compared with the 90 days before it
+const SALES_TREND_MIN  = 3;       // sales needed in EACH window
+const SALES_TREND_FLAT = 0.08;    // within ±8% counts as flat
+
+function _median(arr){
+  if(!arr.length) return null;
+  const s = arr.slice().sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+const _salesCache = new WeakMap();
+function salesPoints(d, market){
+  if(!d) return [];
+  const src = market === 'ebay' ? d.ebayHistory : (d.mercariStats ? d.mercariHistory : null);
+  if(!Array.isArray(src) || !src.length) return [];
+  const hit = _salesCache.get(src);
+  if(hit) return hit;
+  const floor = Date.parse(SALES_FLOOR_ISO);
+  const out = [];
+  src.forEach(r => {
+    if(!r || r.price == null || typeof r.date !== 'string') return;
+    if(market === 'ebay' && r.condition !== 'new') return;
+    const t = Date.parse(r.date), p = +r.price;
+    if(isNaN(t) || t < floor || !isFinite(p) || p <= 0) return;
+    let url = '';
+    if(market === 'ebay'){
+      if(typeof r.url === 'string' && /^https:\/\/www\.ebay\.com\//.test(r.url)) url = r.url;
+    } else if(r.id && /^[A-Za-z0-9]+$/.test(String(r.id))){
+      url = 'https://jp.mercari.com/' + (/^m\d+$/.test(String(r.id)) ? 'item/' : 'shops/product/') + r.id;
+    }
+    out.push({t, p, date: r.date, market, url,
+              title: market === 'ebay' && typeof r.title === 'string' ? r.title : '',
+              qty: market === 'ebay' ? Math.max(1, Math.round(+r.qty || 1)) : 1});
+  });
+  out.sort((a, b) => a.t - b.t);
+  _salesCache.set(src, out);
+  return out;
+}
+function salesAnchor(d, market, pts){
+  const t = Date.parse((market === 'ebay' ? d.ebayUpdated : d.mercariUpdated) || '');
+  const last = pts && pts.length ? pts[pts.length - 1].t : NaN;
+  if(isNaN(t)) return last;
+  return isNaN(last) ? t : Math.max(t, last);
+}
+// One median per period. A period only counts once it has `minN` sales,
+// so a single odd sale can't bend the trend line.
+function monthlyMedians(points, minN, byQuarter){
+  const by = new Map();
+  points.forEach(pt => {
+    const k = byQuarter ? pt.date.slice(0, 4) + 'Q' + Math.floor((+pt.date.slice(5, 7) - 1) / 3) : pt.date.slice(0, 7);
+    if(!by.has(k)) by.set(k, []);
+    by.get(k).push(pt);
+  });
+  return Array.from(by.keys()).sort().map(k => {
+    const a = by.get(k);
+    return {key: k, t: a.reduce((s, x) => s + x.t, 0) / a.length, p: _median(a.map(x => x.p)), n: a.length};
+  }).filter(m => m.n >= (minN || 1));
+}
+// Trend-line points: month by month where sales are frequent enough (2+
+// months with 2+ sales each), otherwise quarter by quarter. Returns
+// {pts, quarterly} or null when even quarters are too thin.
+function trendLinePoints(points){
+  const m = monthlyMedians(points, 2);
+  if(m.length >= 2) return {pts: m, quarterly: false};
+  const q = monthlyMedians(points, 2, true);
+  return q.length >= 2 ? {pts: q, quarterly: true} : null;
+}
+// Typical price in the last 90 days against the 90 days before. Returns
+// null unless both windows hold at least SALES_TREND_MIN sales.
+function salesTrend(d, market){
+  const pts = salesPoints(d, market);
+  if(pts.length < SALES_TREND_MIN * 2) return null;
+  const anchor = salesAnchor(d, market, pts);
+  const c1 = anchor - SALES_TREND_DAYS * 864e5, c0 = anchor - 2 * SALES_TREND_DAYS * 864e5;
+  const recent = [], prior = [];
+  pts.forEach(x => { if(x.t >= c1) recent.push(x.p); else if(x.t >= c0) prior.push(x.p); });
+  if(recent.length < SALES_TREND_MIN || prior.length < SALES_TREND_MIN) return null;
+  const a = _median(recent), b = _median(prior);
+  if(!(b > 0)) return null;
+  const pct = (a - b) / b;
+  return {pct, dir: Math.abs(pct) < SALES_TREND_FLAT ? 'flat' : (pct > 0 ? 'up' : 'down')};
+}
+
+// Row sparkline: the typical price over time for one marketplace (by
+// month, or by quarter when sales are sparse). Returns '' when there
+// isn't enough history, so those rows don't sprout an empty box.
+function salesSparkSvg(d, market, figId){
+  const pts = salesPoints(d, market);
+  if(pts.length < 4) return '';
+  const tl = trendLinePoints(pts);
+  if(!tl) return '';
+  const mm = tl.pts;
+  const W = 72, H = 20, PAD = 2;
+  const tMin = mm[0].t, tMax = mm[mm.length - 1].t;
+  let pMin = Infinity, pMax = -Infinity;
+  mm.forEach(m => { if(m.p < pMin) pMin = m.p; if(m.p > pMax) pMax = m.p; });
+  const xRange = Math.max(1, tMax - tMin);
+  const flat = pMax - pMin < pMax * 0.005;
+  const yRange = Math.max(pMax * 0.005, pMax - pMin);
+  const xs = mm.map(m => ({
+    x: PAD + ((m.t - tMin) / xRange) * (W - 2 * PAD),
+    y: flat ? H / 2 : PAD + (1 - (m.p - pMin) / yRange) * (H - 2 * PAD),
+  }));
+  const linePath = xs.map((pt, i) => (i === 0 ? 'M' : 'L') + pt.x.toFixed(2) + ' ' + pt.y.toFixed(2)).join(' ');
+  const areaPath = linePath + ' L ' + xs[xs.length - 1].x.toFixed(2) + ' ' + H + ' L ' + xs[0].x.toFixed(2) + ' ' + H + ' Z';
+  const tr = salesTrend(d, market);
+  const cls = !tr || tr.dir === 'flat' ? 'sl-flat' : (tr.dir === 'up' ? 'sl-up' : 'sl-down');
+  const end = xs[xs.length - 1];
+  const name = SALES_MARKETS[market].label;
+  const interactive = (figId != null && !isNaN(+figId));
+  const a11y = interactive
+    ? 'role="button" tabindex="0" data-fig-id="' + (+figId) + '" aria-label="Open ' + name + ' sales chart"'
+    : 'aria-hidden="true"';
+  return '<svg class="sparkline ' + cls + '" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" ' + a11y + '>'
+    + '<title>' + name + ': typical price by ' + (tl.quarterly ? 'quarter' : 'month') + ', ' + pts.length + ' brand-new sales</title>'
+    + '<path class="sl-area" d="' + areaPath + '"/>'
+    + '<path class="sl-line" d="' + linePath + '"/>'
+    + '<circle class="sl-end" cx="' + end.x.toFixed(2) + '" cy="' + end.y.toFixed(2) + '"/>'
+    + '</svg>';
+}
+
+// ── Lightbox sales chart ──
+// Every confirmed brand-new sale is one dot (eBay = circle, Mercari Japan
+// = diamond), a line follows the month-by-month typical price, and a
+// dashed line marks the headline price shown in the table. Hand-rolled
+// inline SVG (no library) so the site stays a single static file. Drawn
+// at the container's real pixel width so text stays readable on phones.
+const LC_RANGES = [
+  {key: '3m',  label: '3 MO'},
+  {key: 'ytd', label: SALES_YEAR_ISO.slice(0, 4)},
+  {key: 'all', label: 'ALL'},
+];
+const LC_SURFACE = '#12121a';
+let _lightboxChartState = null;
+
+function _lcMoney(value, cur){
+  try{ return formatCurrency(convertFromTo(+value, cur, displayCurrency), displayCurrency); }
+  catch(e){ return String(Math.round(+value)); }
+}
+function _lcDisp(value, cur){
+  try{ return convertFromTo(+value, cur, displayCurrency); }catch(e){ return +value; }
+}
+function _lcDate(t, withYear){
+  const d = new Date(t);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return months[d.getUTCMonth()] + ' ' + d.getUTCDate() + (withYear ? ', ' + d.getUTCFullYear() : '');
+}
+function _lcNiceStep(x){
+  if(!isFinite(x) || x <= 0) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(x)));
+  const f = x / mag;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * mag;
+}
+function _lcMarker(market, x, y, r, extra){
+  if(market === 'mercari'){
+    const k = r * 1.25;
+    return '<path ' + (extra || '') + ' d="M' + x.toFixed(1) + ' ' + (y - k).toFixed(1)
+      + ' L' + (x + k).toFixed(1) + ' ' + y.toFixed(1)
+      + ' L' + x.toFixed(1) + ' ' + (y + k).toFixed(1)
+      + ' L' + (x - k).toFixed(1) + ' ' + y.toFixed(1) + ' Z"/>';
+  }
+  return '<circle ' + (extra || '') + ' cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '"/>';
+}
+function _lcKeySvg(market){
+  const c = SALES_MARKETS[market].color;
+  return '<svg class="lc-key-mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">'
+    + _lcMarker(market, 6, 6, 4, 'fill="' + c + '"') + '</svg>';
+}
+
+function renderLightboxChart(figureId, d){
+  const container = document.getElementById('lightbox-chart');
+  if(!container) return;
+  _disposeLightboxChartListeners();
+  const series = Object.keys(SALES_MARKETS)
+    .map(k => ({key: k, meta: SALES_MARKETS[k], all: salesPoints(d, k)}))
+    .filter(s => s.all.length);
+  container.hidden = false;
+  if(!series.length){
+    container.innerHTML = '<div class="lc-empty">No confirmed brand-new sales on file for this figure yet, so there is nothing to chart.</div>';
+    return;
+  }
+  const state = {figId: figureId, range: 'all', hidden: {}, listeners: [], geo: null};
+  _lightboxChartState = state;
+
+  let anchor = -Infinity;
+  series.forEach(s => { anchor = Math.max(anchor, salesAnchor(d, s.key, s.all)); });
+  const typical = {
+    ebay:    d.ebayStats    ? {price: d.ebayStats.price,    st: d.ebayStats}    : null,
+    mercari: d.mercariStats ? {price: d.mercariStats.price, st: d.mercariStats} : null,
+  };
+
+  function rangeStart(key){
+    if(key === '3m')  return anchor - 90 * 864e5;
+    if(key === 'ytd') return Date.parse(SALES_YEAR_ISO);
+    return Math.min.apply(null, series.map(s => s.all[0].t));
+  }
+  function visible(){
+    let start = rangeStart(state.range);
+    let vis = series.filter(s => !state.hidden[s.key]).map(s => ({key: s.key, meta: s.meta, pts: s.all.filter(p => p.t >= start)}));
+    if(!vis.some(s => s.pts.length) && state.range !== 'all'){
+      state.range = 'all';
+      start = rangeStart('all');
+      vis = series.filter(s => !state.hidden[s.key]).map(s => ({key: s.key, meta: s.meta, pts: s.all.slice()}));
+    }
+    return {start, vis};
+  }
+
+  function chartSvg(start, vis){
+    const cw = container.clientWidth || 640;
+    const W = Math.max(280, Math.min(720, Math.round(cw - 16)));
+    const H = W < 460 ? 230 : 280;
+    const padL = 50, padR = 46, padT = 14, padB = 30;
+    const innerW = W - padL - padR, innerH = H - padT - padB;
+    let tMin = start, tMax = anchor;
+    if(tMax - tMin < 14 * 864e5) tMin = tMax - 14 * 864e5;
+    const tPad = (tMax - tMin) * 0.03;
+    tMin -= tPad; tMax += tPad;
+    const vals = [];
+    vis.forEach(s => {
+      s.pts.forEach(p => vals.push(_lcDisp(p.p, s.meta.cur)));
+      if(typical[s.key] && s.pts.length) vals.push(_lcDisp(typical[s.key].price, s.meta.cur));
+    });
+    let vMin = Math.min.apply(null, vals), vMax = Math.max.apply(null, vals);
+    if(!isFinite(vMin) || !isFinite(vMax)){ vMin = 0; vMax = 1; }
+    if(vMax - vMin < vMax * 0.1){ vMin = vMin * 0.9; vMax = vMax * 1.1; }
+    const step = _lcNiceStep((vMax - vMin) / 4);
+    const yLo = Math.max(0, Math.floor((vMin - step * 0.15) / step) * step);
+    const yHi = Math.ceil((vMax + step * 0.15) / step) * step;
+    const xPx = t => padL + ((t - tMin) / (tMax - tMin)) * innerW;
+    const yPx = v => padT + (1 - (v - yLo) / (yHi - yLo)) * innerH;
+
+    let grid = '';
+    for(let v = yLo; v <= yHi + step * 0.001; v += step){
+      const y = yPx(v);
+      grid += '<line class="lc-grid-line" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '"/>'
+            + '<text class="lc-axis-label" x="' + (padL - 6) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="end">'
+            + esc(formatCurrency(v, displayCurrency)) + '</text>';
+    }
+    // Month ticks.
+    const months = [];
+    const c = new Date(tMin);
+    let cur = Date.UTC(c.getUTCFullYear(), c.getUTCMonth() + 1, 1);
+    while(cur <= tMax){ months.push(cur); const n = new Date(cur); cur = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() + 1, 1); }
+    const maxTicks = Math.max(3, Math.floor(innerW / 58));
+    const every = Math.max(1, Math.ceil(months.length / maxTicks));
+    const names = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    let xt = '', firstTick = true;
+    months.forEach((m, i) => {
+      if(i % every) return;
+      const x = xPx(m), dt = new Date(m);
+      const label = names[dt.getUTCMonth()] + (firstTick || dt.getUTCMonth() === 0 ? " '" + String(dt.getUTCFullYear()).slice(2) : '');
+      firstTick = false;
+      xt += '<line class="lc-axis-tick" x1="' + x.toFixed(1) + '" y1="' + (H - padB) + '" x2="' + x.toFixed(1) + '" y2="' + (H - padB + 4) + '"/>'
+          + '<text class="lc-axis-label" x="' + x.toFixed(1) + '" y="' + (H - padB + 17) + '" text-anchor="middle">' + label + '</text>';
+    });
+
+    // Headline ("typical") reference lines, labelled at the right edge.
+    let typ = '';
+    const labels = [];
+    vis.forEach(s => {
+      const tp = typical[s.key];
+      if(!tp || !s.pts.length) return;
+      const y = yPx(_lcDisp(tp.price, s.meta.cur));
+      typ += '<line class="lc-typ" stroke="' + s.meta.color + '" x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '"/>';
+      labels.push({y, ly: y + 4, text: _lcMoney(tp.price, s.meta.cur)});
+    });
+    labels.sort((a, b) => a.y - b.y);
+    if(labels.length === 2 && labels[1].ly - labels[0].ly < 13){
+      const mid = (labels[0].ly + labels[1].ly) / 2;
+      labels[0].ly = mid - 6.5; labels[1].ly = mid + 6.5;
+    }
+    labels.forEach(l => {
+      const ly = Math.max(padT + 9, Math.min(H - padB, l.ly));
+      typ += '<text class="lc-typ-label" x="' + (W - padR + 5) + '" y="' + ly.toFixed(1) + '">' + esc(l.text) + '</text>';
+    });
+
+    // Month-by-month typical-price line, then the individual sales on top.
+    let lines = '', dots = '';
+    const flatPts = [];
+    vis.forEach(s => {
+      const tl = trendLinePoints(s.pts);
+      const mm = tl ? tl.pts : [];
+      if(mm.length >= 2){
+        lines += '<path class="lc-med" stroke="' + s.meta.color + '" d="'
+          + mm.map((m, i) => (i ? 'L' : 'M') + xPx(m.t).toFixed(1) + ' ' + yPx(_lcDisp(m.p, s.meta.cur)).toFixed(1)).join(' ') + '"/>';
+      }
+      s.pts.forEach(p => {
+        const x = xPx(p.t), y = yPx(_lcDisp(p.p, s.meta.cur));
+        dots += _lcMarker(s.key, x, y, 4, 'class="lc-dot" fill="' + s.meta.color + '"');
+        flatPts.push({x, y, p, meta: s.meta, key: s.key});
+      });
+    });
+    state.geo = {W, H, padL, padT, innerW, innerH, pts: flatPts};
+
+    const nSales = flatPts.length;
+    return '<svg class="lc-svg" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="'
+      + nSales + ' brand-new sold listings plotted by date and price">'
+      + grid + typ
+      + '<line class="lc-axis-tick" x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '"/>'
+      + xt + lines + dots
+      + '<circle class="lc-hl" cx="0" cy="0" r="8"/>'
+      + '<rect class="lc-hit" x="' + padL + '" y="' + padT + '" width="' + innerW + '" height="' + innerH + '"/>'
+      + '</svg>';
+  }
+
+  function chipsHtml(){
+    function chip(label, value, sub, kind){
+      return '<div class="lc-stat' + (kind ? ' lc-stat-' + kind : '') + '"><div class="lc-stat-label">' + label + '</div>'
+        + '<div class="lc-stat-value">' + value + '</div>' + (sub ? '<div class="lc-stat-sub">' + sub + '</div>' : '') + '</div>';
+    }
+    let out = '';
+    series.forEach(s => {
+      const tp = typical[s.key];
+      if(tp){
+        const st = tp.st;
+        const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan ' + SALES_YEAR_ISO.slice(0, 4) : st.window === 'y24' ? 'since 2024' : 'since 2025';
+        const range = st.n > 1 && st.hi > st.lo ? ' · ' + esc(_lcMoney(st.lo, s.meta.cur)) + '–' + esc(_lcMoney(st.hi, s.meta.cur)) : '';
+        out += chip(s.meta.label + ' typical', esc(_lcMoney(tp.price, s.meta.cur)),
+                    st.n + ' sale' + (st.n === 1 ? '' : 's') + range + ' · ' + span + (st.low ? ' · low confidence' : ''));
+      }
+      const tr = salesTrend(d, s.key);
+      if(tr){
+        const pct = Math.round(tr.pct * 100);
+        const txt = tr.dir === 'flat' ? 'Steady' : (tr.dir === 'up' ? '▲ +' : '▼ ') + pct + '%';
+        out += chip(s.meta.label + ' 3-mo trend', txt, 'vs the 3 months before', tr.dir === 'flat' ? null : tr.dir);
+      }
+    });
+    const msrp = +d.bbts;
+    if(msrp > 0 && typical.ebay && typical.ebay.price > 0){
+      out += chip('vs MSRP', (typical.ebay.price / msrp).toFixed(1) + '×', 'eBay typical ÷ ' + esc(_lcMoney(msrp, 'USD')) + ' MSRP');
+    }
+    return out;
+  }
+
+  function salesListHtml(vis){
+    const rows = [];
+    vis.forEach(s => s.pts.forEach(p => rows.push({p, s})));
+    rows.sort((a, b) => b.p.t - a.p.t);
+    if(!rows.length) return '';
+    const top = rows.slice(0, 6);
+    return '<div class="lc-sales-title">Latest brand-new sales' + (rows.length > top.length ? ' <span>(' + top.length + ' of ' + rows.length + ')</span>' : '') + '</div>'
+      + '<ul class="lc-sales">' + top.map(({p, s}) => {
+        const native = s.meta.cur !== displayCurrency
+          ? ' <span class="lc-sale-native">' + esc(formatCurrency(p.p, s.meta.cur)) + '</span>' : '';
+        const title = p.title ? '<span class="lc-sale-title">' + esc(p.title) + '</span>' : '';
+        const link = p.url ? '<a class="lc-sale-link" href="' + esc(p.url) + '" target="_blank" rel="noopener" aria-label="Open this ' + s.meta.label + ' listing">View ↗</a>' : '';
+        return '<li>' + _lcKeySvg(s.key)
+          + '<span class="lc-sale-date">' + _lcDate(p.t, true) + '</span>'
+          + '<span class="lc-sale-mkt">' + s.meta.label + (p.qty > 1 ? ' ×' + p.qty : '') + '</span>'
+          + '<span class="lc-sale-price">' + esc(_lcMoney(p.p, s.meta.cur)) + native + '</span>'
+          + title + link + '</li>';
+      }).join('') + '</ul>';
+  }
+
+  function buildHtml(){
+    const {start, vis} = visible();
+    const rangeBtns = LC_RANGES.map(r =>
+      '<button type="button" data-range="' + r.key + '" class="' + (r.key === state.range ? 'is-active' : '') + '" aria-pressed="' + (r.key === state.range) + '">' + r.label + '</button>'
+    ).join('');
+    const keys = series.map(s => {
+      const on = !state.hidden[s.key];
+      const nS = s.all.reduce((n, p) => n + Math.min(3, p.qty), 0);
+      const inner = _lcKeySvg(s.key) + '<span>' + s.meta.label + '</span><span class="lc-key-n">' + nS + ' sale' + (nS === 1 ? '' : 's') + '</span>';
+      return series.length > 1
+        ? '<button type="button" class="lc-key' + (on ? '' : ' is-off') + '" data-series="' + s.key + '" aria-pressed="' + on + '" title="Show or hide ' + s.meta.label + '">' + inner + '</button>'
+        : '<span class="lc-key">' + inner + '</span>';
+    }).join('');
+    return '<div class="lc-head"><div class="lc-title">Sold prices <span>brand-new only</span></div>'
+      + '<div class="lc-range" role="group" aria-label="Chart time range">' + rangeBtns + '</div></div>'
+      + '<div class="lc-legend">' + keys + '<span class="lc-legend-note">Each mark is one sale · line = typical price over time · dashes = price shown in the table</span></div>'
+      + chartSvg(start, vis)
+      + '<div class="lc-stats">' + chipsHtml() + '</div>'
+      + salesListHtml(vis)
+      + '<div class="chart-tooltip" role="tooltip" aria-hidden="true"><div class="ct-price"></div><div class="ct-date"></div><div class="ct-title"></div></div>';
+  }
+
+  function rerender(){
+    _disposeListenersOnly(state);
+    container.innerHTML = buildHtml();
+    attach();
+  }
+  function on(el, ev, fn, opts){ el.addEventListener(ev, fn, opts); state.listeners.push([el, ev, fn]); }
+
+  function attach(){
+    const svg = container.querySelector('svg.lc-svg');
+    const tooltip = container.querySelector('.chart-tooltip');
+    const hl = container.querySelector('.lc-hl');
+    const hit = container.querySelector('.lc-hit');
+    const geo = state.geo;
+    if(svg && tooltip && hl && hit && geo && geo.pts.length){
+      const show = ev => {
+        const rect = svg.getBoundingClientRect();
+        if(rect.width <= 0) return;
+        const sx = geo.W / rect.width, sy = geo.H / rect.height;
+        const px = (ev.clientX - rect.left) * sx, py = (ev.clientY - rect.top) * sy;
+        let best = null, bd = Infinity;
+        geo.pts.forEach(q => { const dd = (q.x - px) * (q.x - px) + (q.y - py) * (q.y - py); if(dd < bd){ bd = dd; best = q; } });
+        if(!best) return;
+        hl.setAttribute('cx', best.x.toFixed(1));
+        hl.setAttribute('cy', best.y.toFixed(1));
+        hl.setAttribute('stroke', best.meta.color);
+        hl.classList.add('is-visible');
+        const cRect = container.getBoundingClientRect();
+        let left = rect.left - cRect.left + best.x / sx;
+        const top = rect.top - cRect.top + best.y / sy;
+        const half = Math.min(120, cRect.width / 2 - 4);
+        left = Math.max(half + 4, Math.min(cRect.width - half - 4, left));
+        tooltip.style.left = left + 'px';
+        tooltip.style.top = top + 'px';
+        tooltip.classList.toggle('is-below', top < 90);
+        const native = best.meta.cur !== displayCurrency ? '  ' + formatCurrency(best.p.p, best.meta.cur) : '';
+        tooltip.querySelector('.ct-price').textContent = _lcMoney(best.p.p, best.meta.cur) + native;
+        tooltip.querySelector('.ct-date').textContent = best.meta.label + ' · ' + _lcDate(best.p.t, true) + (best.p.qty > 1 ? ' · ' + best.p.qty + ' sold' : '');
+        const tt = tooltip.querySelector('.ct-title');
+        tt.textContent = best.p.title ? (best.p.title.length > 110 ? best.p.title.slice(0, 108) + '…' : best.p.title) : '';
+        tt.hidden = !best.p.title;
+        tooltip.classList.add('is-visible');
+        tooltip.setAttribute('aria-hidden', 'false');
+      };
+      const hide = () => {
+        tooltip.classList.remove('is-visible');
+        tooltip.setAttribute('aria-hidden', 'true');
+        hl.classList.remove('is-visible');
+      };
+      on(hit, 'pointermove', show);
+      on(hit, 'pointerdown', show);
+      on(hit, 'pointerleave', ev => { if(ev.pointerType !== 'touch') hide(); });
+    }
+    container.querySelectorAll('.lc-range button').forEach(b => on(b, 'click', () => {
+      const r = b.dataset.range;
+      if(!r || r === state.range) return;
+      state.range = r;
+      rerender();
+    }));
+    container.querySelectorAll('button.lc-key').forEach(b => on(b, 'click', () => {
+      const k = b.dataset.series;
+      const others = series.filter(s => s.key !== k && !state.hidden[s.key]);
+      if(!state.hidden[k] && !others.length) return;   // keep at least one marketplace on
+      state.hidden[k] = !state.hidden[k];
+      rerender();
+    }));
+    let lastW = container.clientWidth, raf = 0;
+    on(window, 'resize', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        if(_lightboxChartState !== state || container.clientWidth === lastW) return;
+        lastW = container.clientWidth;
+        rerender();
+      });
+    });
+  }
+
+  container.innerHTML = buildHtml();
+  attach();
+  // The lightbox may still be laying out on the first pass; redraw once at
+  // the settled width so the chart never renders at the fallback size.
+  const w0 = container.clientWidth;
+  requestAnimationFrame(() => {
+    if(_lightboxChartState === state && container.clientWidth !== w0) rerender();
+  });
+}
+
+function _disposeListenersOnly(state){
+  if(!state) return;
+  for(const [el, ev, fn] of state.listeners){
+    try{ el.removeEventListener(ev, fn); }catch(_){}
+  }
+  state.listeners = [];
+}
+function _disposeLightboxChartListeners(){
+  if(!_lightboxChartState) return;
+  _disposeListenersOnly(_lightboxChartState);
+  _lightboxChartState = null;
+}
+
+// Global delegate so a clickable row sparkline opens its figure's
+// lightbox. The sparkline carries data-fig-id when salesSparkSvg() is
+// called with an id; clicking it locates the corresponding thumbnail
+// (which already wires openLightbox via data-large) and triggers it.
+document.addEventListener('click', e => {
+  const sp = e.target.closest('.sparkline[data-fig-id]');
+  if(!sp) return;
+  e.stopPropagation();
+  const id = +sp.dataset.figId;
+  if(isNaN(id)) return;
+  // Prefer a thumbnail that has data-large (visible image) so the
+  // lightbox shows the figure photo; fall back to any element with
+  // matching data-fig-id that openLightbox can read.
+  const thumbWithLarge = document.querySelector(
+    '.thumb-box[data-fig-id="' + id + '"][data-large], .fc-thumb[data-fig-id="' + id + '"][data-large]'
+  );
+  const target = thumbWithLarge
+    || document.querySelector('.thumb-box[data-fig-id="' + id + '"], .fc-thumb[data-fig-id="' + id + '"]');
+  if(target) target.click();
+});
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Enter' && e.key !== ' ') return;
+  const sp = e.target.closest && e.target.closest('.sparkline[data-fig-id]');
+  if(!sp) return;
+  e.preventDefault();
+  e.stopPropagation();
+  // SVGElement.click() is not implemented in all browsers, so dispatch
+  // a synthetic click that bubbles up to the global click delegate.
+  sp.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true}));
+});
+
+// ── Compare state ──
+// In-session only (sessionStorage). Survives a refresh inside the tab,
+// resets on new session — matches how Pricecharting / e-commerce compare
+// flows behave.
+const COMPARE_KEY = 'kuji.compare.v1';
+const COMPARE_MAX = 4;
+const compareList = [];
+try{
+  const raw = sessionStorage.getItem(COMPARE_KEY);
+  if(raw){
+    const arr = JSON.parse(raw);
+    if(Array.isArray(arr)){
+      arr.filter(k => typeof k === 'string').slice(0, COMPARE_MAX).forEach(k => compareList.push(k));
+    }
+  }
+}catch(e){}
+function saveCompareList(){
+  try{ sessionStorage.setItem(COMPARE_KEY, JSON.stringify(compareList)); }catch(e){}
+}
+function isComparing(id){
+  const k = KEY_BY_ID[+id]; return !!k && compareList.indexOf(k) !== -1;
+}
+function syncCompareRowButtons(id){
+  const on = isComparing(id);
+  document.querySelectorAll('.compare-btn[data-fig-id="' + (+id) + '"]').forEach(b => {
+    b.classList.toggle('is-comparing', on);
+    b.setAttribute('aria-pressed', on);
+    if(b.classList.contains('fig-action-btn')){
+      // Icon-only table button — scale glyph stays the same; the
+      // .is-comparing class provides the cyan active state.
+      b.textContent = '⚖';
+      b.title = on ? 'Remove from compare' : 'Add to compare';
+    } else {
+      // Labeled compare button (mobile card + lightbox actions) —
+      // text label changes between Compare / Comparing.
+      b.textContent = on ? '✓ Comparing' : '⚖ Compare';
+      if(b.classList.contains('cmp-pill')) b.title = on ? 'Remove from compare' : 'Add to compare (up to 4 figures)';
+    }
+  });
+}
+function toggleCompare(id){
+  const k = KEY_BY_ID[+id]; if(!k) return;
+  const idx = compareList.indexOf(k);
+  if(idx !== -1){
+    compareList.splice(idx, 1);
+  } else {
+    if(compareList.length >= COMPARE_MAX){
+      alert('Compare can hold up to ' + COMPARE_MAX + ' figures at a time. Remove one first.');
+      return;
+    }
+    compareList.push(k);
+  }
+  saveCompareList();
+  renderCompareBar();
+  syncCompareRowButtons(id);
+}
+function clearCompareList(){
+  const keys = [...compareList];
+  compareList.length = 0;
+  saveCompareList();
+  renderCompareBar();
+  keys.forEach(key => {
+    const fig = DATA.find(x => x.key === key);
+    if(fig) syncCompareRowButtons(fig.id);
+  });
+}
+function renderCompareBar(){
+  const bar = document.getElementById('compare-bar');
+  const slots = document.getElementById('cb-slots');
+  const btn = document.getElementById('cb-compare-btn');
+  if(!bar || !slots || !btn) return;
+  bar.hidden = compareList.length === 0;
+  let html = '';
+  for(let i = 0; i < COMPARE_MAX; i++){
+    const key = compareList[i];
+    if(!key){
+      html += '<div class="cb-slot cb-empty" aria-hidden="true"></div>';
+      continue;
+    }
+    const d = DATA.find(x => x.key === key);
+    if(!d){ html += '<div class="cb-slot cb-empty" aria-hidden="true"></div>'; continue; }
+    const img = d.dbKujiImg || d.setImg || null;
+    html += '<div class="cb-slot" title="' + esc(d.character) + ' — ' + esc(d.set) + '">'
+      + (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt="' + esc(d.character) + '"/>' : '')
+      + '<button type="button" class="cb-remove" data-key="' + esc(key) + '" aria-label="Remove from compare">✕</button>'
+      + '</div>';
+  }
+  slots.innerHTML = html;
+  btn.disabled = compareList.length < 1;
+  btn.textContent = 'Compare (' + compareList.length + ')';
+  slots.querySelectorAll('.cb-remove').forEach(rmBtn => {
+    rmBtn.addEventListener('click', e => {
+      e.stopPropagation();
+      const key = rmBtn.dataset.key;
+      const idx = compareList.indexOf(key);
+      if(idx === -1) return;
+      compareList.splice(idx, 1);
+      saveCompareList();
+      renderCompareBar();
+      const fig = DATA.find(x => x.key === key);
+      if(fig) syncCompareRowButtons(fig.id);
+    });
+  });
+}
+// One marketplace block inside a compare column: price, trend, how many
+// confirmed-new sales it rests on, the range, and the trend line.
+function cmpMarketHtml(d, market){
+  const meta = SALES_MARKETS[market];
+  const val = market === 'ebay' ? d.ebay : d.mercari;
+  const st  = market === 'ebay' ? d.ebayStats : d.mercariStats;
+  const has = val != null && val !== '' && +val > 0;
+  const money = v => formatCurrency(convertFromTo(+v, meta.cur, displayCurrency), displayCurrency);
+  const tr = salesTrend(d, market);
+  const trend = !tr ? ''
+    : tr.dir === 'flat' ? '<span class="cm-trend cm-flat" title="Last 3 months vs the 3 months before">Steady</span>'
+    : '<span class="cm-trend cm-' + tr.dir + '" title="Last 3 months vs the 3 months before">' + (tr.dir === 'up' ? '▲ +' : '▼ ') + Math.round(tr.pct * 100) + '%</span>';
+  let note;
+  if(st){
+    const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
+    const range = st.n > 1 && st.hi > st.lo ? ' · ' + esc(money(st.lo)) + '–' + esc(money(st.hi)) : '';
+    note = st.n + ' new sale' + (st.n === 1 ? '' : 's') + range + ' · ' + span
+         + (st.low ? ' <span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '');
+  } else {
+    note = has ? 'Older average, not from confirmed new sales' : 'No sales data yet';
+  }
+  const native = has && meta.cur !== displayCurrency ? ' <span style="opacity:.75">(' + esc(formatCurrency(+val, meta.cur)) + ')</span>' : '';
+  return '<div class="cm-mkt">'
+    + '<div class="cm-mkt-head"><span class="k">' + meta.label + '</span>' + trend + '</div>'
+    + '<div class="cm-mkt-line"><span class="cm-mkt-price' + (has ? '' : ' is-empty') + '">' + (has ? esc(money(val)) : '—') + '</span>' + salesSparkSvg(d, market) + '</div>'
+    + '<div class="cm-mkt-note">' + note + native + '</div>'
+    + '</div>';
+}
+function renderCompareModal(){
+  const grid = document.getElementById('cm-grid');
+  if(!grid) return;
+  const figs = compareList.map(k => DATA.find(x => x.key === k)).filter(Boolean);
+  const cols = Math.min(COMPARE_MAX, figs.length + (figs.length < COMPARE_MAX ? 1 : 0));
+  grid.style.setProperty('--cm-cols', Math.max(2, cols));
+  // Phones: figures sit side by side in a strip that swipes sideways; with
+  // more than two columns the next one peeks in at the edge as the cue.
+  grid.classList.toggle('cm-many', cols > 2);
+  let html = figs.map(d => {
+    const img = d.dbKujiImg || d.setImg || null;
+    const thumb = img
+      ? '<div class="cm-col-thumb"><img loading="lazy" decoding="async" src="' + esc(img) + '" alt="' + esc(d.character) + '"/></div>'
+      : '<div class="cm-col-thumb thumb-empty"></div>';
+    const msrp = +d.bbts > 0 ? +d.bbts : null;
+    const msrpDisp = msrp ? formatCurrency(convertFromTo(msrp, 'USD', displayCurrency), displayCurrency) : '—';
+    const times = msrp && +d.ebay > 0 ? ' · eBay price is ' + (d.ebay / msrp).toFixed(1) + '× MSRP' : '';
+    return '<div class="cm-col ' + (d.isLOP ? 'cm-lop' : '') + '">'
+      + '<button type="button" class="cm-remove" data-key="' + esc(d.key) + '" aria-label="Remove ' + esc(d.character) + ' from compare">✕ Remove</button>'
+      + thumb
+      + '<div class="cm-col-name">' + (d.isGrail ? GRAIL_MARK_HTML : '') + esc(d.character) + '</div>'
+      + '<div class="cm-col-meta">' + esc(d.prize) + ' · ' + esc(d.set) + (d.year != null ? ' · ' + d.year : '') + '</div>'
+      + '<div class="cm-msrp">MSRP ' + esc(msrpDisp) + times + '</div>'
+      + cmpMarketHtml(d, 'mercari')
+      + cmpMarketHtml(d, 'ebay')
+      + '<div class="cm-col-actions">'
+      +   '<button type="button" class="cm-chart" data-fig-id="' + d.id + '">Sales chart and latest sales</button>'
+      +   '<a href="' + mfcUrl(d) + '" target="_blank" rel="noopener noreferrer">MFC</a>'
+      +   '<a href="' + ebaySearchUrl(d) + '" target="_blank" rel="noopener noreferrer">eBay</a>'
+      +   '<a href="' + mercariJpSearchUrl(d) + '" target="_blank" rel="noopener noreferrer">Mercari</a>'
+      + '</div>'
+      + '</div>';
+  }).join('');
+  if(figs.length < COMPARE_MAX){
+    html += '<button type="button" class="cm-slot-empty" id="cm-slot-add"><b>+</b>Add a figure<span style="font-weight:600;font-size:11.5px">Search by character, set or prize</span></button>';
+  }
+  grid.innerHTML = html;
+  renderCompareVerdict(figs);
+  const input = document.getElementById('cm-add-input');
+  const count = document.getElementById('cm-add-count');
+  const full = figs.length >= COMPARE_MAX;
+  if(input){ input.disabled = full; input.placeholder = full ? 'Remove a figure to add another' : 'Type a character, set or prize…'; }
+  if(count) count.textContent = figs.length + ' of ' + COMPARE_MAX + ' figures' + (full ? ' · remove one to add another' : '');
+}
+// ── Compare: the verdict, the row-by-row match-up, more of this character ──
+function _cmShort(d){ return d.set + ' · ' + d.prize; }
+function _cmSales(d){
+  let n = 0, any = false;
+  [d.ebayStats, d.mercariStats].forEach(st => { if(st && st.n){ n += st.n; any = true; } });
+  return any ? n : null;
+}
+function renderCompareVerdict(figs){
+  const box = document.getElementById('cm-h2h'), more = document.getElementById('cm-more');
+  if(!box || !more) return;
+  const money = (v, cur) => formatCurrency(convertFromTo(+v, cur, displayCurrency), displayCurrency);
+  if(figs.length < 2){ box.innerHTML = ''; }
+  else {
+    const usd = figs.map(d => (+d.ebay > 0) ? +d.ebay : null);
+    const yen = figs.map(d => (+d.mercari > 0) ? +d.mercari : null);
+    const sales = figs.map(_cmSales);
+    const minIdx = arr => { let b = -1; arr.forEach((v, i) => { if(v != null && (b < 0 || v < arr[b])) b = i; }); return arr.filter(v => v != null).length > 1 ? b : -1; };
+    const maxIdx = arr => { let b = -1; arr.forEach((v, i) => { if(v != null && (b < 0 || v > arr[b])) b = i; }); return arr.filter(v => v != null).length > 1 ? b : -1; };
+    const cheapE = minIdx(usd), cheapM = minIdx(yen), mostSold = maxIdx(sales);
+    // one-line verdict
+    let verdict = '';
+    const sameChar = figs.every(d => d.character === figs[0].character);
+    const useE = usd.every(v => v != null), useM = !useE && yen.every(v => v != null);
+    const base = useE ? usd : useM ? yen : null;
+    if(base){
+      const lo = minIdx(base), hi = maxIdx(base);
+      if(lo >= 0 && hi >= 0 && base[hi] > base[lo]){
+        const diff = base[hi] - base[lo], pct = Math.round(diff / base[hi] * 100);
+        const where = useE ? 'on eBay' : 'on Mercari JP';
+        verdict = (sameChar ? 'Same character, ' + figs.length + ' figures: ' : '')
+          + '<b>' + esc(_cmShort(figs[lo])) + '</b> is '
+          + (figs.length === 2 ? '<b>' + esc(money(diff, useE ? 'USD' : 'JPY')) + ' cheaper</b> (' + pct + '% less) ' + where
+                               : 'the cheapest ' + where + ', <b>' + esc(money(diff, useE ? 'USD' : 'JPY')) + ' less</b> than the priciest');
+        if(figs.length === 2 && sales[lo] != null && sales[hi] != null && sales[hi] > 0){
+          const r = sales[lo] / sales[hi];
+          if(r >= 1.3) verdict += ' and sells about <b>' + r.toFixed(1) + '× as often</b>';
+          else if(r <= 0.77) verdict += ', but <b>' + esc(_cmShort(figs[hi])) + '</b> sells about <b>' + (1 / r).toFixed(1) + '× as often</b>';
+        }
+        verdict += '.';
+      } else {
+        verdict = 'These are priced about the same ' + (useE ? 'on eBay' : 'on Mercari JP') + '.';
+      }
+    } else {
+      verdict = 'Not every figure here has a confirmed price yet, so there is no clear winner on price.';
+    }
+    const LINE = {'masterlise': 'Masterlise', 'non-masterlise': 'Non-Masterlise', 'smsp': 'SMSP', '40th': '40th Anniversary'};
+    const cell = (txt, win) => '<td' + (win ? ' class="win"' : '') + '>' + txt + '</td>';
+    const row = (label, cells) => '<tr><td>' + label + '</td>' + cells.join('') + '</tr>';
+    const trendTxt = d => {
+      const tr = salesTrend(d, +d.ebay > 0 ? 'ebay' : 'mercari');
+      return !tr ? '—' : tr.dir === 'flat' ? 'Steady' : (tr.dir === 'up' ? '▲ +' : '▼ ') + Math.round(tr.pct * 100) + '%';
+    };
+    box.innerHTML = '<div class="h2h"><div class="h2h-verdict">' + verdict + '</div><div class="h2h-scroll"><table>'
+      + row('', figs.map(d => '<td><b>' + esc(_cmShort(d)) + '</b></td>'))
+      + row('eBay, new', figs.map((d, i) => cell(usd[i] != null ? esc(money(usd[i], 'USD')) : '—', i === cheapE)))
+      + row('Mercari JP, new', figs.map((d, i) => cell(yen[i] != null ? esc(money(yen[i], 'JPY')) : '—', i === cheapM)))
+      + row('Recent new sales', figs.map((d, i) => cell(sales[i] != null ? sales[i] + ' sale' + (sales[i] === 1 ? '' : 's') : '—', i === mostSold)))
+      + row('Price trend', figs.map(d => cell(trendTxt(d))))
+      + row('Against MSRP', figs.map(d => cell(+d.bbts > 0 && +d.ebay > 0 ? (d.ebay / d.bbts).toFixed(1) + '× its ' + esc(money(d.bbts, 'USD')) + ' MSRP' : (+d.bbts > 0 ? 'MSRP ' + esc(money(d.bbts, 'USD')) : 'No MSRP on file'))))
+      + row('Line', figs.map(d => cell(esc(d.line || LINE[d.type] || '—'))))
+      + row('Released', figs.map(d => cell(esc(d.dateStr || (d.year != null ? String(d.year) : '—')))))
+      + '</table></div><div class="h2h-key"><span class="win">Tick</span> = the cheaper price, or the one that sells more often.</div></div>';
+  }
+  // more figures of the same character, cheapest first
+  const full = figs.length >= COMPARE_MAX;
+  const who = figs.length ? figs[0].character : null;
+  const sameAll = figs.length && figs.every(d => d.character === who);
+  if(!who || full || !sameAll){ more.innerHTML = ''; return; }
+  const others = DATA.filter(d => d.character === who && compareList.indexOf(d.key) === -1)
+    .map(d => ({d, v: figureValueUsd(d).usd || 0})).sort((a, b) => (a.v || 1e9) - (b.v || 1e9));
+  if(!others.length){ more.innerHTML = ''; return; }
+  const shown = others.slice(0, 10);
+  more.innerHTML = '<div class="cm-more"><b>' + others.length + ' more ' + esc(who) + ' figure' + (others.length === 1 ? '' : 's') + '</b> · tap one to add it<br>'
+    + shown.map(x => '<button type="button" data-fig-id="' + x.d.id + '">' + esc(_cmShort(x.d)) + (x.v ? '<i>' + esc(formatCurrency(convertFromTo(x.v, 'USD', displayCurrency), displayCurrency)) + '</i>' : '') + '</button>').join('')
+    + (others.length > shown.length ? '<span class="cm-more-rest">+' + (others.length - shown.length) + ' more in the search box above</span>' : '') + '</div>';
+  more.onclick = e => {
+    const b = e.target.closest('button[data-fig-id]');
+    if(!b) return;
+    toggleCompare(+b.dataset.figId);
+    renderCompareModal();
+  };
+}
+function renderCompareSearch(){
+  const input = document.getElementById('cm-add-input');
+  const list = document.getElementById('cm-add-results');
+  if(!input || !list) return;
+  const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
+  if(!terms.length){ list.hidden = true; list.innerHTML = ''; return; }
+  const hits = [];
+  for(const d of DATA){
+    if(compareList.indexOf(d.key) !== -1) continue;
+    const hay = (d.character + ' ' + d.set + ' ' + d.prize + ' ' + d.year).toLowerCase();
+    if(terms.every(t => hay.indexOf(t) !== -1)){ hits.push(d); if(hits.length >= 8) break; }
+  }
+  list.innerHTML = hits.length ? hits.map(d => {
+    const img = d.dbKujiImg || d.setImg || null;
+    const {usd, source} = figureValueUsd(d);
+    const price = usd === null ? '' : (source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency);
+    return '<li><button type="button" data-fig-id="' + d.id + '">'
+      + (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt=""/>' : '')
+      + '<span class="cm-r-text">' + esc(d.character) + '<span class="cm-r-sub">' + esc(d.set) + ' · ' + esc(d.prize) + '</span></span>'
+      + '<span class="cm-r-price">' + esc(price) + '</span></button></li>';
+  }).join('') : '<li class="cm-r-none">No figures match that search.</li>';
+  list.hidden = false;
+}
+// ── Scouter lock-on (pictures) ──────────────────────────────────────────
+const MOTION_OK = () => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Scramble the digits of every price inside `root` for `ms`, then put the
+// real text back. Works on text nodes, so arrows, icons and links stay put.
+function scramblePrices(root, ms){
+  if(!root) return;
+  const els = root.matches('.ls-value') ? [root] : root.querySelectorAll('.price-main, .top3-price, .t10-price, .ls-value, .cm-mkt-price, .fc-price-value, .fc-price');
+  const nodes = [];
+  els.forEach(el => {
+    if(el._scrambling) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n; const mine = [];
+    while((n = w.nextNode())){ if(/\d/.test(n.nodeValue)) mine.push({n, text: n.nodeValue}); }
+    if(mine.length){ el._scrambling = true; el.classList.add('is-scrambling'); nodes.push({el, mine}); }
+  });
+  if(!nodes.length) return;
+  const t0 = performance.now();
+  const tick = setInterval(() => {
+    const done = performance.now() - t0 >= ms;
+    nodes.forEach(({el, mine}) => {
+      mine.forEach(o => { o.n.nodeValue = done ? o.text : o.text.replace(/\d/g, () => Math.floor(Math.random() * 10)); });
+      if(done){ el._scrambling = false; el.classList.remove('is-scrambling'); }
+    });
+    if(done) clearInterval(tick);
+  }, 60);
+}
+const LOCK_PIC = '.thumb-box:not(.thumb-empty), .figure-card .fc-thumb, .t10-img, .top3-pic, .cm-col-thumb';
+const LOCK_HOST = 'tr, .figure-card, .t10-card, .top3-tile, .cm-col';
+function lockOverlay(big, tag){
+  const o = document.createElement('span');
+  o.className = 'lockon' + (big ? ' lockon-big' : '');
+  o.setAttribute('aria-hidden', 'true');
+  o.innerHTML = '<i class="lk-tint"></i><i class="lk-ret"></i><i class="lk-line"></i><i class="lk-br lk-a"></i><i class="lk-br lk-b"></i><i class="lk-br lk-c"></i><i class="lk-br lk-d"></i>' + (tag ? '<i class="lk-tag">▶ TARGET LOCKED</i>' : '');
+  return o;
+}
+function scouterLockOn(pic){
+  if(!pic || pic._locking || !MOTION_OK()) return;
+  pic._locking = true;
+  const o = lockOverlay(false, false);
+  pic.appendChild(o);
+  scramblePrices(pic.closest(LOCK_HOST), 650);
+  setTimeout(() => { o.remove(); pic._locking = false; }, 1250);
+}
+// Whole card for the Top 3 tiles and the Top 10 cards, the picture itself
+// everywhere else. Fires once per visit of the pointer, and on tap.
+function lockTargetFor(node){
+  if(!node || !node.closest) return null;
+  const card = node.closest('.top3-tile, .t10-card');
+  if(card) return {zone: card, pic: card.querySelector('.top3-pic, .t10-img')};
+  const pic = node.closest(LOCK_PIC);
+  return pic ? {zone: pic, pic} : null;
+}
+document.addEventListener('pointerover', e => {
+  if(e.pointerType === 'touch') return;
+  const t = lockTargetFor(e.target);
+  if(t && !(e.relatedTarget && t.zone.contains(e.relatedTarget))) scouterLockOn(t.pic);
+});
+document.addEventListener('pointerdown', e => {
+  if(e.pointerType !== 'touch') return;
+  const t = lockTargetFor(e.target);
+  if(t) scouterLockOn(t.pic);
+}, {passive: true});
+// Figure pop-up: a bigger lock-on over the large picture, and the three
+// prices under it scramble before they settle.
+function lockLightbox(){
+  if(!MOTION_OK()) return;
+  const inner = document.getElementById('lightbox-inner'), img = document.getElementById('lightbox-img');
+  if(!inner || !img || img.style.display === 'none') return;
+  const run = () => {
+    inner.querySelectorAll('.lockon').forEach(x => x.remove());
+    if(!img.offsetWidth) return;
+    const o = lockOverlay(true, true);
+    o.style.cssText = 'inset:auto;left:' + img.offsetLeft + 'px;top:' + img.offsetTop + 'px;width:' + img.offsetWidth + 'px;height:' + img.offsetHeight + 'px;border-radius:6px';
+    inner.appendChild(o);
+    document.querySelectorAll('#lightbox-stats .ls-value').forEach(v => { if(!/^\d{4}$/.test(v.textContent.trim())) scramblePrices(v, 800); });   // prices only, not the year
+    setTimeout(() => o.remove(), 1700);
+  };
+  if(img.complete && img.naturalWidth) setTimeout(run, 60);
+  else img.addEventListener('load', run, {once: true});
+}
+// ── Versus screen (Compare) ─────────────────────────────────────────────
+function playVersus(){
+  const inner = document.querySelector('#compare-modal .cm-inner');
+  if(!inner || !MOTION_OK()) return;
+  const figs = compareList.map(k => DATA.find(x => x.key === k)).filter(Boolean);
+  if(figs.length < 2) return;
+  inner.querySelectorAll('.cm-vs').forEach(x => x.remove());
+  const vs = document.createElement('div');
+  vs.className = 'cm-vs' + (figs.length > 2 ? ' cm-vs-many' : '');   // 3-4 figures: VS sits above the pictures, not on the middle one
+  vs.setAttribute('aria-hidden', 'true');
+  vs.innerHTML = figs.map(d => {
+    const v = figureValueUsd(d), img = d.dbKujiImg || d.setImg || '';
+    const price = v.usd === null ? '—' : (v.source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(v.usd, 'USD', displayCurrency), displayCurrency);
+    return '<div class="cm-vs-side">' + (img ? '<img src="' + esc(img) + '" alt=""/>' : '')
+      + '<span class="cm-vs-tag">' + esc(d.character) + '<b>' + esc(price) + '</b></span></div>';
+  }).join('') + '<span class="cm-vs-word">VS</span>';
+  inner.appendChild(vs);
+  inner.classList.remove('vs-shake'); void inner.offsetWidth; inner.classList.add('vs-shake');
+  setTimeout(() => { vs.remove(); inner.classList.remove('vs-shake'); }, 2150);
+}
+function openCompareModal(){
+  if(compareList.length < 1) return;
+  const modal = document.getElementById('compare-modal');
+  if(!modal) return;
+  const wasOpen = modal.classList.contains('open');
+  renderCompareModal();
+  const input = document.getElementById('cm-add-input');
+  if(input) input.value = '';
+  renderCompareSearch();
+  modal.classList.add('open');
+  modal.setAttribute('aria-hidden','false');
+  if(!wasOpen) playVersus();
+}
+// Compare window: search-and-add, remove, and "sales chart" buttons.
+(function wireCompareModal(){
+  const modal = document.getElementById('compare-modal');
+  const input = document.getElementById('cm-add-input');
+  const list = document.getElementById('cm-add-results');
+  if(!modal || !input || !list) return;
+  input.addEventListener('input', renderCompareSearch);
+  input.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ const first = list.querySelector('button'); if(first){ e.preventDefault(); first.click(); } }
+    if(e.key === 'Escape' && input.value){ e.stopPropagation(); input.value = ''; renderCompareSearch(); }
+  });
+  list.addEventListener('click', e => {
+    const b = e.target.closest('button[data-fig-id]');
+    if(!b || compareList.length >= COMPARE_MAX) return;
+    toggleCompare(+b.dataset.figId);
+    input.value = '';
+    renderCompareSearch();
+    renderCompareModal();
+    input.focus();
+  });
+  // Listen on the inner panel: it stops clicks from reaching the backdrop
+  // (which closes the window), so a listener on the backdrop never fires.
+  (modal.querySelector('.cm-inner') || modal).addEventListener('click', e => {
+    const rm = e.target.closest('.cm-remove');
+    if(rm){
+      e.stopPropagation();
+      const fig = DATA.find(x => x.key === rm.dataset.key);
+      if(fig) toggleCompare(fig.id);
+      if(!compareList.length){ closeCompareModal(); return; }
+      renderCompareModal();
+      renderCompareSearch();
+      return;
+    }
+    const ch = e.target.closest('.cm-chart');
+    if(ch){ e.stopPropagation(); closeCompareModal(); openFigure(ch.dataset.figId); return; }
+    if(e.target.closest('#cm-slot-add')){ e.stopPropagation(); input.focus(); input.scrollIntoView({block: 'center'}); }
+  });
+})();
+function closeCompareModal(){
+  const modal = document.getElementById('compare-modal');
+  if(!modal) return;
+  modal.classList.remove('open');
+  modal.setAttribute('aria-hidden','true');
+}
+
+// ── Set completion progress panel ──
+
+// Panel preferences — persist in localStorage so they survive reloads.
+// (Defaults restore the original behavior: groupable, "all" filter,
+// "most complete first" sort.)
+const SC_PREFS_KEY = 'kuji.sc.prefs.v1';
+let scFilter = 'all';        // 'all' | 'incomplete' | 'almost'
+let scSort   = 'completion-desc';
+// Per-row collapse state (session-only — re-applied on every render).
+const scCollapsedRows = new Set();
+// Panel always starts collapsed on every page load — the user can
+// expand it mid-session, but reloading resets to collapsed. (Persisting
+// collapsed state caused returning visitors to land on a pre-expanded
+// panel even after we changed the new-visitor default.) Filter + sort
+// preferences still persist in localStorage; only the collapsed flag is
+// session-local.
+let scCollapsed = true;
+(function loadScPrefs(){
+  try{
+    const raw = localStorage.getItem(SC_PREFS_KEY);
+    if(!raw) return;
+    const p = JSON.parse(raw);
+    if(p && typeof p === 'object'){
+      if(typeof p.filter === 'string')   scFilter = p.filter;
+      if(typeof p.sort === 'string')     scSort = p.sort;
+    }
+    // The "grails" filter was removed; fall back to "all" rather than
+    // silently filter with no UI to undo it.
+    if(scFilter === 'grails') scFilter = 'all';
+    // The "almost" filter was replaced by "complete"; map the prior
+    // state to "incomplete" since that's the closest semantic match
+    // (almost-done rows were a subset of incomplete) and is still a
+    // valid chip the user can re-toggle.
+    if(scFilter === 'almost') scFilter = 'incomplete';
+  }catch(e){}
+})();
+function saveScPrefs(){
+  try{
+    localStorage.setItem(SC_PREFS_KEY, JSON.stringify({
+      filter: scFilter, sort: scSort
+    }));
+  }catch(e){}
+}
+
+// Short label for a prize tile: "Prize A" → "A", "LOP" → "★",
+// numbered prize names (SMSP, e.g. "01 The Brush") → leading code.
+// Anything else falls back to the first two characters so the tile
+// stays a uniform width.
+function prizeShortLabel(prizeName){
+  if(prizeName === 'LOP') return '★';
+  const letter = /^Prize ([A-Z])$/.exec(prizeName);
+  if(letter) return letter[1];
+  const numCode = /^([\d.]+)/.exec(prizeName);
+  if(numCode) return numCode[1];
+  return prizeName.slice(0, 2).toUpperCase();
+}
+
+function renderSetCompletion(){
+  const sec = document.getElementById('set-completion-section');
+  const list = document.getElementById('sc-list');
+  const summary = document.getElementById('sc-summary');
+  const controls = document.getElementById('sc-controls');
+  if(!sec || !list || !summary) return;
+
+  // Always show the panel — when the collection is empty we render an
+  // inviting empty state instead of hiding the feature entirely.
+  sec.hidden = false;
+
+  if(collection.size === 0){
+    summary.innerHTML = '';
+    if(controls) controls.hidden = true;
+    list.innerHTML =
+      '<div class="sc-empty">'
+      + '<div class="sc-empty-icon"><img src="img/dragonball.png" alt="" /></div>'
+      + '<div class="sc-empty-text">'
+      +   '<strong>Start your collection</strong>'
+      +   '<span>Tap the <img class="copy-icon" src="img/dragonball.png" alt="Collection"/> on any figure below to mark it as owned. '
+      +   'Your set-by-set progress will appear here.</span>'
+      + '</div>'
+      + '</div>';
+    updateCollectorPanelsVisibility();
+    return;
+  }
+
+  // Group: for every set in DATA, count owned vs total prizes and stash
+  // per-prize info plus the bits needed for sort (year, month).
+  const setCounts = {};
+  const setOrder = [];
+  DATA.forEach(d => {
+    if(!setCounts[d.set]){
+      setCounts[d.set] = {
+        owned: 0, total: 0, setName: d.set,
+        setImg: d.setImg || null,
+        year: d.year || 0, monthIdx: d.monthIdx || 0,
+        prizes: [],
+      };
+      setOrder.push(d.set);
+    }
+    const c = setCounts[d.set];
+    const isOwned = collection.has(d.key);
+    c.total++;
+    if(isOwned) c.owned++;
+    c.prizes.push({
+      id: d.id,
+      key: d.key,
+      prize: d.prize,
+      character: d.character,
+      isGrail: !!d.isGrail,
+      isLOP: !!d.isLOP,
+      owned: isOwned,
+      count: getOwnedCount(d.key),
+    });
+  });
+
+  // All sets the user owns at least one prize from — this is the
+  // unfiltered universe the chips and sort operate over.
+  const ownedRows = setOrder.map(sn => setCounts[sn]).filter(r => r.owned > 0);
+
+  if(ownedRows.length === 0){
+    list.innerHTML =
+      '<div class="sc-empty">'
+      + '<div class="sc-empty-icon">★</div>'
+      + '<div class="sc-empty-text"><strong>No progress to show yet</strong>'
+      + '<span>Mark figures from the table below to start tracking sets.</span></div>'
+      + '</div>';
+    summary.innerHTML = '';
+    if(controls) controls.hidden = true;
+    updateCollectorPanelsVisibility();
+    return;
+  }
+
+  // Summary line — totals are always across the user's whole collection,
+  // not affected by the active filter. (Filter narrows the visible list,
+  // not the headline number.)
+  const totalOwned = ownedRows.reduce((n, r) => n + r.owned, 0);
+  const totalAcrossSets = ownedRows.reduce((n, r) => n + r.total, 0);
+  // Estimated collection value — sum each owned figure's eBay price
+  // (preferring eBay USD; falling back to Mercari JPY → USD if no eBay).
+  // Multiplied by the owned-count so doubles / triples / etc. contribute
+  // their full value. Tracks how many figures had a price vs how many
+  // were skipped so the user can see how complete the estimate is.
+  let valueUsd = 0, valuedCount = 0, missingCount = 0, totalCopies = 0;
+  DATA.forEach(d => {
+    const n = getOwnedCount(d.key);
+    if(n === 0) return;
+    totalCopies += n;
+    const usd = ownValueUsd(d).usd;
+    if(usd != null){ valueUsd += usd * n; valuedCount += n; }
+    else missingCount += n;
+  });
+  const valueConverted = convertFromTo(valueUsd, 'USD', displayCurrency);
+  const valueStr = formatCurrency(valueConverted, displayCurrency);
+  const missingNote = missingCount > 0
+    ? ` <span class="sc-value-missing">(${missingCount} without market data)</span>`
+    : '';
+  // If the user has any doubles, mention total copy count so the number
+  // is unambiguous (otherwise it looks like the price doesn't match
+  // the prize count above).
+  const copiesNote = totalCopies > collection.size
+    ? ` <span class="sc-value-missing">(${totalCopies} copies total)</span>`
+    : '';
+  summary.innerHTML =
+      '<div class="sc-summary-line">'
+    +   '<strong>' + totalOwned + '</strong> / ' + totalAcrossSets
+    +   ' prizes across <strong>' + ownedRows.length + '</strong> set' + (ownedRows.length===1?'':'s')
+    + '</div>'
+    + '<div class="sc-summary-line sc-value-line">'
+    +   '<span class="sc-value-label">Estimated value</span> '
+    +   '<strong class="sc-value-amount">~' + esc(valueStr) + '</strong>'
+    +   copiesNote
+    +   missingNote
+    + '</div>';
+  if(controls){
+    controls.hidden = false;
+    // Sync the controls' visual state to the saved prefs (only needed on
+    // first paint; subsequent user clicks update the DOM directly).
+    controls.querySelectorAll('.sc-chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.filter === scFilter);
+    });
+    const sel = document.getElementById('sc-sort-select');
+    if(sel && sel.value !== scSort) sel.value = scSort;
+  }
+
+  // Apply the active filter chip.
+  function passesFilter(r){
+    if(scFilter === 'incomplete') return r.owned < r.total;
+    if(scFilter === 'complete')   return r.owned === r.total;
+    return true; // 'all'
+  }
+  const filteredRows = ownedRows.filter(passesFilter);
+
+  if(filteredRows.length === 0){
+    list.innerHTML = '<div class="sc-empty-filter">No sets match this filter. Try a different chip above.</div>';
+    updateCollectorPanelsVisibility();
+    return;
+  }
+
+  // Apply the active sort. When the sort is the default "most complete",
+  // we also group results into Completed / Almost there / In progress.
+  // Any other sort produces a flat list.
+  const sorters = {
+    'completion-desc': (a, b) => (b.owned/b.total) - (a.owned/a.total) || b.owned - a.owned,
+    'completion-asc':  (a, b) => (a.owned/a.total) - (b.owned/b.total) || a.owned - b.owned,
+    'owned-desc':      (a, b) => b.owned - a.owned || (b.owned/b.total) - (a.owned/a.total),
+    'newest':          (a, b) => (b.year - a.year) || (b.monthIdx - a.monthIdx) || a.setName.localeCompare(b.setName),
+    'alpha':           (a, b) => a.setName.localeCompare(b.setName),
+  };
+  const sortFn = sorters[scSort] || sorters['completion-desc'];
+  const sortedRows = filteredRows.slice().sort(sortFn);
+
+  // Seven dragon balls for the set, the same rule as the set headings.
+  function scBallsHtml(owned, total){
+    const lit = owned >= total ? 7 : Math.min(6, Math.max(1, Math.floor(7 * owned / total)));
+    let h = '<span class="set-balls' + (lit === 7 ? ' is-full' : '') + '" title="' + owned + ' of ' + total + ' owned">';
+    for(let n = 1; n <= 7; n++) h += '<i class="' + (n <= lit ? 'on' : '') + '" style="--i:' + (n - 1) + '">' + dragonBallSvg(n) + '</i>';
+    return h + '</span>';
+  }
+  // What the missing figures would cost today.
+  function scCostHtml(r){
+    const missing = r.prizes.filter(p => !p.owned);
+    if(!missing.length) return '<span class="sc-cost is-done">Set complete</span>';
+    let usd = 0, unpriced = 0;
+    missing.forEach(p => { const d = DATA.find(x => x.key === p.key); const v = d ? ownValueUsd(d).usd : null; if(v) usd += v; else unpriced++; });
+    const money = usd ? 'about <b>' + esc(formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency)) + '</b> to finish' : '';
+    const noPrice = unpriced ? (usd ? ' + ' : '') + unpriced + ' with no price yet' : '';
+    return '<span class="sc-cost">' + missing.length + ' to go' + (money || noPrice ? ' · ' : '') + money + noPrice + '</span>';
+  }
+  // One album card per set: every figure in the set as a small picture,
+  // owned ones in colour, missing ones dark with today's price on them.
+  const _byId = new Map(DATA.map(d => [d.id, d]));
+  function renderRow(r){
+    const isComplete = r.owned === r.total;
+    const isAlmost = !isComplete && (r.owned/r.total) >= 0.75;
+    const setSlug = SLUG_BY_SET[r.setName] || slugifySetName(r.setName);
+    const thumbStyle = r.setImg ? ' style="background-image:url(\'' + esc(r.setImg) + '\')"' : '';
+    const figs = r.prizes.map(p => {
+      const d = _byId.get(p.id) || {};
+      const usd = p.owned ? null : (ownValueUsd(d) || {}).usd;
+      const price = usd ? formatCurrency(Math.round(convertFromTo(usd, 'USD', displayCurrency)), displayCurrency).replace(/\.00$/, '') : '';
+      const label = p.isLOP ? 'LOP' : prizeShortLabel(p.prize);
+      const title = [p.prize, p.character || '', p.isGrail ? '(grail)' : '', p.owned ? '· owned' : '· missing' + (price ? ' · about ' + price : '')].filter(Boolean).join(' ');
+      const img = d.dbKujiImg || d.setImg || '';
+      // Missing figures get an "Own" button right on the picture: it shows on
+      // hover (or as a small + on touch screens), so nobody has to open the
+      // figure and scroll to mark it.
+      return '<span class="sc-fig-wrap">'
+        + '<button type="button" class="sc-fig ' + (p.owned ? 'owned' : 'missing') + '" data-fig-id="' + p.id + '" title="' + esc(title) + '" aria-label="' + esc(title) + '">'
+        + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '')
+        + '<i>' + esc(label) + '</i>'
+        + (p.owned ? '' : '<u>' + esc(price || '?') + '</u>')
+        + '</button>'
+        + (p.owned ? '' : '<button type="button" class="sc-own" data-own-id="' + p.id + '" title="I own this" aria-label="Mark ' + esc([p.prize, p.character || ''].join(' ').trim()) + ' as owned"><span aria-hidden="true">+</span><b> Own</b></button>')
+        + '</span>';
+    }).join('');
+    return '<div class="sc-card' + (isComplete ? ' complete' : '') + (isAlmost ? ' almost' : '') + '">'
+      + '<div class="sc-card-head">'
+      +   '<a class="sc-card-thumb" href="#/sets/' + setSlug + '" aria-hidden="true" tabindex="-1"' + thumbStyle + '></a>'
+      +   '<a class="sc-card-name" href="#/sets/' + setSlug + '">' + esc(r.setName) + '</a>'
+      +   '<span class="sc-card-frac">' + r.owned + ' / ' + r.total + '</span>'
+      + '</div>'
+      + '<div class="sc-figs' + (r.prizes.length > 9 ? ' many' : '') + '">' + figs + '</div>'
+      + '<div class="sc-prog">' + scBallsHtml(r.owned, r.total) + scCostHtml(r) + '</div>'
+      + '</div>';
+  }
+
+  const parts = [];
+  // The album is one even grid: a finished set has a green edge and an
+  // almost-finished one a gold edge, so the old group headings are not used.
+  const useGroups = false;
+  if(useGroups){
+    const complete = sortedRows.filter(r => r.owned === r.total);
+    const almost   = sortedRows.filter(r => r.owned < r.total && (r.owned/r.total) >= 0.75);
+    const inProg   = sortedRows.filter(r => r.owned < r.total && (r.owned/r.total) <  0.75);
+    if(complete.length){
+      parts.push('<div class="sc-group-label sc-group-complete">✓ Completed</div>');
+      parts.push(complete.map(renderRow).join(''));
+    }
+    if(almost.length){
+      parts.push('<div class="sc-group-label sc-group-almost">★ Almost there</div>');
+      parts.push(almost.map(renderRow).join(''));
+    }
+    if(inProg.length){
+      if(complete.length || almost.length){
+        parts.push('<div class="sc-group-label">In progress</div>');
+      }
+      parts.push(inProg.map(renderRow).join(''));
+    }
+  } else {
+    parts.push(sortedRows.map(renderRow).join(''));
+  }
+  list.innerHTML = parts.join('');
+  updateCollectorPanelsVisibility();
+}
+
+function updateCollectorPanelsVisibility(){
+  const wrap = document.getElementById('collector-panels');
+  if(!wrap) return;
+  const sc = document.getElementById('set-completion-section');
+  const anyVisible = (sc && !sc.hidden);
+  // Hide the whole wrap on the set-detail page; otherwise show iff
+  // the set-completion child has content.
+  wrap.hidden = !anyVisible || (viewMode === 'set');
+}
+
+// ── Event wiring (idempotent — runs once at boot) ──
+// Compare button click: delegated on body so it fires for buttons in
+// rebuilt rows, mobile cards, and set-detail prizes.
+document.body.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.compare-btn');
+  if(!btn) return;
+  e.stopPropagation();
+  const id = +btn.dataset.figId;
+  if(!isNaN(id)) toggleCompare(id);
+});
+// Compare bar action buttons.
+const _cbBtn = document.getElementById('cb-compare-btn');
+if(_cbBtn) _cbBtn.addEventListener('click', openCompareModal);
+const _cbClr = document.getElementById('cb-clear-btn');
+if(_cbClr) _cbClr.addEventListener('click', clearCompareList);
+// Compare modal: backdrop closes; inner content stops propagation in HTML.
+const _cmpModalEl = document.getElementById('compare-modal');
+if(_cmpModalEl) _cmpModalEl.addEventListener('click', closeCompareModal);
+const _cmpCloseBtn = document.getElementById('cm-close-btn');
+if(_cmpCloseBtn) _cmpCloseBtn.addEventListener('click', e => { e.stopPropagation(); closeCompareModal(); });
+document.addEventListener('keydown', e => {
+  const m = document.getElementById('compare-modal');
+  if(m && m.classList.contains('open') && e.key === 'Escape') closeCompareModal();
+});
+// Collector panel collapse toggle — persists across reloads (V2).
+const _scToggle = document.getElementById('sc-toggle');
+const _scSection = document.getElementById('set-completion-section');
+if(_scSection && scCollapsed){
+  _scSection.classList.add('collapsed');
+  if(_scToggle) _scToggle.setAttribute('aria-expanded', 'false');
+}
+if(_scToggle) _scToggle.addEventListener('click', () => {
+  const sec = document.getElementById('set-completion-section');
+  if(!sec) return;
+  sec.classList.toggle('collapsed');
+  scCollapsed = sec.classList.contains('collapsed');
+  _scToggle.setAttribute('aria-expanded', !scCollapsed);
+  saveScPrefs();
+});
+
+// Filter chips
+document.querySelectorAll('#sc-controls .sc-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    scFilter = chip.dataset.filter || 'all';
+    saveScPrefs();
+    renderSetCompletion();
+  });
+});
+// Sort dropdown
+const _scSort = document.getElementById('sc-sort-select');
+if(_scSort){
+  _scSort.value = scSort;
+  _scSort.addEventListener('change', () => {
+    scSort = _scSort.value || 'completion-desc';
+    saveScPrefs();
+    renderSetCompletion();
+  });
+}
+// Per-row collapse toggle (event-delegated since rows are re-rendered
+// on every render pass). Click "▼" → row collapses (tiles + qty editor
+// + bar hide). Click "▲" → row expands.
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.sc-row-collapse');
+  if(!btn) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const setName = btn.dataset.collapseSet;
+  if(!setName) return;
+  if(scCollapsedRows.has(setName)) scCollapsedRows.delete(setName);
+  else scCollapsedRows.add(setName);
+  if(typeof renderSetCompletion === 'function') renderSetCompletion();
+});
+// View-tab switch + hash change: collector panels should hide on the
+// set-detail page (the existing renderers and showSetDetailView don't
+// know about them).
+document.querySelectorAll('.view-tab').forEach(tab => {
+  tab.addEventListener('click', () => setTimeout(updateCollectorPanelsVisibility, 0));
+});
+window.addEventListener('hashchange', () => setTimeout(updateCollectorPanelsVisibility, 0));
+
+/* ════════════════════════════════════════════════════════════════════════
+   /CHUNK 2
+   ════════════════════════════════════════════════════════════════════════ */
+
+const SAGAS = [
+  "Dragon Ball Saga","21st Tenkaichi Budokai Saga","Red Ribbon Army Saga",
+  "Fortuneteller Baba Saga","22nd Tenkaichi Budokai Saga","Piccolo Daimao Saga",
+  "23rd Tenkaichi Budokai","Saiyan Saga","Namek Saga","Android Saga","Cell Saga","Buu Saga",
+  "Beerus Saga","Resurrection F Saga","Universe 6 Saga","Future Saga",
+  "Tournament of Power Saga","Movies Saga","Bardock Saga","Daima Saga",
+  "Black Star Dragon Ball Saga","Baby Saga","Super 17 Saga","Shadow Dragon Saga",
+  "Galactic Patrol Saga","Super Dragon Ball Heroes Saga","Dragon Ball Legends Saga"
+];
+
+const ANIMES = [
+  "Dragon Ball","Dragon Ball Z","Dragon Ball GT",
+  "Super Dragon Ball Heroes","Dragon Ball Super","Dragon Ball Daima"
+];
+
+// MONTH_IDX, JPY_PER_USD, and figureValueUsd are defined elsewhere in this script.
+
+const GRAIL_FIGURES = {
+  "Dragon Ball Memories": ["A","B","C","LOP"],
+  "The Greatest Saiyan": ["A","B","C","LOP"],
+  "Extreme Saiyan": ["A","B","C","LOP"],
+  "History of Rivals": ["B","LOP"],
+  "Ultimate Variation": ["LOP"],
+  "Strong Chains!!": ["A","B","C","D","LOP"],
+  "Dragon Ball VS Omnibus": ["B","E","F","LOP"],
+  "Super Dragon Ball Heroes Saga": ["LOP"],
+  "EX: Warriors Who Protect the Earth": ["C","D","LOP"],
+  "Dragon Ball vs Omnibus Z": ["D","LOP"],
+  "EX: Super Decisive Battle of the World": ["A","C"],
+  "Back to the Film": ["A","F","LOP"],
+  "Super Dragon Ball Heroes: 3rd Mission": ["E"],
+  "Dragon Ball vs Omnibus Super": ["A","D","E","F","LOP"],
+  "EX: Fear of Androids": ["B","D","E"],
+  "Dragon Ball Super: Super Hero": ["LOP"],
+  "History of the Film": ["LOP"],
+  "Dragon Ball vs Omnibus Ultra": ["LOP"],
+  "EX: Fear!! Frieza Army": ["B"],
+  "Dragon Ball vs Omnibus Brave": ["C","E"],
+  "Super Dragon Ball Heroes: 5th Mission": ["D"],
+  "EX: Temple Above the Clouds": ["LOP"],
+  "Dragon Ball vs Omnibus Cross": ["D"],
+  "SMSP — The Vegeta": ["02 The Original","03 The Tones"],
+  "SMSP — The Son Goku": ["01 The Brush","02 The Original","04 Two Dimensions","1.5 Original II"],
+  "Dragon Ball Genkidamatsuri": ["Goku SSJ","Vegeta SSJ","Goku Ultra Instinct"],
+};
+
+
+// Sort RAW_SETS by date descending (newest first).
+RAW_SETS.sort((a,b) => {
+  function parseDate(s){
+    if(!s) return {month:0, year:0};
+    const parts = s.split(' ');
+    if(parts.length===2) return {month: MONTH_IDX[parts[0]]||0, year: +parts[1]};
+    return {month: 0, year: +parts[0]};
+  }
+  const da = parseDate(a.dateStr), db = parseDate(b.dateStr);
+  return (db.year-da.year) || (db.month-da.month);
+});
+
+// Build flat data array
+let DATA = [];
+let idCounter = 0;
+RAW_SETS.forEach(s=>{
+  let mo, yr;
+  const parts = s.dateStr.split(' ');
+  if(parts.length===2){ mo = parts[0]; yr = parts[1]; }
+  else { mo = 'January'; yr = parts[0]; }
+  s.prizes.forEach(prize=>{
+    const [prizeName, character, mfcId, bbts, mercari, ebay, sagaO, animeO, bbtsLink, dbKujiImg, priceMeta] = prize;
+    let saga = sagaO || s.saga || null;
+    let anime = animeO || s.anime || null;
+    let sagaUncertain = false, animeUncertain = false;
+    if(saga && saga.endsWith('?')){ saga = saga.slice(0,-1); sagaUncertain = true; }
+    if(anime && anime.endsWith('?')){ anime = anime.slice(0,-1); animeUncertain = true; }
+    const pm = (priceMeta && typeof priceMeta === 'object') ? priceMeta : {};
+    const figureKey = `${s.set}|${prizeName}|${character}`;
+    DATA.push({
+      id: idCounter++,
+      key: figureKey,
+      set: s.set,
+      setNameJP: s.setNameJP || null,
+      dateStr: s.dateStr,
+      type: s.type,
+      year: +yr,
+      monthIdx: MONTH_IDX[mo]||0,
+      prize: prizeName,
+      character,
+      mfcId: mfcId||null,
+      bbts: bbts||null,
+      bbtsLink: bbtsLink||null,
+      mercari: mercari||null,
+      ebay: ebay||null,
+      mercariUpdated: pm.mercariUpdated || null,
+      ebayUpdated:    pm.ebayUpdated    || null,
+      line: typeof pm.line === 'string' ? pm.line : null,   // official product line when it differs from the set's label
+      mercariHistory: Array.isArray(pm.mercariHistory) ? pm.mercariHistory : null,
+      ebayHistory:    Array.isArray(pm.ebayHistory)    ? pm.ebayHistory    : null,
+      saga, sagaUncertain,
+      anime, animeUncertain,
+      dbKujiImg: dbKujiImg||null,
+      setImg: s.setImg||null,
+      isLOP: prizeName==='LOP',
+      // Every SMSP figure is automatically a grail — the entire SMSP
+      // line is considered grail-tier on this site. All other set
+      // types fall back to the explicit GRAIL_FIGURES lookup table.
+      isGrail: s.type === 'smsp' || isGrailFigure(s.set, prizeName)
+    });
+  });
+});
+
+// Note: userEdits + slugifySetName are still declared at their original
+// position higher up in this script; do not re-declare them here.
+const SET_BY_SLUG = {};
+const SLUG_BY_SET = {};
+RAW_SETS.forEach(s=>{
+  const slug = slugifySetName(s.set);
+  SET_BY_SLUG[slug] = s.set;
+  SLUG_BY_SET[s.set] = slug;
+});
+
+const KEY_BY_ID = {};
+DATA.forEach(d => { KEY_BY_ID[d.id] = d.key; });
+
+// Legacy numeric-id wishlist/collection data can now be resolved safely.
+_flushPendingIdMigrations();
+
+// Populate the <select> filter dropdowns (Year, Kuji Set, Saga, Anime)
+// with their <option> children. Without this the dropdowns only show
+// their placeholder "All Years" / "All Sagas" / etc. text and clicking
+// them feels broken because there's nothing to drop down to.
+populateFilters();
+
+// Read URL state AFTER filters are populated so saved <select> values find
+// the matching <option> to select.
+readUrlState();
+refreshRangeCurrencyLabels();
+if(sortCol){
+  const th = document.querySelector(`thead th.sortable[data-col="${sortCol}"]`);
+  if(th) th.classList.add(sortDir==='asc'?'sort-asc':'sort-desc');
+}
+updateViewCounts();
+renderStats();
+renderTop10();
+renderTable();
+refreshFxRates();
+renderCompareBar();
+renderSetCompletion();
+updateCollectorPanelsVisibility();
+
+// ── External eBay price feed (data/ebay-prices.json) ──────────────────
+// On-demand snapshots maintained per figure — refreshed when Claude is
+// asked to scrape a specific figure / set, NOT on a schedule. We merge
+// the file's contents into the in-memory DATA array on boot so the
+// table / sparklines / Top 10 reflect the latest refresh as soon as
+// it lands. If the file is missing or empty the site keeps using
+// whatever is baked into the HTML — graceful degradation.
+// Compute a true trailing-3-month average from a sales history, so the
+// displayed number matches its "Last 3-mo avg" caption.
+//
+// The 90-day window ends at the figure's most recent recorded sale rather
+// than at today. Prices are refreshed in manual batches, so anchoring to
+// today would blank every figure whose last sale predates the window and
+// empty most of the table. Each row already renders its own "Last updated"
+// date next to the price, so the window's end is visible to the reader.
+//
+// Rows are sorted before use: the previous code took history[length-1] as
+// "latest", which silently produced a wrong headline if a back-dated sale
+// was ever appended by hand.
+function trailing3moAvg(history){
+  if(!Array.isArray(history) || !history.length) return null;
+  // Drop unparseable dates up front. Sorting them in would let a single
+  // malformed row sit at the end of the list and blank out the figure's
+  // price entirely, since the window is anchored to the last row's date.
+  const rows = history
+    .filter(r => r && r.price != null && !isNaN(+r.price) && typeof r.date === 'string')
+    .map(r => ({price: +r.price, t: Date.parse(r.date)}))
+    .filter(r => !isNaN(r.t))
+    .sort((a, b) => a.t - b.t);
+  if(!rows.length) return null;
+  const cutoff = rows[rows.length - 1].t - 90 * 864e5;
+  const win = rows.filter(r => r.t >= cutoff);
+  if(!win.length) return null;
+  const mean = win.reduce((sum, r) => sum + r.price, 0) / win.length;
+  return Math.round(mean * 100) / 100;
+}
+
+// "Freshest typical price" for CONFIRMED-NEW eBay sales (rows carrying
+// condition:"new" in data/ebay-prices.json).
+//   - Prefer sales from the 90 days before the figure's last refresh
+//     (needs 5+ sales from 3+ listings).
+//   - Otherwise use this year's sales (3+ sales from 2+ listings).
+//   - Otherwise use the sales since PRICE_RECENT_START (3+ sales from 2+
+//     listings).
+//   - Otherwise, for rare figures, reach back to PRICE_FLOOR_DATE, but only
+//     when that adds up to 3+ sales from 2+ listings. If it does not, the
+//     few sales since PRICE_RECENT_START stand on their own (low confidence).
+//   - The headline is the MEDIAN (middle sale), so one freak auction can't
+//     drag it. Sale count, low-high range and the window used are shown;
+//     fewer than 3 sales, or a single listing, is flagged low confidence.
+// A row may carry qty (several sales of one listing, at its average price);
+// one listing counts as at most 3 sales, and a price needs at least 2 listings
+// behind it, so a single seller cannot set the price.
+// Figures with no confirmed-new rows return null and keep their old price.
+const PRICE_FLOOR_DATE = '2024-01-01';   // never look further back than this
+const PRICE_RECENT_START = '2025-01-01'; // preferred floor; 2024 is only for rare figures
+const PRICE_YEAR_START = '2026-01-01';   // "this year" window
+const PRICE_FRESH_DAYS = 90;
+const PRICE_MIN_SALES  = 3;
+function typicalNewPrice(history, anchorIso){
+  if(!Array.isArray(history)) return null;
+  const floor = Date.parse(PRICE_FLOOR_DATE);
+  const listings = [];
+  history.forEach(r => {
+    if(!r || r.condition !== 'new' || r.price == null || isNaN(+r.price) || typeof r.date !== 'string') return;
+    const t = Date.parse(r.date);
+    if(isNaN(t) || t < floor) return;
+    // one listing counts as 3 sales at most, so a single seller cannot set the price
+    listings.push({price: +r.price, t, q: Math.max(1, Math.min(3, Math.round(+r.qty || 1)))});
+  });
+  if(!listings.length) return null;
+  let anchor = Date.parse(anchorIso || '');
+  if(isNaN(anchor)) anchor = Math.max.apply(null, listings.map(r => r.t));
+  const count = arr => arr.reduce((n, r) => n + r.q, 0);
+  // 1) last 90 days, if it holds 5+ sales from 3+ listings
+  // 2) otherwise this year, if it holds 3+ sales from 2+ listings
+  // 3) otherwise since PRICE_RECENT_START, if it holds 3+ sales from 2+ listings
+  // 4) otherwise everything since PRICE_FLOOR_DATE, if THAT holds 3+ from 2+
+  // 5) otherwise the few sales since PRICE_RECENT_START (or, failing that, all)
+  const fresh  = listings.filter(r => r.t >= anchor - PRICE_FRESH_DAYS * 864e5);
+  const year   = listings.filter(r => r.t >= Date.parse(PRICE_YEAR_START));
+  const recent = listings.filter(r => r.t >= Date.parse(PRICE_RECENT_START));
+  const solid  = arr => count(arr) >= PRICE_MIN_SALES && arr.length >= 2;
+  let use, win;
+  if(count(fresh) >= 5 && fresh.length >= 3){ use = fresh; win = '3mo'; }
+  else if(solid(year)){ use = year; win = 'ytd'; }
+  else if(solid(recent)){ use = recent; win = 'y25'; }
+  else if(solid(listings) || !recent.length){ use = listings; win = recent.length === listings.length ? 'y25' : 'y24'; }
+  else { use = recent; win = 'y25'; }
+  const p = [];
+  use.forEach(r => { for(let i = 0; i < r.q; i++) p.push(r.price); });
+  p.sort((a, b) => a - b);
+  const mid = p.length >> 1;
+  const median = p.length % 2 ? p[mid] : (p[mid - 1] + p[mid]) / 2;
+  return {
+    price: Math.round(median * 100) / 100,
+    n: p.length, lo: p[0], hi: p[p.length - 1],
+    window: win,
+    low: p.length < PRICE_MIN_SALES || use.length < 2
+  };
+}
+
+fetch('data/ebay-prices.json', {cache: 'no-cache'})
+  .then(r => r.ok ? r.json() : null)
+  .then(prices => {
+    if(!prices || typeof prices !== 'object') return;
+    let merged = 0;
+    Object.entries(prices).forEach(([key, payload]) => {
+      if(!payload || typeof payload !== 'object') return;
+      const d = DATA.find(f => f.key === key);
+      if(!d) return;
+      if(Array.isArray(payload.ebayHistory)) d.ebayHistory = payload.ebayHistory;
+      if(typeof payload.ebayUpdated === 'string') d.ebayUpdated = payload.ebayUpdated;
+      // Headline eBay value = mean of sales in the trailing 3-month window.
+      // This previously took the single most recent sale while the cell was
+      // captioned "Last 3-mo avg", so one unusually high or low bid was shown
+      // to collectors as an average — often 2-3x off the real figure.
+      if(Array.isArray(payload.ebayHistory) && payload.ebayHistory.length){
+        const tp = typicalNewPrice(payload.ebayHistory, payload.ebayUpdated);
+        if(tp){
+          d.ebay = tp.price;
+          d.ebayStats = tp;
+        } else {
+          // No confirmed-new sales on file: keep the older trailing average.
+          const avg = trailing3moAvg(payload.ebayHistory);
+          if(avg != null) d.ebay = avg;
+        }
+      }
+      merged++;
+    });
+    if(merged > 0){
+      // Re-render the dependent surfaces with the new prices.
+      renderTable();
+      renderStats();
+      renderTop10();
+      if(typeof renderSetCompletion === 'function') renderSetCompletion();
+    }
+    renderRefreshBadge();
+  })
+  .catch(() => { renderRefreshBadge(); /* graceful: keep in-HTML data */ });
+
+// Shop prices (data/retail-prices.json): {key: {usd, store, url, inStock, checked}}.
+// Only used for what a figure counts for in a collection; see ownValueUsd().
+fetch('data/retail-prices.json?d=' + new Date().toISOString().slice(0, 10))
+  .then(r => r.ok ? r.json() : null)
+  .then(shops => {
+    if(!shops || typeof shops !== 'object') return;
+    let merged = 0;
+    Object.entries(shops).forEach(([key, v]) => {
+      const d = DATA.find(f => f.key === key);
+      if(d && v && typeof v === 'object'){ d.retail = v; merged++; }
+    });
+    if(merged){
+      if(typeof renderSetCompletion === 'function') renderSetCompletion();
+      if(typeof updateScouterBtnPower === 'function') updateScouterBtnPower();
+    }
+  })
+  .catch(() => {});
+
+// Mercari Japan: same method as eBay above. data/mercari-prices.json holds
+// only brand-new ("新品、未使用") sold listings, one row per sale
+// ({date, price in yen, id}), so every row counts as condition "new".
+// Figures missing from the file keep the older Mercari number.
+fetch('data/mercari-prices.json', {cache: 'no-cache'})
+  .then(r => r.ok ? r.json() : null)
+  .then(prices => {
+    if(!prices || typeof prices !== 'object') return;
+    let merged = 0;
+    Object.entries(prices).forEach(([key, payload]) => {
+      if(!payload || !Array.isArray(payload.mercariHistory) || !payload.mercariHistory.length) return;
+      const d = DATA.find(f => f.key === key);
+      if(!d) return;
+      const rows = payload.mercariHistory.map(r => ({date: r.date, price: r.price, condition: 'new'}));
+      const tp = typicalNewPrice(rows, payload.mercariUpdated);
+      if(!tp) return;
+      d.mercari = Math.round(tp.price);
+      d.mercariStats = tp;
+      d.mercariHistory = payload.mercariHistory;
+      if(typeof payload.mercariUpdated === 'string') d.mercariUpdated = payload.mercariUpdated;
+      merged++;
+    });
+    if(merged > 0){
+      renderTable();
+      renderStats();
+      renderTop10();
+      if(typeof renderSetCompletion === 'function') renderSetCompletion();
+    }
+    renderRefreshBadge();
+  })
+  .catch(() => { /* graceful: keep the older Mercari numbers */ });
+
+// Cheap insurance: surface any unhandled promise rejections in the
+// console instead of letting them disappear. Useful during the maintainer's
+// hiatus periods when bugs may otherwise sit undiagnosed.
+window.addEventListener('unhandledrejection', ev => {
+  console.warn('Unhandled promise rejection:', ev.reason);
+});
+
+// Manually-bumped on each deploy so visitors see when the static site
+// itself was last refreshed (distinct from the price-data refresh,
+// which comes from DATA's per-prize ebayUpdated / mercariUpdated).
+const SITE_BUILD_DATE = '2026-11-30';
+
+// Populate the footer "Site status" strip: Mercari JP + eBay refresh
+// pills with staleness-tiered dot color, plus the latest set name
+// and the site build date. Replaces the older single-pill
+// refresh-badge. Each pill is hidden individually if its source
+// has no dates; the whole strip is hidden if nothing resolves at all.
+function renderRefreshBadge(){
+  const block = document.getElementById('site-status');
+  if(!block) return;
+  // Compute most-recent date per source in a single DATA pass.
+  let latestEbay = '';
+  let latestMercari = '';
+  for(const d of DATA){
+    if(typeof d.ebayUpdated === 'string' && d.ebayUpdated > latestEbay) latestEbay = d.ebayUpdated;
+    if(typeof d.mercariUpdated === 'string' && d.mercariUpdated > latestMercari) latestMercari = d.mercariUpdated;
+  }
+  function renderPill(prefix, dateStr){
+    const pill = document.getElementById(prefix);
+    const valueEl = document.getElementById(prefix + '-text');
+    const dotEl = pill && pill.querySelector('.status-dot');
+    if(!pill || !valueEl || !dotEl) return false;
+    if(!dateStr){ pill.hidden = true; return false; }
+    const parsed = new Date(dateStr + 'T00:00:00Z');
+    if(isNaN(parsed.getTime())){ pill.hidden = true; return false; }
+    const diffDays = Math.max(0, Math.floor((Date.now() - parsed.getTime()) / 86400000));
+    let when;
+    if(diffDays === 0) when = 'today';
+    else if(diffDays === 1) when = 'yesterday';
+    else if(diffDays < 14) when = `${diffDays}d ago`;
+    else when = parsed.toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'});
+    // Staleness color tier.
+    let dotColor;
+    if(diffDays <= 3)       dotColor = 'var(--green)';
+    else if(diffDays <= 7)  dotColor = 'var(--cyan)';
+    else if(diffDays <= 14) dotColor = 'var(--orange)';
+    else                    dotColor = 'var(--red)';
+    dotEl.style.color = dotColor;
+    valueEl.textContent = when;
+    pill.title = `Last refresh: ${dateStr}`;
+    pill.hidden = false;
+    return true;
+  }
+  const hasEbay     = renderPill('status-ebay', latestEbay);
+  const hasMercari  = renderPill('status-mercari', latestMercari);
+  // Site build date.
+  const buildEl = document.getElementById('status-build-date');
+  if(buildEl) buildEl.textContent = SITE_BUILD_DATE;
+  // Reveal the strip if at least one field is populated.
+  block.hidden = !(hasEbay || hasMercari || SITE_BUILD_DATE);
+}
+// First paint uses in-HTML data; the fetch then re-renders with fresh
+// dates once data/ebay-prices.json arrives.
+renderRefreshBadge();
+
+// Hide the side watermarks (Cell on right, Shenron on left) once the
+// user scrolls down to the Toriyama manga-spine art. Without this,
+// Shenron's coiled body would scroll under the Capsule Corp ink in
+// the footer and the spine banner, distorting both. IntersectionObserver
+// flips a `below-fold` class on <body>; CSS handles the fade.
+(function(){
+  const spine = document.getElementById('art-shelf') || document.getElementById('toriyama-spine');
+  if(!spine || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      // Hide when the spine intersects the viewport OR is above it
+      // (we've scrolled past it). Show when it's fully below us still.
+      const past = entry.isIntersecting || entry.boundingClientRect.top <= 0;
+      document.body.classList.toggle('below-fold', past);
+    });
+  }, { threshold: 0, rootMargin: '0px' });
+  io.observe(spine);
+})();
+

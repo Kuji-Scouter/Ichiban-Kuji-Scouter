@@ -1,9 +1,13 @@
-const VERSION = 'kuji-v4';
+const VERSION = 'kuji-v5';
 const SHELL = `${VERSION}-shell`;
 
 const PRECACHE = [
   './',
   './index.html',
+  // Page styles and code. Served cache-first by full URL, so index.html
+  // bumps the ?v= on both whenever either file changes.
+  './site.css?v=2026-11-30a',
+  './site.js?v=2026-11-30a',
   './manifest.webmanifest',
   './logo.png',
   './data/raw-sets.js',

@@ -1,7 +1,7 @@
 {
   "name": "Ichiban Kuji Scouter",
   "short_name": "Kuji Scouter",
-  "description": "Dragon Ball Ichiban Kuji figure price tracker — live Mercari Japan and eBay averages.",
+  "description": "Dragon Ball Ichiban Kuji figure price tracker — typical eBay and Mercari Japan sold prices for brand-new figures.",
   "start_url": "/Ichiban-Kuji-Scouter/",
   "scope": "/Ichiban-Kuji-Scouter/",
   "display": "standalone",
