@@ -4872,26 +4872,37 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
    #3 on the right a step shorter again. Tablets and phones keep their
    earlier layouts. */
 @media(min-width:1001px){
-  .top3-tiles{max-width:1160px;grid-template-columns:1fr 1.14fr 1fr;align-items:end;gap:10px;padding-top:14px}
+  .top3-tiles{max-width:1320px;grid-template-columns:1fr 1.14fr 1fr;align-items:end;gap:10px;padding-top:14px}
   .top3-tile{gap:12px}
+  /* laptops: everything stacked beside the picture */
   .top3-text{display:flex;flex-direction:column;align-items:flex-start;flex:1 1 auto;min-width:0}
   .top3-label{display:none}
   .top3-r1 .top3-label{display:block}
   .top3-name{font-size:16px;margin-top:0}
-  .top3-meta{margin-top:1px}
+  .top3-meta{margin-top:0}
+  .top3-price{align-self:flex-start;text-align:left;margin-top:1px}
   .top3-basis{margin-top:1px}
-  .top3-price{align-self:flex-start;text-align:left;margin-top:2px}
   .top3-r1{padding:10px 18px 10px 14px}
   .top3-r1 .top3-pic{width:82px;height:82px}
-  .top3-r1 .top3-name{font-size:18px;margin-top:1px}
+  .top3-r1 .top3-name{font-size:18px}
   .top3-r1 .top3-price{font-size:40px}
   .top3-r2{padding:10px 16px 10px 12px}
-  .top3-r2 .top3-pic{width:70px;height:70px}
+  .top3-r2 .top3-pic{width:66px;height:66px}
   .top3-r2 .top3-price{font-size:32px}
   .top3-r3{padding:7px 16px 7px 12px}
-  .top3-r3 .top3-pic{width:58px;height:58px}
+  .top3-r3 .top3-pic{width:56px;height:56px}
   .top3-r3 .top3-name{font-size:15px}
   .top3-r3 .top3-price{font-size:27px}
+}
+/* wide screens: name and price share a line, the two small lines run full
+   width under them, which keeps the three tiles short */
+@media(min-width:1400px){
+  .top3-text{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center}
+  .top3-label{grid-column:1 / -1;grid-row:1}
+  .top3-name{grid-column:1;grid-row:2}
+  .top3-price{grid-column:2;grid-row:2;justify-self:end;align-self:center;text-align:right;margin-top:0}
+  .top3-meta{grid-column:1 / -1;grid-row:3}
+  .top3-basis{grid-column:1 / -1;grid-row:4}
 }
 
 /* ── Collection Progress and Profile buttons, one size smaller (2026-11-29) ──
