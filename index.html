@@ -5683,7 +5683,7 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
           </div>
         </div>
         <div class="legend-notes">
-          <p><strong>Prices</strong>: eBay shows the typical price for a <strong>brand-new</strong> figure: the middle sale among confirmed-new eBay sales from the last 3 months. When too few sold recently it uses sales since January 2026, and for rarely-sold figures since January 2025; the caption under the price says which. Under each price you can see how many sales it rests on and the low&ndash;high range; a &ldquo;Low confidence&rdquo; tag means fewer than 3 sales. Prices still captioned &ldquo;Last 3-mo avg&rdquo; are older estimates that have not been re-checked yet. Mercari Japan works the same way, from brand-new (&ldquo;new, unused&rdquo;) sold listings in yen, and is usually well below eBay because it is the domestic Japanese price before export costs. MSRP is the original retail. Use the currency picker (top right) to switch USD / JPY / EUR / GBP / AUD. Click <span role="img" aria-label="zoom to marketplace search">🔍</span> next to a price to open a fresh sold-listings search on that marketplace.</p>
+          <p><strong>Prices</strong>: eBay shows the typical price for a <strong>brand-new</strong> figure: the middle sale among confirmed-new eBay sales from the last 3 months. When too few sold recently it uses sales since January 2026, and for rarely-sold figures since January 2025 (the rarest reach back to January 2024); the caption under the price says which. Under each price you can see how many sales it rests on and the low&ndash;high range; a &ldquo;Low confidence&rdquo; tag means fewer than 3 sales. Prices still captioned &ldquo;Last 3-mo avg&rdquo; are older estimates that have not been re-checked yet. Mercari Japan works the same way, from brand-new (&ldquo;new, unused&rdquo;) sold listings in yen, and is usually well below eBay because it is the domestic Japanese price before export costs. MSRP is the original retail. Use the currency picker (top right) to switch USD / JPY / EUR / GBP / AUD. Click <span role="img" aria-label="zoom to marketplace search">🔍</span> next to a price to open a fresh sold-listings search on that marketplace.</p>
           <p><strong>Prize Filter</strong>: LOP shows only Last-One-Prize figures (the consolation prize for the last sealed ticket); Grail shows only the rare-value figures. Toggling both shows the union.</p>
           <p><strong>Set pages</strong>: click any Kuji set name to open a focused page with all its prizes plus an EV-per-ticket calculator comparing average secondary value to average MSRP.</p>
           <p><strong>Backups</strong>: saved Wishlist and Collection data lives in this browser only. Use &darr; Export to back it up as a JSON file; &uarr; Import to restore on another browser.</p>
@@ -7010,7 +7010,7 @@ function trendArrowHtml(d, market){
 function priceStatsNoteHtml(st, fromCurrency, fallbackLabel){
   if(!st) return `<span class="price-avg-note">${fallbackLabel}</span>`;
   const money = v => formatCurrency(convertFromTo(v, fromCurrency, displayCurrency), displayCurrency);
-  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : 'since 2025';
+  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
   const range = st.n > 1 && st.hi > st.lo ? ` · ${esc(money(st.lo))}–${esc(money(st.hi))}` : '';
   const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
   return `<span class="price-avg-note">Typical new · ${span}</span>`
@@ -7020,7 +7020,7 @@ function priceStatsNoteHtml(st, fromCurrency, fallbackLabel){
 // line, plus the same "Low confidence" tag the table shows.
 function cardStatsNoteHtml(st){
   if(!st) return '';
-  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : 'since 2025';
+  const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
   const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
   return `<span class="fc-note">${st.n} new sale${st.n === 1 ? '' : 's'} · ${span}</span>${low}`;
 }
@@ -9272,7 +9272,7 @@ document.querySelector('label[for="import-data-input"]').addEventListener('keydo
 // price is built from (see typicalNewPrice), for both marketplaces, back
 // to SALES_FLOOR_ISO. Older unverified rows are never plotted, so the
 // chart, the arrow and the price can't disagree about what was sold.
-const SALES_FLOOR_ISO = '2025-01-01';
+const SALES_FLOOR_ISO = '2024-01-01';
 const SALES_YEAR_ISO  = '2026-01-01';
 const SALES_MARKETS = {
   ebay:    {label: 'eBay',       color: '#3a9fd6', cur: 'USD'},
@@ -9594,7 +9594,7 @@ function renderLightboxChart(figureId, d){
       const tp = typical[s.key];
       if(tp){
         const st = tp.st;
-        const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan ' + SALES_YEAR_ISO.slice(0, 4) : 'since 2025';
+        const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan ' + SALES_YEAR_ISO.slice(0, 4) : st.window === 'y24' ? 'since 2024' : 'since 2025';
         const range = st.n > 1 && st.hi > st.lo ? ' · ' + esc(_lcMoney(st.lo, s.meta.cur)) + '–' + esc(_lcMoney(st.hi, s.meta.cur)) : '';
         out += chip(s.meta.label + ' typical', esc(_lcMoney(tp.price, s.meta.cur)),
                     st.n + ' sale' + (st.n === 1 ? '' : 's') + range + ' · ' + span + (st.low ? ' · low confidence' : ''));
@@ -9903,7 +9903,7 @@ function cmpMarketHtml(d, market){
     : '<span class="cm-trend cm-' + tr.dir + '" title="Last 3 months vs the 3 months before">' + (tr.dir === 'up' ? '▲ +' : '▼ ') + Math.round(tr.pct * 100) + '%</span>';
   let note;
   if(st){
-    const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : 'since 2025';
+    const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
     const range = st.n > 1 && st.hi > st.lo ? ' · ' + esc(money(st.lo)) + '–' + esc(money(st.hi)) : '';
     note = st.n + ' new sale' + (st.n === 1 ? '' : 's') + range + ' · ' + span
          + (st.low ? ' <span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '');
@@ -10802,7 +10802,11 @@ function trailing3moAvg(history){
 //   - Prefer sales from the 90 days before the figure's last refresh
 //     (needs 5+ sales from 3+ listings).
 //   - Otherwise use this year's sales (3+ sales from 2+ listings).
-//   - Otherwise use every confirmed-new sale since PRICE_FLOOR_DATE.
+//   - Otherwise use the sales since PRICE_RECENT_START (3+ sales from 2+
+//     listings).
+//   - Otherwise, for rare figures, reach back to PRICE_FLOOR_DATE, but only
+//     when that adds up to 3+ sales from 2+ listings. If it does not, the
+//     few sales since PRICE_RECENT_START stand on their own (low confidence).
 //   - The headline is the MEDIAN (middle sale), so one freak auction can't
 //     drag it. Sale count, low-high range and the window used are shown;
 //     fewer than 3 sales, or a single listing, is flagged low confidence.
@@ -10810,7 +10814,8 @@ function trailing3moAvg(history){
 // one listing counts as at most 3 sales, and a price needs at least 2 listings
 // behind it, so a single seller cannot set the price.
 // Figures with no confirmed-new rows return null and keep their old price.
-const PRICE_FLOOR_DATE = '2025-01-01';   // never look further back than this
+const PRICE_FLOOR_DATE = '2024-01-01';   // never look further back than this
+const PRICE_RECENT_START = '2025-01-01'; // preferred floor; 2024 is only for rare figures
 const PRICE_YEAR_START = '2026-01-01';   // "this year" window
 const PRICE_FRESH_DAYS = 90;
 const PRICE_MIN_SALES  = 3;
@@ -10831,12 +10836,19 @@ function typicalNewPrice(history, anchorIso){
   const count = arr => arr.reduce((n, r) => n + r.q, 0);
   // 1) last 90 days, if it holds 5+ sales from 3+ listings
   // 2) otherwise this year, if it holds 3+ sales from 2+ listings
-  // 3) otherwise everything since PRICE_FLOOR_DATE
-  const fresh = listings.filter(r => r.t >= anchor - PRICE_FRESH_DAYS * 864e5);
-  const year  = listings.filter(r => r.t >= Date.parse(PRICE_YEAR_START));
-  let use = listings, win = 'y25';
+  // 3) otherwise since PRICE_RECENT_START, if it holds 3+ sales from 2+ listings
+  // 4) otherwise everything since PRICE_FLOOR_DATE, if THAT holds 3+ from 2+
+  // 5) otherwise the few sales since PRICE_RECENT_START (or, failing that, all)
+  const fresh  = listings.filter(r => r.t >= anchor - PRICE_FRESH_DAYS * 864e5);
+  const year   = listings.filter(r => r.t >= Date.parse(PRICE_YEAR_START));
+  const recent = listings.filter(r => r.t >= Date.parse(PRICE_RECENT_START));
+  const solid  = arr => count(arr) >= PRICE_MIN_SALES && arr.length >= 2;
+  let use, win;
   if(count(fresh) >= 5 && fresh.length >= 3){ use = fresh; win = '3mo'; }
-  else if(count(year) >= PRICE_MIN_SALES && year.length >= 2){ use = year; win = 'ytd'; }
+  else if(solid(year)){ use = year; win = 'ytd'; }
+  else if(solid(recent)){ use = recent; win = 'y25'; }
+  else if(solid(listings) || !recent.length){ use = listings; win = recent.length === listings.length ? 'y25' : 'y24'; }
+  else { use = recent; win = 'y25'; }
   const p = [];
   use.forEach(r => { for(let i = 0; i < r.q; i++) p.push(r.price); });
   p.sort((a, b) => a - b);
