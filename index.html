@@ -4642,6 +4642,44 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 .sc-cost.is-done{color:#6dff9c}
 .sc-row.row-collapsed .sc-prog{display:none}
 
+/* ── More filters: the second filter row folds away (2026-11-29) ──
+   Saga, Anime, Set type and the two price ranges sit behind a "More
+   filters" button that opens like the Top 10 bar. The count text, that
+   button, All and Reset share the last row of the strip. Phones keep
+   their own "Filters" accordion, so none of this applies below 701px. */
+#controls #result-info{max-width:none;margin:0;padding:0;flex:1 1 100%}
+#more-filters-toggle,#controls .rb2{display:none}
+@media(min-width:701px){
+  #controls .rb2{display:block;order:1}
+  #controls #result-info{order:1;flex:1 0 auto;white-space:nowrap;align-self:center}
+  #more-filters-toggle{
+    order:1;display:inline-flex;align-items:center;gap:10px;flex:0 0 auto;align-self:center;
+    height:36px;padding:0 14px;white-space:nowrap;
+    background:var(--surface);border:1px solid #2a2a3a;border-left:3px solid var(--gold);border-radius:8px;
+    color:var(--gold);font-family:'Bebas Neue', system-ui, sans-serif;font-size:17px;letter-spacing:1px;
+    cursor:pointer;transition:background .2s;
+  }
+  #more-filters-toggle:hover{background:#1a1a24}
+  #more-filters-toggle:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+  #more-filters-toggle .chevron{font-size:12px;color:var(--grey);transition:transform .3s}
+  #more-filters-toggle[aria-expanded="true"] .chevron{transform:rotate(180deg)}
+  #more-filters-toggle .mf-count{
+    background:var(--orange);color:#000;padding:1px 8px;border-radius:999px;
+    font:800 11px 'Nunito',sans-serif;letter-spacing:0;
+  }
+  #controls .reset-group{order:2;flex:0 0 clamp(200px,15vw,240px)}
+  /* The zero-height break above adds a second row gap; pull the last row back up. */
+  #controls #result-info,#more-filters-toggle,#controls .reset-group{margin-top:-6px}
+  #controls.more-closed .row-break:not(.rb2),
+  #controls.more-closed .ctrl-saga,
+  #controls.more-closed .ctrl-anime,
+  #controls.more-closed .ctrl-set-type,
+  #controls.more-closed .range-group{display:none}
+}
+@media(min-width:901px){
+  #controls #result-info,#more-filters-toggle,#controls .reset-group{margin-top:-12px}
+}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -5073,13 +5111,20 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
     </div>
   </div>
   </div><!-- /#filter-collapse-body -->
+  <!-- Last row of the strip: the count on the left, then "More filters"
+       (folds the Saga / Anime / Set type / price rows away), then All + Reset. -->
+  <div class="row-break rb2" aria-hidden="true"></div>
+  <div id="result-info"></div>
+  <button id="more-filters-toggle" type="button" aria-expanded="false">
+    <span>More filters</span>
+    <span class="mf-count" id="mf-count" hidden></span>
+    <span class="chevron" aria-hidden="true">▼</span>
+  </button>
 </section>
 
 <!-- Result count line. Reset has moved into the View ctrl-group above
      (stacked under the "All" button), so this line is just the count. -->
-<div id="result-info-line">
-  <div id="result-info"></div>
-</div>
+<div id="result-info-line"></div>
 
 <!-- ── Set-detail view (2.2) — hidden until user navigates to #/sets/:slug ── -->
 <section id="set-detail-view" class="set-detail-view" hidden aria-labelledby="set-detail-heading">
@@ -8003,6 +8048,36 @@ function showRankUp(from, to, next, pa, pb, figs){
     setTimeout(jump, 420);
     setTimeout(() => { btn.classList.remove('fly', 'show'); flying = false; sync(); }, 780);
   });
+})();
+
+// ── More filters: fold the second filter row away (desktop) ──────────
+// Closed on every visit, like the Top 10. Opens by itself if one of the
+// hidden filters is already in use, and shows how many are in use.
+(function(){
+  const controls = document.getElementById('controls');
+  const btn = document.getElementById('more-filters-toggle');
+  const badge = document.getElementById('mf-count');
+  if(!controls || !btn) return;
+  const HIDDEN = ['filter-saga','filter-anime','filter-type','min-secondary','max-secondary','min-msrp','max-msrp'];
+  const active = () => HIDDEN.filter(id => { const el = document.getElementById(id); return el && el.value; }).length;
+  function setOpen(open){
+    controls.classList.toggle('more-closed', !open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function refresh(){
+    const n = active();
+    if(badge){ badge.hidden = n === 0; badge.textContent = n || ''; }
+    return n;
+  }
+  setOpen(false);
+  btn.addEventListener('click', () => setOpen(controls.classList.contains('more-closed')));
+  controls.addEventListener('input', refresh);
+  controls.addEventListener('change', refresh);
+  controls.addEventListener('click', () => setTimeout(refresh, 0));
+  // Filters restored from the address bar or set by a link (saga banner etc.).
+  setTimeout(() => { if(refresh() > 0) setOpen(true); }, 0);
+  window._moreFiltersSync = () => { if(refresh() > 0) setOpen(true); };
+  window.addEventListener('load', window._moreFiltersSync);
 })();
 
 // ── Saga pictures, saga banner, gallery shelf ─────────────────────────
