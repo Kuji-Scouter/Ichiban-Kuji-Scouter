@@ -495,12 +495,12 @@
   "checked": "2026-11-29"
  },
  "Dragon Ball Daima 2|LOP|Porunga": {
-  "usd": 96.99,
+  "usd": 90.0,
   "list": 89.99,
-  "store": "BigBadToyStore",
-  "url": "https://www.bigbadtoystore.com/product/variationdetails/298689",
-  "inStock": false,
-  "status": "Sold Out",
+  "store": "Amazon",
+  "url": "https://www.amazon.com/dp/B0DRNCX2TX",
+  "inStock": true,
+  "status": "In Stock",
   "checked": "2026-11-29"
  },
  "EX: Goku Training Edition|Prize A|Goku & Krillin": {
@@ -1689,6 +1689,15 @@
   "url": "https://www.bigbadtoystore.com/product/variationdetails/154115",
   "inStock": false,
   "status": "Sold Out",
+  "checked": "2026-11-29"
+ },
+ "Dragon Ball Daima 2|Prize C|Super Saiyan 2 & 3 Vegeta mini": {
+  "usd": 36.32,
+  "list": null,
+  "store": "Amazon",
+  "url": "https://www.amazon.com/dp/B0DRN1QL36",
+  "inStock": true,
+  "status": "In Stock",
   "checked": "2026-11-29"
  }
 }
