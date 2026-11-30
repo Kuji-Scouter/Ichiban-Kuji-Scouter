@@ -512,3 +512,8 @@ The Shenron frames now cross-fade into each other; the full-screen flashes, the 
 ### Sharper saga pictures (2026-11-29)
 
 Cole found the saga pictures blurry. All 92 now have a full-size copy for the gallery viewer (`img/saga-<saga>-<n>-hd.jpg`, up to 1600px wide, exported from the original frames), and the 30 whose source was low resolution were replaced with high-resolution anime frames of the same saga (`img/saga-<saga>-<n>b.jpg` for the banner and shelf, plus `…b-hd.jpg`). The banner and the gallery shelf keep using the 900px files so the page stays light; `openGalView` loads the `-hd` file and falls back to the normal one. New file names were used because pictures are served cache-first. The list of sources is in `.claude/pricing/ui/saga-hd/plan.json`. One scene was dropped for lack of a sharp source: "Goku leaves with Shenron" (GT finale).
+
+### "Own" on album pictures, capsule second pass (2026-11-29)
+
+- **Collection Progress album.** Each missing figure has an "Own" button on its picture: it appears on hover on a computer and is a small green + on the corner on touch screens. It calls `toggleOwn` and keeps the table's Own buttons in step. Tapping the picture itself still opens the figure.
+- **Capsules.** Re-checked against single-capsule close-ups from the anime (Bulma's No. 7 capsule, General Blue's capsule, the Red Ribbon capsule) and the manga, not only the capsule cases: icy blue-white body, a pinstripe inside each label edge, and a smaller push-button (short neck, low rounded cap). The manga only draws capsules as tiny plain pills, so the anime is the model. One deliberate difference from the show: the label is wider than on a real capsule so the filter words fit without being cut off.
