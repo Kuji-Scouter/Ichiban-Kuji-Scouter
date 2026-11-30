@@ -5088,6 +5088,10 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .t10-rest .t10-rank{font-size:19px;min-width:46px;top:-12px}
 }
 
+/* ── Official product line tag under a figure's name ── */
+.line-tag{display:block;margin-top:3px;font:800 10px/1.2 'Nunito',system-ui,sans-serif;letter-spacing:.9px;text-transform:uppercase;color:#9a9ab0;white-space:nowrap}
+.lop-row .line-tag{color:#b9a15a}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -7361,6 +7365,17 @@ function getSortedFlat(filtered){
 // mobile breakpoint inside renderTable AND by the set-detail view (2.2).
 // When hideSet is true (set-detail mode), the redundant "set name" row
 // is dropped since the page header already shows it.
+// Small tag under a figure's name giving its official product line (from
+// Bandai's Ichiban Kuji prize list) when that differs from the set's own
+// label, e.g. THE GIGANT NAME or MASTERLISE PLUS inside a Masterlise set.
+// Skipped when the name already says it ("… (Snap Figure)") and for prizes
+// Bandai sells without a line name.
+function lineTagHtml(d){
+  if(!d || !d.line || /no line name/i.test(d.line)) return '';
+  const key = d.line.replace(/^The /i, '').split(' ')[0].toLowerCase();
+  if(String(d.character || '').toLowerCase().indexOf(key) !== -1) return '';
+  return '<span class="line-tag" title="Official product line for this prize">' + esc(d.line) + '</span>';
+}
 function buildFigureCard(d, hideSet){
   const ed = userEdits[d.id]||{};
   const lopClass = d.isLOP?'lop-card':'';
@@ -7393,7 +7408,7 @@ function buildFigureCard(d, hideSet){
     ${thumbHtml}
     <div class="fc-body">
       ${setRow}
-      <div class="fc-character">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.character)}</div>
+      <div class="fc-character">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.character)}${lineTagHtml(d)}</div>
       <div class="fc-prize ${d.isLOP?'lop':''}">${esc(d.prize)} · ${esc(d.saga||'? Saga')}</div>
       <div class="fc-grid">
         <div><div class="k">MSRP</div><div class="v">${msrpDisp}</div></div>
@@ -7617,7 +7632,7 @@ function renderTable(){
         <div class="col-meta-line">${sagaTag}${animeTag}</div>
       </td>
       <td class="col-prize"><span class="${prizeClass}">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.prize)}</span></td>
-      <td class="col-char">${esc(d.character)}</td>
+      <td class="col-char">${esc(d.character)}${lineTagHtml(d)}</td>
       <td class="col-mfc"><a class="${mfcClass}" href="${mfcHref}" target="_blank" rel="noopener">${mfcLabel}</a></td>
       <td class="col-year">${d.year}</td>
       <td class="col-edit" style="text-align:right">${bbtsCell}</td>
@@ -8561,8 +8576,8 @@ const SAGA_ART = {
   "Android Saga": [["saga-android-1b","Goku shows off Instant Transmission"],["saga-android-2","Future Trunks slices Frieza"],["saga-android-3b","Android 18 vs. Vegeta"],["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2b","Super Saiyan 2 Gohan vs. Perfect Cell"],["art-trunks","Art by Akira Toriyama"],["art-cell","Art by Akira Toriyama"]],
   "Cell Saga": [["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2b","Super Saiyan 2 Gohan vs. Perfect Cell"],["saga-cell-3b","The Cell Juniors"],["saga-cell-4b","Goku vs. Cell"],["saga-cell-5b","The Father-Son Kamehameha"],["art-cell","Art by Akira Toriyama"]],
   "Buu Saga": [["saga-buu-1b","Majin Vegeta"],["saga-buu-2b","Goku vs. Majin Vegeta"],["saga-buu-3b","Super Saiyan 3 Goku vs. Majin Buu"],["saga-buu-4b","The Fusion Dance"],["saga-buu-5b","Vegito"],["saga-buu-6b","Kid Buu's Super Kamehameha"],["art-buu-vs-saiyans","Art by Akira Toriyama"]],
-  "Beerus Saga": [["saga-beerus-1","Beerus vs. Super Saiyan God Goku"],["saga-beerus-2b","Beerus stops Goku's punch"],["saga-beerus-3","Beerus's Sphere of Destruction"],["saga-beerus-4","Beerus and Whis"],["saga-beerus-5","Beerus vs. Super Saiyan Goku"],["saga-beerus-6","Beerus powers up"]],
-  "Resurrection F Saga": [["saga-resurrection-f-1","Goku faces Frieza again"],["saga-resurrection-f-2","Super Saiyan Blue Vegeta attacks Frieza"],["saga-resurrection-f-3","Golden Frieza"],["saga-resurrection-f-4","Frieza's new army"],["saga-resurrection-f-5","Goku punches Frieza"],["saga-resurrection-f-6","The Z Fighters power up"]],
+  "Beerus Saga": [["saga-beerus-r1","Beerus vs. Super Saiyan God Goku"],["saga-beerus-r2","Beerus stops Goku's punch"],["saga-beerus-r3","Beerus's Sphere of Destruction"],["saga-beerus-r4","Beerus and Whis"],["saga-beerus-r5","Super Saiyan Goku faces Beerus"],["saga-beerus-r6","Beerus gets serious"],["saga-beerus-r7","Super Saiyan God Goku"],["saga-beerus-r8","Goku's Kamehameha"]],
+  "Resurrection F Saga": [["saga-resurrection-f-r1","Frieza returns"],["saga-resurrection-f-r2","Frieza arrives on Earth"],["saga-resurrection-f-r3","Goku and Vegeta train under Whis"],["saga-resurrection-f-r4","Goku vs. Vegeta in training"],["saga-resurrection-f-r5","Super Saiyan Blue"],["saga-resurrection-f-r6","Earth's defenders gather"],["saga-resurrection-f-r7","Gohan powers up"],["saga-resurrection-f-r8","Frieza takes aim"]],
   "Future Saga": [["saga-future-1b","Goku Black arrives"],["saga-future-2","Goku Black vs. Goku"],["saga-future-3b","Father-Son Galick Gun"],["saga-future-4","Vegito vs. Zamasu"],["saga-future-5","Goku Black"],["saga-future-6","Zamasu in Goku's body"]],
   "Tournament of Power Saga": [["saga-tournament-of-power-1","Ultra Instinct Goku punches Jiren"],["saga-tournament-of-power-2","Jiren at full power"],["saga-tournament-of-power-3","Goku vs. Jiren"],["saga-tournament-of-power-4","Goku and Frieza's final attack"],["saga-tournament-of-power-5","Team Universe 7"],["saga-tournament-of-power-6","Vegeta's Final Flash"],["saga-tournament-of-power-7","Super Saiyan Blue Kaio-ken"]],
   "Movies Saga": [["saga-movies-1","Broly"],["saga-movies-2","Super Gogeta"],["saga-movies-3","Gogeta Blue"],["saga-movies-4","Broly charges"],["saga-movies-5","Super Saiyan Goku vs. Cooler"],["saga-movies-6","Orange Piccolo"],["saga-movies-7","Cell Max"],["saga-bardock-2","Bardock reaches out"],["saga-bardock-4","Bardock charges Frieza's army"],["saga-bardock-5","Bardock's Full Power Energy Wave"],["saga-bardock-6","Bardock fights back"]],
@@ -8577,7 +8592,7 @@ const SAGA_ART = {
 };
 // Width ÷ height of every saga picture, so the banner can work out how many
 // fit before any of them have loaded. Regenerate when pictures are added.
-const SAGA_AR = {"art-bulma-bike-color":1.11,"art-bulma-goku-drive":1.65,"art-buu-vs-saiyans":2.5,"art-cell":0.73,"art-dragon-ball-promo":1.45,"art-gt-trio":2.02,"art-img-6340":0.71,"art-toriyama-24":0.68,"art-trunks":0.85,"saga-21st-budokai-1":1.34,"saga-21st-budokai-2":1.34,"saga-21st-budokai-3":1.34,"saga-21st-budokai-4":1.33,"saga-21st-budokai-5":1.34,"saga-22nd-budokai-1":1.33,"saga-22nd-budokai-2":1.33,"saga-22nd-budokai-3":1.33,"saga-22nd-budokai-4":1.33,"saga-22nd-budokai-5":1.33,"saga-22nd-budokai-6":1.34,"saga-23rd-budokai-1":1.33,"saga-23rd-budokai-2b":1.33,"saga-23rd-budokai-3b":1.33,"saga-23rd-budokai-4":1.33,"saga-23rd-budokai-5":1.33,"saga-android-1b":1.33,"saga-android-2":1.33,"saga-android-3b":1.33,"saga-baba-1b":1.33,"saga-baba-2":1.34,"saga-baba-3b":1.33,"saga-baba-4":1.33,"saga-baba-5":1.33,"saga-baba-6":1.34,"saga-baby-1b":1.33,"saga-baby-2b":1.33,"saga-baby-3":1.33,"saga-baby-4":1.33,"saga-baby-5":1.33,"saga-baby-6":1.33,"saga-bardock-1":1.33,"saga-bardock-2":1.33,"saga-bardock-3":1.33,"saga-bardock-4":1.33,"saga-bardock-5":1.33,"saga-bardock-6":1.33,"saga-beerus-1":1.78,"saga-beerus-2b":1.78,"saga-beerus-3":1.77,"saga-beerus-4":1.78,"saga-beerus-5":1.78,"saga-beerus-6":1.79,"saga-blackstar-1b":1.33,"saga-blackstar-2":1.33,"saga-blackstar-3":1.33,"saga-blackstar-4":1.78,"saga-blackstar-5":1.33,"saga-buu-1b":1.34,"saga-buu-2b":1.78,"saga-buu-3b":1.78,"saga-buu-4b":1.78,"saga-buu-5b":1.78,"saga-buu-6b":1.78,"saga-cell-1":1.33,"saga-cell-2b":1.33,"saga-cell-3b":1.33,"saga-cell-4b":1.33,"saga-cell-5b":1.33,"saga-daima-1":1.03,"saga-daima-2":2.17,"saga-daima-3":1.78,"saga-daima-4":0.69,"saga-daima-5":1.78,"saga-daima-6":1.78,"saga-daima-7":1.78,"saga-dragon-ball-1":1.34,"saga-dragon-ball-2":1.33,"saga-dragon-ball-3":1.34,"saga-future-1b":1.78,"saga-future-2":1.78,"saga-future-3b":1.73,"saga-future-4":1.78,"saga-future-5":1.78,"saga-future-6":1.78,"saga-heroes-1":1.95,"saga-heroes-2":1.9,"saga-heroes-3":1.78,"saga-legends-1":1.78,"saga-legends-2":1.78,"saga-legends-3":1.84,"saga-movies-1":1.78,"saga-movies-2":1.33,"saga-movies-3":1.78,"saga-movies-4":1.78,"saga-movies-5":1.84,"saga-movies-6":1.78,"saga-movies-7":1.78,"saga-namek-1b":1.33,"saga-namek-2":1.25,"saga-namek-3":1.34,"saga-namek-4":1.78,"saga-piccolo-daimao-1":1.33,"saga-piccolo-daimao-2":1.34,"saga-piccolo-daimao-3":1.33,"saga-piccolo-daimao-4":1.33,"saga-piccolo-daimao-5":1.33,"saga-piccolo-daimao-6":1.33,"saga-red-ribbon-1":1.34,"saga-red-ribbon-2":1.34,"saga-red-ribbon-3":1.33,"saga-red-ribbon-4":1.33,"saga-red-ribbon-5":1.33,"saga-red-ribbon-6":1.34,"saga-red-ribbon-7":1.34,"saga-resurrection-f-1":1.77,"saga-resurrection-f-2":1.77,"saga-resurrection-f-3":1.77,"saga-resurrection-f-4":1.78,"saga-resurrection-f-5":1.85,"saga-resurrection-f-6":1.78,"saga-saiyan-1":1.33,"saga-saiyan-2":1.33,"saga-saiyan-3":1.33,"saga-saiyan-4":1.33,"saga-saiyan-5":1.33,"saga-saiyan-6":1.33,"saga-saiyan-7":1.33,"saga-shadow-dragon-1b":1.33,"saga-shadow-dragon-2b":1.36,"saga-shadow-dragon-3b":1.33,"saga-shadow-dragon-4b":1.33,"saga-shadow-dragon-5":1.33,"saga-shadow-dragon-6":1.33,"saga-shadow-dragon-7":1.47,"saga-super-17-1b":1.33,"saga-super-17-2b":1.33,"saga-super-17-3b":1.48,"saga-super-17-4":1.33,"saga-super-17-5":1.33,"saga-tournament-of-power-1":1.78,"saga-tournament-of-power-2":1.78,"saga-tournament-of-power-3":1.78,"saga-tournament-of-power-4":1.78,"saga-tournament-of-power-5":1.78,"saga-tournament-of-power-6":1.75,"saga-tournament-of-power-7":1.75};
+const SAGA_AR = {"saga-beerus-r1":1.78,"saga-beerus-r2":1.78,"saga-beerus-r3":1.78,"saga-beerus-r4":1.78,"saga-beerus-r5":1.78,"saga-beerus-r6":1.78,"saga-beerus-r7":1.78,"saga-beerus-r8":1.78,"saga-resurrection-f-r1":1.78,"saga-resurrection-f-r2":1.78,"saga-resurrection-f-r3":1.78,"saga-resurrection-f-r4":1.78,"saga-resurrection-f-r5":1.78,"saga-resurrection-f-r6":1.78,"saga-resurrection-f-r7":1.78,"saga-resurrection-f-r8":1.78,"art-bulma-bike-color":1.11,"art-bulma-goku-drive":1.65,"art-buu-vs-saiyans":2.5,"art-cell":0.73,"art-dragon-ball-promo":1.45,"art-gt-trio":2.02,"art-img-6340":0.71,"art-toriyama-24":0.68,"art-trunks":0.85,"saga-21st-budokai-1":1.34,"saga-21st-budokai-2":1.34,"saga-21st-budokai-3":1.34,"saga-21st-budokai-4":1.33,"saga-21st-budokai-5":1.34,"saga-22nd-budokai-1":1.33,"saga-22nd-budokai-2":1.33,"saga-22nd-budokai-3":1.33,"saga-22nd-budokai-4":1.33,"saga-22nd-budokai-5":1.33,"saga-22nd-budokai-6":1.34,"saga-23rd-budokai-1":1.33,"saga-23rd-budokai-2b":1.33,"saga-23rd-budokai-3b":1.33,"saga-23rd-budokai-4":1.33,"saga-23rd-budokai-5":1.33,"saga-android-1b":1.33,"saga-android-2":1.33,"saga-android-3b":1.33,"saga-baba-1b":1.33,"saga-baba-2":1.34,"saga-baba-3b":1.33,"saga-baba-4":1.33,"saga-baba-5":1.33,"saga-baba-6":1.34,"saga-baby-1b":1.33,"saga-baby-2b":1.33,"saga-baby-3":1.33,"saga-baby-4":1.33,"saga-baby-5":1.33,"saga-baby-6":1.33,"saga-bardock-1":1.33,"saga-bardock-2":1.33,"saga-bardock-3":1.33,"saga-bardock-4":1.33,"saga-bardock-5":1.33,"saga-bardock-6":1.33,"saga-beerus-1":1.78,"saga-beerus-2b":1.78,"saga-beerus-3":1.77,"saga-beerus-4":1.78,"saga-beerus-5":1.78,"saga-beerus-6":1.79,"saga-blackstar-1b":1.33,"saga-blackstar-2":1.33,"saga-blackstar-3":1.33,"saga-blackstar-4":1.78,"saga-blackstar-5":1.33,"saga-buu-1b":1.34,"saga-buu-2b":1.78,"saga-buu-3b":1.78,"saga-buu-4b":1.78,"saga-buu-5b":1.78,"saga-buu-6b":1.78,"saga-cell-1":1.33,"saga-cell-2b":1.33,"saga-cell-3b":1.33,"saga-cell-4b":1.33,"saga-cell-5b":1.33,"saga-daima-1":1.03,"saga-daima-2":2.17,"saga-daima-3":1.78,"saga-daima-4":0.69,"saga-daima-5":1.78,"saga-daima-6":1.78,"saga-daima-7":1.78,"saga-dragon-ball-1":1.34,"saga-dragon-ball-2":1.33,"saga-dragon-ball-3":1.34,"saga-future-1b":1.78,"saga-future-2":1.78,"saga-future-3b":1.73,"saga-future-4":1.78,"saga-future-5":1.78,"saga-future-6":1.78,"saga-heroes-1":1.95,"saga-heroes-2":1.9,"saga-heroes-3":1.78,"saga-legends-1":1.78,"saga-legends-2":1.78,"saga-legends-3":1.84,"saga-movies-1":1.78,"saga-movies-2":1.33,"saga-movies-3":1.78,"saga-movies-4":1.78,"saga-movies-5":1.84,"saga-movies-6":1.78,"saga-movies-7":1.78,"saga-namek-1b":1.33,"saga-namek-2":1.25,"saga-namek-3":1.34,"saga-namek-4":1.78,"saga-piccolo-daimao-1":1.33,"saga-piccolo-daimao-2":1.34,"saga-piccolo-daimao-3":1.33,"saga-piccolo-daimao-4":1.33,"saga-piccolo-daimao-5":1.33,"saga-piccolo-daimao-6":1.33,"saga-red-ribbon-1":1.34,"saga-red-ribbon-2":1.34,"saga-red-ribbon-3":1.33,"saga-red-ribbon-4":1.33,"saga-red-ribbon-5":1.33,"saga-red-ribbon-6":1.34,"saga-red-ribbon-7":1.34,"saga-resurrection-f-1":1.77,"saga-resurrection-f-2":1.77,"saga-resurrection-f-3":1.77,"saga-resurrection-f-4":1.78,"saga-resurrection-f-5":1.85,"saga-resurrection-f-6":1.78,"saga-saiyan-1":1.33,"saga-saiyan-2":1.33,"saga-saiyan-3":1.33,"saga-saiyan-4":1.33,"saga-saiyan-5":1.33,"saga-saiyan-6":1.33,"saga-saiyan-7":1.33,"saga-shadow-dragon-1b":1.33,"saga-shadow-dragon-2b":1.36,"saga-shadow-dragon-3b":1.33,"saga-shadow-dragon-4b":1.33,"saga-shadow-dragon-5":1.33,"saga-shadow-dragon-6":1.33,"saga-shadow-dragon-7":1.47,"saga-super-17-1b":1.33,"saga-super-17-2b":1.33,"saga-super-17-3b":1.48,"saga-super-17-4":1.33,"saga-super-17-5":1.33,"saga-tournament-of-power-1":1.78,"saga-tournament-of-power-2":1.78,"saga-tournament-of-power-3":1.78,"saga-tournament-of-power-4":1.78,"saga-tournament-of-power-5":1.78,"saga-tournament-of-power-6":1.75,"saga-tournament-of-power-7":1.75};
 // Toriyama pieces shown in the gallery (rank pictures and the four
 // achievement-only pieces are left out so they stay rewards).
 const GALLERY_ART = ["art-333992", "art-bulma-bike-color", "art-bulma-goku-drive", "art-buu-vs-saiyans", "art-capsule-corp-race", "art-cell", "art-dragon-ball-promo", "art-f1-car", "art-flying-formation", "art-flying-formation-cyan", "art-gang-card", "art-goku-army-bike", "art-goku-astronaut", "art-goku-dragon-bird", "art-goku-gaming", "art-gt-trio", "art-img-6340", "art-original-gang", "art-pirate-goku", "art-scooter-saiyans", "art-toriyama-23", "art-toriyama-24", "art-toriyama-41", "art-toriyama-46", "art-toriyama-50", "art-toriyama-57", "art-toriyama-58", "art-toriyama-59", "art-toriyama-74", "art-toriyama-76", "art-toriyama-83", "art-toriyama-99", "art-tournament-of-power", "art-trunks", "art-z-fighters-lineup", "art-z-trio-sunburst", "manga-spine.png"];
@@ -8898,7 +8913,7 @@ window.addEventListener('resize', () => {
     {min: 3000,  name: 'Super Saiyan',                  img: 'img/rank-hd-5-super-saiyan.jpg'},
     {min: 5000,  name: 'Super Saiyan 2',                img: 'img/rank-hd-6-super-saiyan-2.jpg'},
     {min: 9001,  name: 'Super Saiyan 3 (over 9000!)',   img: 'img/rank-hd-7-super-saiyan-3.jpg'},
-    {min: 15000, name: 'Super Saiyan God',              img: 'img/rank-hd-8-super-saiyan-god.jpg'},
+    {min: 15000, name: 'Super Saiyan God',              img: 'img/rank-hd-8b-super-saiyan-god.jpg'},
     {min: 30000, name: 'Ultra Instinct',                img: 'img/rank-hd-9-ultra-instinct.jpg'},
   ];
   window.POWER_RANKS = POWER_RANKS; // the rank-up effect reads these
@@ -10020,7 +10035,7 @@ function renderCompareVerdict(figs){
       + row('Recent new sales', figs.map((d, i) => cell(sales[i] != null ? sales[i] + ' sale' + (sales[i] === 1 ? '' : 's') : '—', i === mostSold)))
       + row('Price trend', figs.map(d => cell(trendTxt(d))))
       + row('Against MSRP', figs.map(d => cell(+d.bbts > 0 && +d.ebay > 0 ? (d.ebay / d.bbts).toFixed(1) + '× its ' + esc(money(d.bbts, 'USD')) + ' MSRP' : (+d.bbts > 0 ? 'MSRP ' + esc(money(d.bbts, 'USD')) : 'No MSRP on file'))))
-      + row('Line', figs.map(d => cell(esc(LINE[d.type] || '—'))))
+      + row('Line', figs.map(d => cell(esc(d.line || LINE[d.type] || '—'))))
       + row('Released', figs.map(d => cell(esc(d.dateStr || (d.year != null ? String(d.year) : '—')))))
       + '</table></div><div class="h2h-key"><span class="win">Tick</span> = the cheaper price, or the one that sells more often.</div></div>';
   }
@@ -10706,6 +10721,7 @@ RAW_SETS.forEach(s=>{
       ebay: ebay||null,
       mercariUpdated: pm.mercariUpdated || null,
       ebayUpdated:    pm.ebayUpdated    || null,
+      line: typeof pm.line === 'string' ? pm.line : null,   // official product line when it differs from the set's label
       mercariHistory: Array.isArray(pm.mercariHistory) ? pm.mercariHistory : null,
       ebayHistory:    Array.isArray(pm.ebayHistory)    ? pm.ebayHistory    : null,
       saga, sagaUncertain,
