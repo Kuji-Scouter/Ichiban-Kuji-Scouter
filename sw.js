@@ -66,7 +66,9 @@ self.addEventListener('fetch', (e) => {
     url.pathname.endsWith('.html') ||
     url.pathname.endsWith('/data/raw-sets.js') ||
     url.pathname.endsWith('/data/ebay-prices.json') ||
-    url.pathname.endsWith('/data/mercari-prices.json');
+    url.pathname.endsWith('/data/mercari-prices.json') ||
+    // shop prices can be refreshed more than once a day
+    url.pathname.endsWith('/data/retail-prices.json');
 
   e.respondWith(isFreshAsset ? networkFirst(req) : cacheFirst(req));
 });
