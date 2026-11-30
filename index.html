@@ -4589,6 +4589,31 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .dev-scouter{align-self:center}
 }
 
+/* ── Top-3 tiles slimmer on wide screens, and even spacing (2026-11-29) ──
+   On wide screens each tile was half empty: the price now sits at the right
+   edge and the picture is a little smaller, so the tile is about a quarter
+   shorter with content at both ends. Below 1400 px the tiles are too narrow
+   for that and keep the stacked layout. Gaps follow one rule: 8 px inside a
+   group (title + tagline, tiles + count line), 16 px between blocks. */
+@media(min-width:1400px){
+  .top3-tiles{padding-top:12px;gap:12px}
+  .top3-tile{padding:10px 20px 10px 12px;gap:14px}
+  .top3-pic{width:68px;height:68px}
+  .top3-r1 .top3-pic{width:76px;height:76px}
+  .top3-text{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:center;flex:1 1 auto}
+  .top3-label{grid-column:1;grid-row:1}
+  .top3-name{grid-column:1;grid-row:2;font-size:16px;margin-top:0}
+  .top3-meta{grid-column:1;grid-row:3;margin-top:0}
+  .top3-basis{grid-column:1;grid-row:4;margin-top:1px}
+  .top3-price{grid-column:2;grid-row:1 / span 4;align-self:center;justify-self:end;text-align:right;font-size:34px;margin-top:0}
+  .top3-r1 .top3-price{font-size:42px}
+}
+#hero{padding-bottom:6px}
+#hero p{margin-top:8px}
+.top3-line{margin-top:8px}
+#stats-bar.top3{padding-bottom:0}
+.cp-header-row{margin-top:16px;margin-bottom:16px}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
