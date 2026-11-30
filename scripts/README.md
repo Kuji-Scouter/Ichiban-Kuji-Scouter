@@ -733,3 +733,28 @@ a Masterlise set is listed under Non-Masterlise.
 
 **Golden Frieza pictures:** still none. The remake's episode 9 had only a
 title card on the fan wiki on 30 November.
+
+## Per-set pages and sitemap (2026-11-30)
+
+`sets/` holds one plain page per set (`sets/<set-slug>.html`, the same slug the tracker uses in `#/sets/<slug>`) plus a list of every set (`sets/index.html`). They exist so a set can be found and shared as a real link; the tracker itself is unchanged. Each page shows the set banner, every prize with its picture, line, eBay and Mercari typical price (with sale count, period, range and Low-confidence tag) and MSRP, and a button that opens the set in the tracker.
+
+The prices on these pages are **baked in**, so rebuild them after every price refresh or set change, or they will disagree with the tracker:
+
+1. Serve the project locally and open `index.html` (the build helper `serve.py` in the local work folder `.claude/pricing/setpages/` serves it and accepts the data dump).
+2. On that page, collect `RAW_SETS` / `DATA` after prices have merged (every figure's `ebayStats` / `mercariStats`, as computed by the page's own `typicalNewPrice`) and save it as `dump.json`. Using the page's own numbers means the two can never differ.
+3. Run `build.py <as-of date>`: it writes `sets/*.html`, `sets/index.html` and `sitemap.xml` (home page, set list, every set page; real links only, because search engines ignore anything after `#`).
+4. Upload the `sets` folder and `sitemap.xml`.
+
+Same day: the page description shown by search engines and link previews no longer says "Live … price averages" (prices are typical brand-new sold prices, refreshed by hand), the footer note says the same, the footer has a small "All sets" link, and `SITE_BUILD_DATE` is 2026-11-30.
+
+## Site files and automatic check (2026-11-30)
+
+The page used to be one ~590 KB `index.html`. It is now three files, with no visible change:
+
+- `index.html` — the page itself (about 47 KB): layout, the small start-up scripts (font loading, title letters, service-worker registration) and the search-engine data.
+- `site.css` — all the styling that used to sit in the big `<style>` block.
+- `site.js` — the whole app (the old big `<script>` block). It still loads right after `data/raw-sets.js`, at the same spot, so nothing runs in a different order.
+
+**Rule when changing `site.css` or `site.js`:** bump the `?v=` on BOTH in `index.html` (e.g. `site.css?v=2026-11-30a` → `?v=2026-12-05a`) and in the `PRECACHE` list in `sw.js`. The service worker serves these files cache-first by their full address, so a new `?v=` is what makes returning visitors download the new version. When the list of cached files changes, also bump `VERSION` in `sw.js` (now `kuji-v5`) so old caches are cleared.
+
+**Automatic check:** `.github/workflows/site-check.yml` ("Site check") runs `scripts/check_site.py` after every push to `main`, and can be run by hand from the repo's **Actions** tab. It fails (and GitHub emails the repo owner) when a data file is no longer valid JSON, when a picture/font/script/page that the site points to is missing or spelled with different capital letters (GitHub Pages is case-sensitive, a Mac is not), or when a sitemap entry has no page. It warns, without failing, when a set has no page in `sets/` or a price entry matches no figure. Run it locally with `python3 scripts/check_site.py`.
