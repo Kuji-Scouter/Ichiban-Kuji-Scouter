@@ -502,5 +502,9 @@ The Shenron frames now cross-fade into each other; the full-screen flashes, the 
 ### Headline effects, podium, smaller buttons (2026-11-29)
 
 - **Headline.** The per-letter wave was removed at Cole's request. When the page opens the name punches in with manga impact lines behind it (once); after that a green scouter beam sweeps the name every nine seconds and the scouter lens blinks twice. Elements `.fx-lines` and `.fx-scan` inside `.hero-title-text`; CSS block "Headline: speed lines on arrival, then a scouter scan". Skipped for visitors who ask for reduced motion.
-- **Top 3 as a podium.** From 1001px wide the three tiles sit together in the middle (max 1160px) on one base line: #1 centre and tallest, #2 left a step shorter, #3 right shorter again. Nothing is drawn under the tiles (Cole rejected podium blocks). Tablets and phones are unchanged.
+- **Top 3 as a podium.** From 1001px wide the three tiles sit together in the middle (max 1320px) on one base line (from 1400px the name and price share a line so the tiles stay short; laptops stack them): #1 centre and tallest, #2 left a step shorter, #3 right shorter again. Nothing is drawn under the tiles (Cole rejected podium blocks). Tablets and phones are unchanged.
 - **Collection Progress and Profile buttons** are 44px tall instead of 54px with 16px lettering set closer together, because the words looked stretched.
+
+### Shop prices are fetched fresh (2026-11-29)
+
+`sw.js` now treats `data/retail-prices.json` as network-first, like the eBay and Mercari price files. Before this a returning visitor kept the copy cached earlier the same day, so a second shop-price update on one day did not show until the next day.
