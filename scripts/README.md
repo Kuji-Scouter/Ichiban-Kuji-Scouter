@@ -478,3 +478,19 @@ All of these live in `index.html`; the styles sit together under the comment
 - **Collection Progress.** Each set row shows seven dragon balls instead of a
   green bar, and what the missing figures would cost today
   ("2 to go · about $419 to finish").
+
+### More filters drop-down (2026-11-29)
+
+On screens wider than a phone, the second row of filters (Saga, Anime, Set type, Secondary market range, MSRP range, All, Reset) is folded behind a small "More filters" button on the count line, closed on every visit like the Top 10. There are never more than two rows of capsules. The button shows how many hidden filters are in use and opens by itself when a link or the address bar sets one. Tapping the active Wishlist or Collection capsule again returns to All, so All and Reset can stay hidden. Phones keep their own "Filters" accordion unchanged. Code: CSS block "More filters", JS block "More filters" in `index.html`.
+
+### Anime-style capsules (2026-11-29)
+
+The search and filter capsules are painted the way the show draws them (reference: the capsule cases in Dragon Ball episodes 2 and 9 and Trunks' case in Z): flat white body with a lavender cel shadow, one wide flat colour label carrying the words, black ink outline, white neck and push-button cap. Sizes and positions are the same as the older silver version, which is still in the stylesheet underneath; the new paint is the CSS block "Capsules, anime style". On narrower desktops the label widens and the lettering shrinks slightly so no word is cut off.
+
+### Collection Progress album (2026-11-29)
+
+Each set the visitor has started is a card in an even grid (three across on a desktop, two on a tablet, one on a phone): the set's figures in a row (owned in colour, missing ones dark with today's price), then the seven dragon balls and the cost to finish. A finished set has a green edge, an almost-finished one a gold edge. Tapping a figure opens it. Code: `renderRow` inside `renderSetCompletion`, CSS block "Collection Progress: album cards".
+
+### Calmer Shenron, slower Z (2026-11-29)
+
+The Shenron frames now cross-fade into each other; the full-screen flashes, the screen shake and the camera jolts were removed at Cole's request ("less like an impact, more of a seamless transition"). The Z on the title dragon ball takes 4.2 s per pass instead of 2.7 s.
