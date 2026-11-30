@@ -1713,21 +1713,11 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
   pointer-events:none;
   z-index:0;
 }
-/* Original-gang ensemble color vignette anchored to the bottom-right
-   of the footer. No text overlaps this corner, so we let the color
-   come through directly instead of the invert+screen ink pipeline
-   used on the Capsule Corp side. Asymmetric treatment (logo left,
-   painted panel right) reads as intentional — they're different
-   KINDS of imagery rather than a mismatched pair. */
-#footer::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:url('img/art-original-gang.jpg') right bottom / auto 100% no-repeat;
-  opacity:.22;
-  pointer-events:none;
-  z-index:0;
-}
+/* The bottom-right picture (a faded colour "original gang" vignette) was
+   removed at Cole's request on 2026-11-29; nothing takes its place. The
+   Capsule Corp ink drawing on the bottom left stays. The picture itself is
+   still in the art gallery. */
+#footer::after{content:none}
 /* Ensure all footer columns / links render ABOVE the watermark. */
 #footer > *{position:relative;z-index:1}
 /* On phones, drop the bottom-left Capsule Corp ink entirely so the
@@ -4264,11 +4254,12 @@ table{min-width:920px}
 .sgc-pics{position:relative;z-index:2;display:flex;align-items:center;justify-content:flex-end;flex:0 1 auto;min-width:0}
 .sgc-pic{flex:none;padding:0;margin:0;border:4px solid #fff;border-radius:3px;background:#000;box-shadow:0 8px 22px rgba(0,0,0,.6);cursor:zoom-in;line-height:0;transition:transform .18s ease-out}
 .sgc-pic img{display:block;width:auto;height:auto;max-height:150px;max-width:min(290px,17vw)}
-.sgc-pic:nth-child(1){transform:rotate(-3deg) translateY(4px)}
-.sgc-pic:nth-child(2){transform:rotate(3deg);margin-left:-14px}
-.sgc-pic:nth-child(3){transform:rotate(-1deg) translateY(-3px);margin-left:-14px}
+.sgc-pic:nth-child(odd){transform:rotate(-2.5deg) translateY(3px)}
+.sgc-pic:nth-child(even){transform:rotate(2.5deg) translateY(-2px)}
+.sgc-pic:nth-child(3n){transform:rotate(-1deg) translateY(-3px)}
+.sgc-pic + .sgc-pic{margin-left:-14px}
 .sgc-pic:hover,.sgc-pic:focus-visible{transform:rotate(0deg) scale(1.05);z-index:3;outline:none}
-@media(max-width:1100px){.sgc-pic:nth-child(3){display:none}.sgc-pic img{max-width:min(230px,24vw)}}
+@media(max-width:1100px){.sgc-pic img{max-width:min(230px,24vw)}}
 @media(max-width:700px){
   #saga-card{flex-direction:column;align-items:stretch;gap:10px;min-height:0;padding:12px 14px 14px}
   .sgc-slash{display:none}
@@ -5051,6 +5042,11 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 @media(min-width:901px){
   .cp-header-row.cap-sized{gap:var(--cap-gap,34px)}
   .cp-header-row.cap-sized .dev-btn{width:var(--cap-w,211px);box-sizing:border-box;justify-content:center}
+  /* "Collection Progress" is the longer label, so it takes a bit more of the
+     shared width and Profile a bit less; together they still span exactly
+     the Search and Character capsules. */
+  .cp-header-row.cap-sized #sc-toggle{width:calc(var(--cap-w,211px) * 1.16)}
+  .cp-header-row.cap-sized #scouter-profile-btn{width:calc(var(--cap-w,211px) * .84)}
   .cp-header-row.cap-sized .dev-screen{flex:1 1 auto;min-width:0}
   .cp-header-row.cap-tight .dev-btn{padding:0 6px 0 4px;gap:4px}
   .cp-header-row.cap-tight .dev-ico{width:22px;height:22px}
@@ -5062,6 +5058,19 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 #sc-toggle[aria-expanded="true"] .cp-chevron{transform:none}
 /* the manga strip in the gallery shelf: very wide, so it is sized by width */
 .as-item.as-wide img{height:auto;width:min(86vw,900px);min-width:0}
+
+/* ── Top 10 list (#4 to #10) a size bigger (2026-11-29) ──
+   Still seven across in one even row. The pictures run closer to the card
+   edges and the name, set line and price are larger. */
+@media(min-width:1100px){
+  .t10-rest{gap:8px}
+  .t10-rest .t10-card{padding:16px 5px 12px;gap:9px}
+  .t10-rest .t10-name{font-size:16px}
+  .t10-rest .t10-meta{font-size:12.5px}
+  .t10-rest .t10-price{font-size:30px}
+  .t10-rest .t10-basis{font-size:11.5px}
+  .t10-rest .t10-rank{font-size:19px;min-width:46px;top:-12px}
+}
 
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
@@ -8525,31 +8534,34 @@ function showRankUp(from, to, next, pa, pb, figs){
 // Only pictures that really belong to that saga go here.
 const SAGA_ART = {
   "Dragon Ball Saga": [["saga-dragon-ball-1","Goku meets Bulma"],["saga-dragon-ball-2","Master Roshi's Kamehameha"],["saga-dragon-ball-3","Yamcha vs. Goku"],["art-bulma-goku-drive","Art by Akira Toriyama"],["art-dragon-ball-promo","Art by Akira Toriyama"],["art-bulma-bike-color","Art by Akira Toriyama"]],
-  "21st Tenkaichi Budokai Saga": [["saga-21st-budokai-1","Krillin and Jackie Chun"],["saga-21st-budokai-2","Milk delivery training"],["saga-21st-budokai-3","Jackie Chun's Sleepy Boy Technique"]],
-  "Red Ribbon Army Saga": [["saga-red-ribbon-1","The Red Ribbon Army flag"],["saga-red-ribbon-2","Goku kicks Colonel Silver"],["saga-red-ribbon-3","General Blue"],["saga-red-ribbon-4","Mercenary Tao attacks Goku"]],
-  "Fortuneteller Baba Saga": [["saga-baba-1b","Spike the Devil Man"],["saga-baba-2","Goku vs. Grandpa Gohan"],["saga-baba-3b","Goku reunites with Grandpa Gohan"]],
-  "22nd Tenkaichi Budokai Saga": [["saga-22nd-budokai-1","Tien vs. Jackie Chun"],["saga-22nd-budokai-2","Tien's Tri-Beam"],["saga-22nd-budokai-3","Tien breaks Yamcha's leg"]],
-  "Piccolo Daimao Saga": [["saga-piccolo-daimao-1","Goku confronts King Piccolo"],["saga-piccolo-daimao-2","King Piccolo on his throne"],["saga-piccolo-daimao-3","The Evil Containment Wave"],["art-toriyama-24","Art by Akira Toriyama"]],
-  "23rd Tenkaichi Budokai": [["saga-23rd-budokai-1","Goku vs. Piccolo Jr."],["saga-23rd-budokai-2b","Goku arrives, all grown up"],["saga-23rd-budokai-3b","Piccolo Jr. reflects the Evil Containment Wave"]],
-  "Saiyan Saga": [["saga-saiyan-1","Gohan's rage against Raditz"],["saga-saiyan-2","Beam struggle with Vegeta"],["saga-saiyan-3","It's over 9000!"],["saga-saiyan-4","Great Ape Gohan"]],
+  "21st Tenkaichi Budokai Saga": [["saga-21st-budokai-1","Krillin and Jackie Chun"],["saga-21st-budokai-2","Milk delivery training"],["saga-21st-budokai-3","Jackie Chun's Sleepy Boy Technique"],["saga-21st-budokai-4","Goku vs. Giran"],["saga-21st-budokai-5","Giran's Merry-Go-Round Gum"]],
+  "Red Ribbon Army Saga": [["saga-red-ribbon-1","The Red Ribbon Army flag"],["saga-red-ribbon-2","Goku kicks Colonel Silver"],["saga-red-ribbon-3","General Blue"],["saga-red-ribbon-4","Mercenary Tao attacks Goku"],["saga-red-ribbon-5","Goku vs. Mercenary Tao"],["saga-red-ribbon-6","Commander Red, Staff Officer Black and General Blue"],["saga-red-ribbon-7","Goku vs. Major Metallitron"]],
+  "Fortuneteller Baba Saga": [["saga-baba-1b","Spike the Devil Man"],["saga-baba-2","Goku vs. Grandpa Gohan"],["saga-baba-3b","Goku reunites with Grandpa Gohan"],["saga-baba-4","Goku and Grandpa Gohan"],["saga-baba-5","Grandpa Gohan"],["saga-baba-6","The Pilaf Machine"]],
+  "22nd Tenkaichi Budokai Saga": [["saga-22nd-budokai-1","Tien vs. Jackie Chun"],["saga-22nd-budokai-2","Tien's Tri-Beam"],["saga-22nd-budokai-3","Tien breaks Yamcha's leg"],["saga-22nd-budokai-4","Krillin vs. Chiaotzu"],["saga-22nd-budokai-5","Master Shen and his students"],["saga-22nd-budokai-6","Chiaotzu's telekinesis"]],
+  "Piccolo Daimao Saga": [["saga-piccolo-daimao-1","Goku confronts King Piccolo"],["saga-piccolo-daimao-2","King Piccolo on his throne"],["saga-piccolo-daimao-3","The Evil Containment Wave"],["art-toriyama-24","Art by Akira Toriyama"],["saga-piccolo-daimao-4","King Piccolo regains his youth"],["saga-piccolo-daimao-5","Goku finds Krillin"],["saga-piccolo-daimao-6","Cymbal vs. Yajirobe"]],
+  "23rd Tenkaichi Budokai": [["saga-23rd-budokai-1","Goku vs. Piccolo Jr."],["saga-23rd-budokai-2b","Goku arrives, all grown up"],["saga-23rd-budokai-3b","Piccolo Jr. reflects the Evil Containment Wave"],["saga-23rd-budokai-4","Tien vs. Cyborg Tao"],["saga-23rd-budokai-5","Hero's Exploding Wave"]],
+  "Saiyan Saga": [["saga-saiyan-1","Gohan's rage against Raditz"],["saga-saiyan-2","Beam struggle with Vegeta"],["saga-saiyan-3","It's over 9000!"],["saga-saiyan-4","Great Ape Gohan"],["saga-saiyan-5","The Special Beam Cannon"],["saga-saiyan-6","Nappa vs. Piccolo and Krillin"],["saga-saiyan-7","Vegeta and Nappa"]],
   "Namek Saga": [["saga-namek-1b","Goku turns Super Saiyan"],["saga-namek-2","Goku vs. Frieza"],["saga-namek-3","Porunga is summoned"],["saga-namek-4","Captain Ginyu's body change"],["art-img-6340","Art by Akira Toriyama"]],
   "Android Saga": [["saga-android-1b","Goku shows off Instant Transmission"],["saga-android-2","Future Trunks slices Frieza"],["saga-android-3b","Android 18 vs. Vegeta"],["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2b","Super Saiyan 2 Gohan vs. Perfect Cell"],["art-trunks","Art by Akira Toriyama"],["art-cell","Art by Akira Toriyama"]],
   "Cell Saga": [["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2b","Super Saiyan 2 Gohan vs. Perfect Cell"],["saga-cell-3b","The Cell Juniors"],["saga-cell-4b","Goku vs. Cell"],["saga-cell-5b","The Father-Son Kamehameha"],["art-cell","Art by Akira Toriyama"]],
   "Buu Saga": [["saga-buu-1b","Majin Vegeta"],["saga-buu-2b","Goku vs. Majin Vegeta"],["saga-buu-3b","Super Saiyan 3 Goku vs. Majin Buu"],["saga-buu-4b","The Fusion Dance"],["saga-buu-5b","Vegito"],["saga-buu-6b","Kid Buu's Super Kamehameha"],["art-buu-vs-saiyans","Art by Akira Toriyama"]],
-  "Beerus Saga": [["saga-beerus-1","Beerus vs. Super Saiyan God Goku"],["saga-beerus-2b","Beerus stops Goku's punch"],["saga-beerus-3","Beerus's Sphere of Destruction"]],
-  "Resurrection F Saga": [["saga-resurrection-f-1","Goku faces Frieza again"],["saga-resurrection-f-2","Super Saiyan Blue Vegeta attacks Frieza"],["saga-resurrection-f-3","Golden Frieza"]],
-  "Future Saga": [["saga-future-1b","Goku Black arrives"],["saga-future-2","Goku Black vs. Goku"],["saga-future-3b","Father-Son Galick Gun"],["saga-future-4","Vegito vs. Zamasu"]],
-  "Tournament of Power Saga": [["saga-tournament-of-power-1","Ultra Instinct Goku punches Jiren"],["saga-tournament-of-power-2","Jiren at full power"],["saga-tournament-of-power-3","Goku vs. Jiren"],["saga-tournament-of-power-4","Goku and Frieza's final attack"],["saga-tournament-of-power-5","Team Universe 7"]],
-  "Movies Saga": [["saga-movies-1","Broly"],["saga-movies-2","Super Gogeta"],["saga-movies-3","Gogeta Blue"],["saga-movies-4","Broly charges"],["saga-movies-5","Super Saiyan Goku vs. Cooler"],["saga-movies-6","Orange Piccolo"],["saga-movies-7","Cell Max"],["saga-bardock-2","Bardock reaches out"]],
-  "Bardock Saga": [["saga-bardock-1","Great Ape Shugesh"],["saga-bardock-2","Bardock reaches out"],["saga-bardock-3","Frieza's Supernova"]],
-  "Daima Saga": [["saga-daima-1","Toriyama's Daima character art"],["saga-daima-2","Toriyama's Daima villains"],["saga-daima-3","Dragon Ball Daima"],["saga-daima-4","Toriyama's Mini Goku design"]],
-  "Black Star Dragon Ball Saga": [["saga-blackstar-1b","Ultimate Shenron"],["saga-blackstar-2","Goku ready to fight"],["saga-blackstar-3","Goku and Uub"],["art-gt-trio","Art by Akira Toriyama"]],
-  "Baby Saga": [["saga-baby-1b","Goku vs. Baby Vegeta"],["saga-baby-2b","Super Saiyan 4 Goku"],["saga-baby-3","Super Baby Vegeta"]],
-  "Super 17 Saga": [["saga-super-17-1b","Super 17 overpowers Goku"],["saga-super-17-2b","Super Dragon Fist"],["saga-super-17-3b","Super Saiyan Goku vs. Super 17"]],
-  "Shadow Dragon Saga": [["saga-shadow-dragon-1b","Gogeta deflects the Negative Karma Ball"],["saga-shadow-dragon-2b","Syn Shenron swallows the Dragon Balls"],["saga-shadow-dragon-3b","Goku and Pan vs. Haze Shenron"],["saga-shadow-dragon-4b","Super Saiyan 4 Gogeta's Big Bang Kamehameha"]],
+  "Beerus Saga": [["saga-beerus-1","Beerus vs. Super Saiyan God Goku"],["saga-beerus-2b","Beerus stops Goku's punch"],["saga-beerus-3","Beerus's Sphere of Destruction"],["saga-beerus-4","Beerus and Whis"],["saga-beerus-5","Beerus vs. Super Saiyan Goku"],["saga-beerus-6","Beerus powers up"]],
+  "Resurrection F Saga": [["saga-resurrection-f-1","Goku faces Frieza again"],["saga-resurrection-f-2","Super Saiyan Blue Vegeta attacks Frieza"],["saga-resurrection-f-3","Golden Frieza"],["saga-resurrection-f-4","Frieza's new army"],["saga-resurrection-f-5","Goku punches Frieza"],["saga-resurrection-f-6","The Z Fighters power up"]],
+  "Future Saga": [["saga-future-1b","Goku Black arrives"],["saga-future-2","Goku Black vs. Goku"],["saga-future-3b","Father-Son Galick Gun"],["saga-future-4","Vegito vs. Zamasu"],["saga-future-5","Goku Black"],["saga-future-6","Zamasu in Goku's body"]],
+  "Tournament of Power Saga": [["saga-tournament-of-power-1","Ultra Instinct Goku punches Jiren"],["saga-tournament-of-power-2","Jiren at full power"],["saga-tournament-of-power-3","Goku vs. Jiren"],["saga-tournament-of-power-4","Goku and Frieza's final attack"],["saga-tournament-of-power-5","Team Universe 7"],["saga-tournament-of-power-6","Vegeta's Final Flash"],["saga-tournament-of-power-7","Super Saiyan Blue Kaio-ken"]],
+  "Movies Saga": [["saga-movies-1","Broly"],["saga-movies-2","Super Gogeta"],["saga-movies-3","Gogeta Blue"],["saga-movies-4","Broly charges"],["saga-movies-5","Super Saiyan Goku vs. Cooler"],["saga-movies-6","Orange Piccolo"],["saga-movies-7","Cell Max"],["saga-bardock-2","Bardock reaches out"],["saga-bardock-4","Bardock charges Frieza's army"],["saga-bardock-5","Bardock's Full Power Energy Wave"],["saga-bardock-6","Bardock fights back"]],
+  "Bardock Saga": [["saga-bardock-1","Great Ape Shugesh"],["saga-bardock-2","Bardock reaches out"],["saga-bardock-3","Frieza's Supernova"],["saga-bardock-4","Bardock charges Frieza's army"],["saga-bardock-5","Bardock's Full Power Energy Wave"],["saga-bardock-6","Bardock fights back"]],
+  "Daima Saga": [["saga-daima-1","Toriyama's Daima character art"],["saga-daima-2","Toriyama's Daima villains"],["saga-daima-3","Dragon Ball Daima"],["saga-daima-4","Toriyama's Mini Goku design"],["saga-daima-5","The Daima crew"],["saga-daima-6","Super Giant Gomah"],["saga-daima-7","Glorio powers up"]],
+  "Black Star Dragon Ball Saga": [["saga-blackstar-1b","Ultimate Shenron"],["saga-blackstar-2","Goku ready to fight"],["saga-blackstar-3","Goku and Uub"],["art-gt-trio","Art by Akira Toriyama"],["saga-blackstar-4","Goku vs. General Rilldo"],["saga-blackstar-5","Goku vs. Ledgic"]],
+  "Baby Saga": [["saga-baby-1b","Goku vs. Baby Vegeta"],["saga-baby-2b","Super Saiyan 4 Goku"],["saga-baby-3","Super Baby Vegeta"],["saga-baby-4","Super Saiyan 4 Goku's 10x Kamehameha"],["saga-baby-5","Pan stops Golden Great Ape Baby"],["saga-baby-6","Golden Great Ape Baby defeated"]],
+  "Super 17 Saga": [["saga-super-17-1b","Super 17 overpowers Goku"],["saga-super-17-2b","Super Dragon Fist"],["saga-super-17-3b","Super Saiyan Goku vs. Super 17"],["saga-super-17-4","Hell's Flash"],["saga-super-17-5","Dr. Myuu"]],
+  "Shadow Dragon Saga": [["saga-shadow-dragon-1b","Gogeta deflects the Negative Karma Ball"],["saga-shadow-dragon-2b","Syn Shenron swallows the Dragon Balls"],["saga-shadow-dragon-3b","Goku and Pan vs. Haze Shenron"],["saga-shadow-dragon-4b","Super Saiyan 4 Gogeta's Big Bang Kamehameha"],["saga-shadow-dragon-5","Super Saiyan 4 Gogeta"],["saga-shadow-dragon-6","The final farewell"],["saga-shadow-dragon-7","Rage Shenron's Bolt Barrage"]],
   "Super Dragon Ball Heroes Saga": [["saga-heroes-1","The Prison Planet cast"],["saga-heroes-2","Vegito Blue"],["saga-heroes-3","Hearts vs. Gogeta"]],
   "Dragon Ball Legends Saga": [["saga-legends-1","Dragon Ball Legends"],["saga-legends-2","Shallot"],["saga-legends-3",""]]
 };
+// Width ÷ height of every saga picture, so the banner can work out how many
+// fit before any of them have loaded. Regenerate when pictures are added.
+const SAGA_AR = {"art-bulma-bike-color":1.11,"art-bulma-goku-drive":1.65,"art-buu-vs-saiyans":2.5,"art-cell":0.73,"art-dragon-ball-promo":1.45,"art-gt-trio":2.02,"art-img-6340":0.71,"art-toriyama-24":0.68,"art-trunks":0.85,"saga-21st-budokai-1":1.34,"saga-21st-budokai-2":1.34,"saga-21st-budokai-3":1.34,"saga-21st-budokai-4":1.33,"saga-21st-budokai-5":1.34,"saga-22nd-budokai-1":1.33,"saga-22nd-budokai-2":1.33,"saga-22nd-budokai-3":1.33,"saga-22nd-budokai-4":1.33,"saga-22nd-budokai-5":1.33,"saga-22nd-budokai-6":1.34,"saga-23rd-budokai-1":1.33,"saga-23rd-budokai-2b":1.33,"saga-23rd-budokai-3b":1.33,"saga-23rd-budokai-4":1.33,"saga-23rd-budokai-5":1.33,"saga-android-1b":1.33,"saga-android-2":1.33,"saga-android-3b":1.33,"saga-baba-1b":1.33,"saga-baba-2":1.34,"saga-baba-3b":1.33,"saga-baba-4":1.33,"saga-baba-5":1.33,"saga-baba-6":1.34,"saga-baby-1b":1.33,"saga-baby-2b":1.33,"saga-baby-3":1.33,"saga-baby-4":1.33,"saga-baby-5":1.33,"saga-baby-6":1.33,"saga-bardock-1":1.33,"saga-bardock-2":1.33,"saga-bardock-3":1.33,"saga-bardock-4":1.33,"saga-bardock-5":1.33,"saga-bardock-6":1.33,"saga-beerus-1":1.78,"saga-beerus-2b":1.78,"saga-beerus-3":1.77,"saga-beerus-4":1.78,"saga-beerus-5":1.78,"saga-beerus-6":1.79,"saga-blackstar-1b":1.33,"saga-blackstar-2":1.33,"saga-blackstar-3":1.33,"saga-blackstar-4":1.78,"saga-blackstar-5":1.33,"saga-buu-1b":1.34,"saga-buu-2b":1.78,"saga-buu-3b":1.78,"saga-buu-4b":1.78,"saga-buu-5b":1.78,"saga-buu-6b":1.78,"saga-cell-1":1.33,"saga-cell-2b":1.33,"saga-cell-3b":1.33,"saga-cell-4b":1.33,"saga-cell-5b":1.33,"saga-daima-1":1.03,"saga-daima-2":2.17,"saga-daima-3":1.78,"saga-daima-4":0.69,"saga-daima-5":1.78,"saga-daima-6":1.78,"saga-daima-7":1.78,"saga-dragon-ball-1":1.34,"saga-dragon-ball-2":1.33,"saga-dragon-ball-3":1.34,"saga-future-1b":1.78,"saga-future-2":1.78,"saga-future-3b":1.73,"saga-future-4":1.78,"saga-future-5":1.78,"saga-future-6":1.78,"saga-heroes-1":1.95,"saga-heroes-2":1.9,"saga-heroes-3":1.78,"saga-legends-1":1.78,"saga-legends-2":1.78,"saga-legends-3":1.84,"saga-movies-1":1.78,"saga-movies-2":1.33,"saga-movies-3":1.78,"saga-movies-4":1.78,"saga-movies-5":1.84,"saga-movies-6":1.78,"saga-movies-7":1.78,"saga-namek-1b":1.33,"saga-namek-2":1.25,"saga-namek-3":1.34,"saga-namek-4":1.78,"saga-piccolo-daimao-1":1.33,"saga-piccolo-daimao-2":1.34,"saga-piccolo-daimao-3":1.33,"saga-piccolo-daimao-4":1.33,"saga-piccolo-daimao-5":1.33,"saga-piccolo-daimao-6":1.33,"saga-red-ribbon-1":1.34,"saga-red-ribbon-2":1.34,"saga-red-ribbon-3":1.33,"saga-red-ribbon-4":1.33,"saga-red-ribbon-5":1.33,"saga-red-ribbon-6":1.34,"saga-red-ribbon-7":1.34,"saga-resurrection-f-1":1.77,"saga-resurrection-f-2":1.77,"saga-resurrection-f-3":1.77,"saga-resurrection-f-4":1.78,"saga-resurrection-f-5":1.85,"saga-resurrection-f-6":1.78,"saga-saiyan-1":1.33,"saga-saiyan-2":1.33,"saga-saiyan-3":1.33,"saga-saiyan-4":1.33,"saga-saiyan-5":1.33,"saga-saiyan-6":1.33,"saga-saiyan-7":1.33,"saga-shadow-dragon-1b":1.33,"saga-shadow-dragon-2b":1.36,"saga-shadow-dragon-3b":1.33,"saga-shadow-dragon-4b":1.33,"saga-shadow-dragon-5":1.33,"saga-shadow-dragon-6":1.33,"saga-shadow-dragon-7":1.47,"saga-super-17-1b":1.33,"saga-super-17-2b":1.33,"saga-super-17-3b":1.48,"saga-super-17-4":1.33,"saga-super-17-5":1.33,"saga-tournament-of-power-1":1.78,"saga-tournament-of-power-2":1.78,"saga-tournament-of-power-3":1.78,"saga-tournament-of-power-4":1.78,"saga-tournament-of-power-5":1.78,"saga-tournament-of-power-6":1.75,"saga-tournament-of-power-7":1.75};
 // Toriyama pieces shown in the gallery (rank pictures and the four
 // achievement-only pieces are left out so they stay rewards).
 const GALLERY_ART = ["art-333992", "art-bulma-bike-color", "art-bulma-goku-drive", "art-buu-vs-saiyans", "art-capsule-corp-race", "art-cell", "art-dragon-ball-promo", "art-f1-car", "art-flying-formation", "art-flying-formation-cyan", "art-gang-card", "art-goku-army-bike", "art-goku-astronaut", "art-goku-dragon-bird", "art-goku-gaming", "art-gt-trio", "art-img-6340", "art-original-gang", "art-pirate-goku", "art-scooter-saiyans", "art-toriyama-23", "art-toriyama-24", "art-toriyama-41", "art-toriyama-46", "art-toriyama-50", "art-toriyama-57", "art-toriyama-58", "art-toriyama-59", "art-toriyama-74", "art-toriyama-76", "art-toriyama-83", "art-toriyama-99", "art-tournament-of-power", "art-trunks", "art-z-fighters-lineup", "art-z-trio-sunburst", "manga-spine.png"];
@@ -8629,7 +8641,50 @@ function initArtShelf(){
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initArtShelf); else initArtShelf();
 
-let _sagaCardKey = null, _sagaCardPicks = {saga: null, picks: []};
+let _sagaCardKey = null, _sagaCardPicks = {saga: null, seq: [], picks: []};
+// Which pictures the banner shows. Each saga has its own shuffled order and a
+// bookmark (kept in this browser). The banner shows as many as fit, starting
+// at the bookmark, then the bookmark moves on by that many, so every picture
+// gets its turn before any repeats.
+function _sagaSeq(sg, art){
+  const n = art.length, KEY = 'kuji.sagaRot.v1';
+  let st = {};
+  try{ st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; }catch(e){ st = {}; }
+  let rec = st[sg];
+  if(!rec || !Array.isArray(rec.o) || rec.o.length !== n || rec.o.some(v => !(v >= 0 && v < n))){
+    const o = Array.from({length: n}, (_, i) => i);
+    for(let i = n - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+    rec = {o, p: 0};
+  }
+  const seq = rec.o.map((_, k) => art[rec.o[(rec.p + k) % n]]);
+  const commit = k => { rec.p = (rec.p + k) % n; st[sg] = rec; try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
+  return {seq, commit};
+}
+// How many of these pictures fit side by side in `avail` pixels, at the size
+// the stylesheet gives them (keep the numbers here in step with .sgc-pic img).
+function _sagaFitCount(seq, avail){
+  const vw = window.innerWidth, phone = vw <= 700;
+  const H = phone ? 104 : 150, border = phone ? 6 : 8, overlap = 14;
+  const maxW = phone ? 0.44 * vw : (vw <= 1100 ? Math.min(230, 0.24 * vw) : Math.min(290, 0.17 * vw));
+  let used = 0, k = 0;
+  for(const [f] of seq){
+    const w = Math.min(maxW, H * (SAGA_AR[f] || 1.34)) + border;
+    const next = used + w - (k ? overlap : 0);
+    if(k >= 1 && next > avail) break;
+    used = next; k++;
+    if(k >= 8) break;
+  }
+  return Math.max(1, k);
+}
+function _sagaPicsHtml(picks, sg){
+  return picks.map(([f, cap], k) => '<button type="button" class="sgc-pic" style="--k:' + k + '" data-g="' + esc(f) + '" title="' + esc(cap || sg) + '"><img src="' + _artSrc(f) + '" alt="' + esc(cap || sg) + '" decoding="async"></button>').join('');
+}
+function _sagaAvail(el){
+  const cs = getComputedStyle(el), txt = el.querySelector('.sgc-text');
+  const inner = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if(cs.flexDirection === 'column' || !txt) return inner - 8;
+  return inner - txt.getBoundingClientRect().width - (parseFloat(cs.columnGap) || 20) - 46;   // 46 = room for the orange slash and the tilt
+}
 function renderSagaCard(){
   const el = document.getElementById('saga-card'), sel = document.getElementById('filter-saga');
   if(!el || !sel) return;
@@ -8637,13 +8692,10 @@ function renderSagaCard(){
   if(key === _sagaCardKey) return;
   _sagaCardKey = key;
   const art = SAGA_ART[sg], rows = sg ? DATA.filter(d => d.saga === sg) : [];
-  if(!sg || !art || !art.length || !rows.length){ el.hidden = true; el.innerHTML = ''; _sagaCardPicks = {saga: null, picks: []}; return; }
+  if(!sg || !art || !art.length || !rows.length){ el.hidden = true; el.innerHTML = ''; _sagaCardPicks = {saga: null, seq: [], picks: []}; return; }
   const isNewSaga = _sagaCardPicks.saga !== sg;
-  if(isNewSaga){
-    const pool = art.slice();
-    for(let i = pool.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-    _sagaCardPicks = {saga: sg, picks: pool.slice(0, 3)};
-  }
+  let rot = null;
+  if(isNewSaga){ rot = _sagaSeq(sg, art); _sagaCardPicks = {saga: sg, seq: rot.seq, picks: rot.seq.slice(0, 1)}; }
   const picks = _sagaCardPicks.picks;
   const sets = new Set(rows.map(d => d.set)).size;
   let top = null, tv = 0;
@@ -8654,7 +8706,13 @@ function renderSagaCard(){
   el.innerHTML = '<div class="sgc-bg" style="background-image:url(' + _artSrc(picks[0][0]) + ')"></div><div class="sgc-shade"></div><div class="sgc-slash"></div>'
     + '<div class="sgc-text"><div class="sgc-eyebrow">Now scanning</div><div class="sgc-title">' + esc(sg) + '</div>'
     + '<div class="sgc-sub"><b>' + rows.length + '</b> figure' + (rows.length === 1 ? '' : 's') + ' in <b>' + sets + '</b> set' + (sets === 1 ? '' : 's') + topLine + '</div></div>'
-    + '<div class="sgc-pics">' + picks.map(([f, cap], k) => '<button type="button" class="sgc-pic" style="--k:' + k + '" data-g="' + esc(f) + '" title="' + esc(cap || sg) + '"><img src="' + _artSrc(f) + '" alt="' + esc(cap || sg) + '" decoding="async"></button>').join('') + '</div>';
+    + '<div class="sgc-pics"></div>';
+  // Text first, then as many pictures as fit beside it (not a fixed three).
+  el.hidden = false;
+  const fit = _sagaFitCount(_sagaCardPicks.seq, _sagaAvail(el));
+  if(rot) rot.commit(fit);
+  _sagaCardPicks.picks = _sagaCardPicks.seq.slice(0, fit);
+  el.querySelector('.sgc-pics').innerHTML = _sagaPicsHtml(_sagaCardPicks.picks, sg);
   el.onclick = e => {
     const pic = e.target.closest('.sgc-pic'), fig = e.target.closest('.sgc-top');
     if(pic) openGalView(pic.dataset.g);
@@ -8663,6 +8721,18 @@ function renderSagaCard(){
   el.hidden = false;
   if(isNewSaga){ el.classList.remove('sgc-in'); void el.offsetWidth; el.classList.add('sgc-in'); }
 }
+
+// When the window changes size the banner re-counts how many pictures fit
+// (same pictures, same order; the bookmark does not move).
+window.addEventListener('resize', () => {
+  const el = document.getElementById('saga-card');
+  if(!el || el.hidden || !_sagaCardPicks.saga || !_sagaCardPicks.seq.length) return;
+  const fit = _sagaFitCount(_sagaCardPicks.seq, _sagaAvail(el));
+  if(fit === _sagaCardPicks.picks.length) return;
+  _sagaCardPicks.picks = _sagaCardPicks.seq.slice(0, fit);
+  const box = el.querySelector('.sgc-pics');
+  if(box) box.innerHTML = _sagaPicsHtml(_sagaCardPicks.picks, _sagaCardPicks.saga);
+});
 
 // ── Easter-egg: click the scouter logo for a random Toriyama panel ────
 (function(){
