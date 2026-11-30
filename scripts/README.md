@@ -443,3 +443,8 @@ All of these live in `index.html`; the styles sit together under the comment
   of the five whole stills fading in turn. The original stills
   (`img/art-ball-frame-1…5.jpg`) are kept. No further frames of that shot
   were found online (the fan wiki has two, Kanzenshuu's opening guide none).
+- **Device buttons (2026-11-29).** Collection Progress is drawn as the Dragon
+  Radar (radar icon, white casing with the button on top, green grid screen)
+  and Profile as the scouter (the scouter picture, and a lens that shows the
+  visitor's power level once they own a figure; `updateScouterBtnPower()`).
+  Styles under "The two device buttons" (`.dev-btn`).
