@@ -448,3 +448,8 @@ All of these live in `index.html`; the styles sit together under the comment
   and Profile as the scouter (the scouter picture, and a lens that shows the
   visitor's power level once they own a figure; `updateScouterBtnPower()`).
   Styles under "The two device buttons" (`.dev-btn`).
+- **Top-3 tiles slimmer (2026-11-29).** On screens 1400 px and wider the price
+  sits at the right edge of each tile and the picture is smaller, so the row
+  is about a quarter shorter; narrower screens keep the stacked tile. Gaps at
+  the top of the page now follow one rule (8 px within a group, 16 px between
+  blocks).
