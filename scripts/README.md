@@ -527,3 +527,14 @@ The Profile button no longer shows the power level number (removed at Cole's req
 ### Buttons the size of the search capsules (2026-11-29)
 
 From 901px wide, Collection Progress and Profile are the same size as the search capsules: 36px tall, and as wide as the Search and Character capsules, standing directly above them with the same gap. A small script ("Buttons the size of the capsules") copies the width and gap from the capsules onto the button row (`--cap-w`, `--cap-gap`, class `cap-sized`) and re-measures on resize. On narrower laptops, where a capsule is shorter than the words "Collection Progress" need, the lettering tightens (`cap-tight`); if it still would not fit (small tablets), the buttons fall back to their own natural width so no word is ever cut off. Phones are unchanged.
+
+### More saga pictures, and a banner that rotates (2026-11-29)
+
+The saga banner shows three pictures at a time. Eleven sagas only had three pictures, so the banner always looked the same; 45 more high-resolution anime frames were added across 17 sagas (most sagas now have six or seven; sources in `.claude/pricing/ui/saga-hd/plan2.json`). Each has a 900px file for the banner and shelf and a `-hd` file for the full-size view. The banner no longer picks at random: `_nextSagaPicks` keeps a shuffled order and a bookmark per saga in this browser (`kuji.sagaRot.v1`), shows the next three each time the banner comes up, and gives every picture a turn before any repeats. The two game-based sagas (Super Dragon Ball Heroes, Dragon Ball Legends) still have three pictures each, since their only sources are game art.
+
+### Saga banner shows what fits; footer; Top 10; button widths (2026-11-29)
+
+- **Saga banner.** No longer a fixed three pictures: `_sagaFitCount` works out how many fit beside the title at the current window width (using the picture proportions in `SAGA_AR`, so nothing jumps while pictures load), shows that many starting at the saga's bookmark, and moves the bookmark on by that many. On a 1635px screen that is four ordinary frames or three widescreen ones; it re-counts when the window is resized. `SAGA_AR` must be regenerated when saga pictures are added (width ÷ height of each `img/<name>.jpg`).
+- **Footer.** The faded colour picture in the bottom-right corner was removed at Cole's request; nothing replaces it. The Capsule Corp ink drawing on the bottom left stays.
+- **Top 10 list (#4 to #10).** Still seven across; pictures run closer to the card edges and the lettering and prices are larger.
+- **Buttons.** On wide screens Collection Progress takes 1.16 and Profile 0.84 of a capsule's width (the longer label gets more room); together they still span exactly the Search and Character capsules.
