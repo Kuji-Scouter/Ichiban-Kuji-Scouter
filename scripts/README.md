@@ -689,3 +689,47 @@ All rules live in one block, "Phone pass", and apply at 700px and below.
 - **Fixes:** the search capsule's end cap ran off the right edge, and the
   headline's speed lines made the page slide 4px sideways; both fixed.
   Checked at 320, 375 and 430px wide: nothing runs past the edge.
+
+## Follow-up pass (2026-11-30, later): phones part 2, Gogeta statues, labels
+
+**Phones, the other screens** (same "Phone pass" block, 700px and below):
+Collection Progress album shows five larger pictures per row; the Compare
+head-to-head table fits two figures with no sideways scroll (three or more
+scroll inside the table); Profile ranks sit in an even 3 x 3; the figure
+pop-up's picture is shorter so prices and the chart come sooner; a set
+page's four stat tiles sit two by two, and opening a set page on a phone
+jumps straight to it instead of leaving the visitor mid-list. The figure
+pop-up also names the product line.
+
+**The two Gogeta SMSP sets are now priced (Mercari).** Titles alone cannot
+separate them, so 102 listings were opened and sorted by their
+description: "BWFC / 造形天下一 / Ronald Gebilaguin" = the BWFC set;
+"山下マナブ / THE BRUSH II / III" = the 2019 film set. Only sales with one
+of those markers count (67 of 143); the sorted rows are in
+`.claude/pricing/audit/gogeta_rows.json` and `build_all.py` reads them.
+Seven of the eight figures now have a solid price; the film set's 04 has
+only two sales and keeps its old number. Reading descriptions without
+leaving the page: load `/item/<id>` in a hidden same-origin iframe on a
+jp.mercari.com tab and read its text.
+- Open label question: sellers and boxes call the film set's versions
+  THE BRUSH / THE BRUSH II / THE BRUSH III, while the site calls 02 and
+  03 "The Original" and "The Tones". Renaming them changes the figure key
+  that saved collections use, so it needs a carry-over map first. Not done.
+
+**eBay.** One more round of 14 searches with unusual seller wording found
+nothing new. It did expose about 16 rows that counted one listing twice
+(a three-year total next to its yearly rows); those are removed and
+`run_e.py` now skips them.
+
+**Fantastic Adventure 3** (released 28 November): 100 Mercari sales in
+its first two days are in; no eBay sales yet.
+
+**Labels.** Daima line names now come from Bandai's own Daima pages
+(`sf.1kuji.com/1kuji_db/db_d/` and `db_d2/`, prize names are in the image
+alt text): Daima 2 B and C are Masterlise Emoving; the Daima and Daima 2
+Last Ones, Daima E and Daima 2 D have no line name. The "Set type" filter
+now works per figure (`figureLineType`): a prize with another line inside
+a Masterlise set is listed under Non-Masterlise.
+
+**Golden Frieza pictures:** still none. The remake's episode 9 had only a
+title card on the fan wiki on 30 November.
