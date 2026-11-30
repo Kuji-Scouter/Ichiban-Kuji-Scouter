@@ -428,3 +428,18 @@ All of these live in `index.html`; the styles sit together under the comment
   figures.
 - **Top 10, #4 to #10.** Seven equal tiles in one row on wide screens (a plain
   list below 1100 px), instead of a row of four and a row of three.
+- **Top of the page tidied (2026-11-29).** Title and scouter about 20% smaller;
+  the tagline is one colour in a readable font with an orange line each side
+  (it used to change colour mid-word); the currency picker floats in the
+  top-right corner instead of sitting in its own empty strip; the top-3 tiles
+  run to the same edges as everything below; the Collection Progress and
+  Profile buttons are the same height and level with the manga-spine banner,
+  which now stretches to fill the free space beside them.
+- **Title dragon ball (2026-11-29).** In the anime opening the "Z" scrolls
+  across the dragon ball. The five stills were split in a browser canvas into
+  one clean ball (`img/ball-plate.jpg`) and the Z from each still
+  (`img/ball-z1…5.png`); the Z layers now glide down through the positions
+  they were photographed at, cross-fading as they go (`dbZ1…dbZ5`), instead
+  of the five whole stills fading in turn. The original stills
+  (`img/art-ball-frame-1…5.jpg`) are kept. No further frames of that shot
+  were found online (the fan wiki has two, Kanzenshuu's opening guide none).
