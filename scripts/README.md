@@ -617,3 +617,54 @@ Scripts: `.claude/pricing/audit/` (`run_e.py`, `stats2.py`,
 `smsp_hi.py`. The files as they were before this pass are in
 `audit/published-before/`.
 
+
+## Official product line per figure (2026-11-30)
+
+Cole noticed the GT Last One prize (THE GIGANT NAME logo) sitting under a
+"Masterlise" label. A set's label only describes the set; individual
+prizes can belong to another line.
+
+- **Source:** Bandai's own site, `1kuji.com/products/<slug>` (the list of
+  every Dragon Ball kuji comes from `/products/more?index_master_search=35`).
+  Each prize name carries its line from about 2021 on ("E賞 パン＆ギル
+  MASTERLISE PLUS", "ラストワン賞 ドラゴンボールGT THE GIGANT NAME"); on
+  older pages the line is in the prize description. The two Daima pages
+  redirect elsewhere, so Daima uses seller titles instead.
+- **Data:** a prize whose line differs from its set label carries
+  `"line":"…"` in the last object of its row in `data/raw-sets.js`
+  (101 figures: Masterlise Plus, Masterlise Emoving, King Clustar, Sofvics,
+  The Gigant Name, Burstant, Diorama Figure, Revible Moment, Snap Figure,
+  Assemble, Figure Vignette, Giga Manga Structure, 40th Anniversary Figure,
+  and "Figure (no line name)" for prizes Bandai sells without one).
+- **Site:** `lineTagHtml(d)` prints a small tag under the figure's name in
+  the table and on phone cards (skipped when the name already says it, and
+  for "no line name"); the Compare table's "Line" row shows the figure's
+  own line. Set badges and the set-type filter are unchanged.
+- History of Son Goku is marked King Clustar from seller titles and box
+  wording; Bandai's page does not name the line.
+
+**Series labels.** 28 figures from Dragon Ball Super films (Super Hero,
+Broly) were filed under "Dragon Ball Z" and now read "Dragon Ball Super ·
+Movies Saga" (Super Hero set, Omnibus Beast / Brave / Great / Ultra,
+Back to the Film D and Last One, 20th Film C and Last One, Ultimate
+Variation D, Omnibus Super A, BWFC Gogeta SSGSS).
+
+## Dragon Ball Super pictures come from the 2026 remake (2026-11-30)
+
+Cole's rule: Dragon Ball Super pictures must come from *Dragon Ball
+Super: Beerus* (the enhanced remake airing since 11 October 2026), not
+the 2015 broadcast, whose early arcs were poorly drawn.
+
+- The fan wiki has 1920x1080 stills per remake episode (files named
+  `DBSB 06 01.jpg`, `Dragon-ball-super-beerus-episode-5-82.jpg`; list a
+  page's files with `generator=images&titles=<episode page>`). Episodes
+  1-6 are the Beerus arc, 7-12 the Golden Frieza arc.
+- Replaced: all Beerus Saga pictures (`saga-beerus-r1…r8`), all
+  Resurrection F Saga pictures (`saga-resurrection-f-r1…r8`, episodes 7-8
+  only: Golden Frieza himself has not aired yet in the remake) and the
+  Super Saiyan God rank picture (`rank-hd-8b-super-saiyan-god.jpg`).
+  The 2015 files stay in `img/` but are no longer used.
+- **To do when they air:** add Golden Frieza fight pictures from remake
+  episodes 9-12, and Universe 6 if the remake continues.
+- Not affected: Future Saga, Tournament of Power and the Ultra Instinct
+  rank picture (later seasons, not remade), and film stills.
