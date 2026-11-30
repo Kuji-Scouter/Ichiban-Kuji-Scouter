@@ -4560,6 +4560,35 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .db-letter-ball .db-ball-scroll .db-z3{opacity:1}
 }
 
+/* ── The two device buttons (2026-11-29) ──
+   Collection Progress is the Dragon Radar: the radar icon, a white casing
+   with the button on top, a green grid screen. Profile is the scouter: the
+   scouter picture, and a lens that shows the visitor's power level once
+   they own something. Same height, so they sit evenly beside the banner. */
+.dev-btn{position:relative;display:inline-flex;align-items:center;gap:10px;flex:none;height:54px;min-width:0;margin:0;padding:0 14px 0 7px;border-radius:27px;border:2px solid #8f968f;background:linear-gradient(180deg,#ffffff,#dfe2dc 70%,#c3c8c1);box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.5);color:#fff36b;text-shadow:none;filter:none;cursor:pointer;appearance:none;-webkit-appearance:none;transition:filter .15s ease, box-shadow .15s ease}
+.dev-btn:hover{filter:brightness(1.05);color:#fff36b;text-shadow:none;box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),0 4px 10px rgba(0,0,0,.5),0 0 14px rgba(255,214,60,.5)}
+.dev-btn:active{filter:brightness(.97)}
+.dev-btn:focus-visible{outline:2px solid #ffd680;outline-offset:3px}
+.dev-ico{flex:none;display:block;height:40px;width:40px;object-fit:contain}
+.dev-scouter .dev-ico{width:62px}
+.dev-screen{display:flex;align-items:center;justify-content:center;gap:10px;flex:1 1 auto;height:36px;padding:0 16px;border-radius:18px;border:2px solid #0e4a22;background:linear-gradient(rgba(0,40,15,.5) 1px,transparent 1px) 0 0/100% 9px,linear-gradient(90deg,rgba(0,40,15,.5) 1px,transparent 1px) 0 0/9px 100%,radial-gradient(circle at 30% 30%,#3cc266,#1c8a40 70%,#126a30);font:400 19px 'Bebas Neue',system-ui,sans-serif;letter-spacing:2px;color:#fff36b;text-shadow:0 0 6px rgba(255,240,110,.6),0 1px 0 #0a3a18;white-space:nowrap}
+.dev-scouter .dev-screen{border-radius:6px 18px 18px 6px;background:linear-gradient(180deg,rgba(60,220,110,.95),rgba(20,150,60,.95))}
+.dev-blip{flex:none;width:8px;height:8px;border-radius:50%;background:#ffe94a;box-shadow:0 0 6px #fff36b}
+.dev-radar::before{content:"";position:absolute;top:-10px;left:20px;width:16px;height:10px;border:2px solid #8f968f;border-bottom:0;border-radius:5px 5px 0 0;background:linear-gradient(#f4f4f0,#c3c8c1);box-shadow:none}
+.dev-btn .cp-chevron{margin-left:0;font-size:12px;color:#fff36b;text-shadow:none}
+.dev-btn .scouter-btn-label,.dev-btn:hover .scouter-btn-label{font:inherit;letter-spacing:inherit;color:inherit;text-shadow:inherit}
+.dev-btn .scouter-btn-label::before,.dev-btn .scouter-btn-label::after{content:none}
+#scouter-btn-power{font:400 19px 'Bebas Neue',system-ui,sans-serif;letter-spacing:1px;color:#fff;border-left:2px solid rgba(255,255,255,.55);padding-left:10px;font-variant-numeric:tabular-nums}
+#scouter-btn-power[hidden]{display:none}
+@media (prefers-reduced-motion: no-preference){
+  .dev-blip{animation:devBlip 1.8s ease-in-out infinite}
+  @keyframes devBlip{0%,100%{opacity:1;box-shadow:0 0 6px #fff36b}50%{opacity:.35;box-shadow:0 0 0 #fff36b}}
+}
+@media(max-width:600px){
+  .dev-btn{height:50px}
+  .dev-scouter{align-self:center}
+}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -4829,12 +4858,13 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 <aside id="collector-panels" hidden aria-label="Your collection at a glance">
   <section id="set-completion-section" class="cp-section collapsed" hidden aria-labelledby="sc-title">
     <div class="cp-header-row">
-      <button type="button" class="cp-header" id="sc-toggle" aria-expanded="false" aria-controls="sc-body">
-        <span id="sc-title">Collection Progress</span>
-        <span class="cp-chevron" aria-hidden="true">▼</span>
+      <button type="button" class="cp-header dev-btn dev-radar" id="sc-toggle" aria-expanded="false" aria-controls="sc-body">
+        <img class="dev-ico" src="img/radar.png" alt="" onerror="this.style.display='none'"/>
+        <span class="dev-screen"><i class="dev-blip" aria-hidden="true"></i><span id="sc-title">Collection Progress</span><span class="cp-chevron" aria-hidden="true">▼</span></span>
       </button>
-      <button type="button" id="scouter-profile-btn" class="scouter-btn" aria-haspopup="dialog" aria-controls="art-modal" aria-label="Open profile">
-        <span class="scouter-btn-label">PROFILE</span>
+      <button type="button" id="scouter-profile-btn" class="scouter-btn dev-btn dev-scouter" aria-haspopup="dialog" aria-controls="art-modal" aria-label="Open profile">
+        <img class="dev-ico" src="logo.png" alt="" onerror="this.style.display='none'"/>
+        <span class="dev-screen"><span class="scouter-btn-label">PROFILE</span><b id="scouter-btn-power" title="Your power level" hidden></b></span>
       </button>
       <!-- Akira Toriyama manga-spine art: fills the free space beside the
            two buttons, so it adds no height above the figures (moved here
@@ -6874,6 +6904,7 @@ function buildFigureCard(d, hideSet){
 function renderTable(){
   const filtered = getFiltered();
   renderSagaCard();
+  updateScouterBtnPower();
   const tbody = document.getElementById('tableBody');
   const noRes = document.getElementById('no-results');
   const info = document.getElementById('result-info');
@@ -7803,7 +7834,16 @@ function setBallsHtml(setName){
   for(let n = 1; n <= 7; n++) h += '<i class="' + (n <= lit ? 'on' : '') + '" style="--i:' + (n - 1) + '">' + dragonBallSvg(n) + '</i>';
   return h + '</span>';
 }
+function updateScouterBtnPower(){
+  const el = document.getElementById('scouter-btn-power');
+  if(!el || typeof _globalCollectionStats !== 'function') return;
+  const st = _globalCollectionStats();
+  if(!st.figs){ el.hidden = true; return; }
+  el.textContent = Math.round(st.worthUsd).toLocaleString();
+  el.hidden = false;
+}
 function refreshSetBalls(setName){
+  updateScouterBtnPower();
   document.querySelectorAll('.set-balls-slot').forEach(slot => {
     const host = slot.closest('[data-set-name]');
     if(!host || host.dataset.setName !== setName) return;
