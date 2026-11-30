@@ -3571,7 +3571,7 @@ table{min-width:920px}
     50%    {transform:translateY(-7px) rotate(-2deg);filter:drop-shadow(0 0 26px rgba(110,255,140,.6))}
   }
   #hero h1 .db-letter{
-    animation:heroLetterIn .55s cubic-bezier(.2,1.5,.4,1) both, heroLetterWave 5.5s ease-in-out infinite;
+    animation:heroLetterIn .55s cubic-bezier(.2,1.5,.4,1) both;
     animation-delay:calc(var(--i, 0) * 45ms), calc(1.4s + var(--i, 0) * 75ms);
   }
   @keyframes heroLetterIn{
@@ -4838,6 +4838,78 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 .sc-card .sc-prog{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;min-height:22px}
 .sc-card .sc-prog .set-balls i{width:20px}
 
+/* ── Headline: speed lines on arrival, then a scouter scan (2026-11-29) ──
+   The old letter wave is gone. When the page opens the name punches in
+   with manga impact lines bursting behind it, once. After that a green
+   scouter beam sweeps the name every nine seconds, each letter lights as
+   it passes, and the scouter lens blinks twice as if it took a reading. */
+.hero-title-text{position:relative;display:inline-block}
+.fx-lines,.fx-scan{position:absolute;pointer-events:none;opacity:0}
+.fx-scan{top:-8%;bottom:-8%;left:0;width:3px;z-index:3;border-radius:2px;background:#b8ffcb;box-shadow:0 0 10px 3px rgba(80,255,130,.9),0 0 26px 8px rgba(80,255,130,.45)}
+.fx-lines{left:-14%;right:-14%;top:-90%;bottom:-90%;z-index:-1;
+  background:
+    repeating-conic-gradient(from 3deg at 50% 50%,rgba(255,255,255,0) 0 2.6deg,rgba(255,255,255,.9) 2.6deg 3.1deg,rgba(255,255,255,0) 3.1deg 7.4deg,rgba(255,255,255,.75) 7.4deg 7.7deg),
+    repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,0) 0 4.1deg,rgba(255,255,255,.6) 4.1deg 4.3deg,rgba(255,255,255,0) 4.3deg 11deg);
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,transparent 40%,#000 62%,transparent 98%);
+  mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,transparent 40%,#000 62%,transparent 98%)}
+@media (prefers-reduced-motion: no-preference){
+  #hero h1 .hero-title-text{animation:fxPunch 1s ease-out both}
+  .fx-lines{animation:fxLinesOnce 1.9s ease-out both}
+  .fx-scan{animation:fxScan 9s linear 2.6s infinite}
+  #hero h1 .db-letter{animation:fxScanHit 9s linear infinite;animation-delay:calc(2.6s + var(--i, 0) * 56ms)}
+  .hero-logo{animation:heroScouter 4.5s ease-in-out infinite, fxLens 9s linear 2.6s infinite}
+  @keyframes fxPunch{0%{transform:scale(.86)}45%{transform:scale(1.05)}100%{transform:scale(1)}}
+  @keyframes fxLinesOnce{0%{opacity:0;transform:scale(1.25)}10%{opacity:.9;transform:scale(1.06)}20%{opacity:.75;transform:scale(1.02) rotate(.6deg)}30%{opacity:.9;transform:scale(1) rotate(-.4deg)}65%{opacity:.7;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+  @keyframes fxScan{0%{left:-2%;opacity:0}1%{opacity:1}11.5%{left:101%;opacity:1}12.5%,100%{left:101%;opacity:0}}
+  @keyframes fxScanHit{0%,.4%{filter:none}1.6%{filter:brightness(1.9) saturate(.6) drop-shadow(0 0 7px #54ff8c)}4.6%,100%{filter:none}}
+  @keyframes fxLens{0%,11%{filter:drop-shadow(0 0 18px rgba(255,107,0,.35))}12.5%{filter:brightness(1.5) drop-shadow(0 0 22px rgba(90,255,140,1))}14.5%{filter:drop-shadow(0 0 12px rgba(90,255,140,.5))}16%{filter:brightness(1.4) drop-shadow(0 0 20px rgba(90,255,140,1))}20%,100%{filter:drop-shadow(0 0 18px rgba(255,107,0,.35))}}
+}
+
+/* ── Top 3 as a podium (2026-11-29) ──
+   Nothing is added under the tiles. The three sit together in the middle
+   of the page instead of spanning it, standing on one line: #1 in the
+   centre is the tallest and biggest, #2 on the left is a step shorter,
+   #3 on the right a step shorter again. Tablets and phones keep their
+   earlier layouts. */
+@media(min-width:1001px){
+  .top3-tiles{max-width:1160px;grid-template-columns:1fr 1.14fr 1fr;align-items:end;gap:10px;padding-top:14px}
+  .top3-tile{gap:12px}
+  .top3-text{display:flex;flex-direction:column;align-items:flex-start;flex:1 1 auto;min-width:0}
+  .top3-label{display:none}
+  .top3-r1 .top3-label{display:block}
+  .top3-name{font-size:16px;margin-top:0}
+  .top3-meta{margin-top:1px}
+  .top3-basis{margin-top:1px}
+  .top3-price{align-self:flex-start;text-align:left;margin-top:2px}
+  .top3-r1{padding:10px 18px 10px 14px}
+  .top3-r1 .top3-pic{width:82px;height:82px}
+  .top3-r1 .top3-name{font-size:18px;margin-top:1px}
+  .top3-r1 .top3-price{font-size:40px}
+  .top3-r2{padding:10px 16px 10px 12px}
+  .top3-r2 .top3-pic{width:70px;height:70px}
+  .top3-r2 .top3-price{font-size:32px}
+  .top3-r3{padding:7px 16px 7px 12px}
+  .top3-r3 .top3-pic{width:58px;height:58px}
+  .top3-r3 .top3-name{font-size:15px}
+  .top3-r3 .top3-price{font-size:27px}
+}
+
+/* ── Collection Progress and Profile buttons, one size smaller (2026-11-29) ──
+   Shorter, with smaller lettering set closer together so the words no
+   longer look stretched. Still 44px tall, a comfortable tap target. */
+.dev-btn{height:44px;border-radius:22px;padding:0 10px 0 6px;gap:8px}
+.dev-ico{height:32px;width:32px}
+.dev-scouter .dev-ico{width:50px}
+.dev-screen{height:30px;padding:0 12px;gap:8px;border-radius:15px;font-size:16px;letter-spacing:1px}
+.dev-scouter .dev-screen{border-radius:5px 15px 15px 5px}
+.dev-blip{width:7px;height:7px}
+.dev-radar::before{top:-9px;left:16px;width:14px;height:9px}
+.dev-btn .cp-chevron{font-size:11px}
+#scouter-btn-power{font-size:16px;padding-left:8px}
+@media(max-width:600px){.dev-btn{height:44px}}
+/* the art beside the buttons grows a little now they are smaller; tighter row margins give that height back */
+@media(min-width:701px){.cp-header-row{margin-top:10px;margin-bottom:10px}}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -4963,7 +5035,7 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
      heading is byte-identical. The wrapping <section> + id are
      non-visual landmark hooks for a11y. -->
 <section id="hero" aria-labelledby="hero-heading">
-  <h1 id="hero-heading"><img src="logo.png" alt="MatchesPeaches logo" class="hero-logo" fetchpriority="high" decoding="async"/><span class="hero-title-text"><span>ICHIBAN KUJI</span> <span>SCOUTER</span></span></h1>
+  <h1 id="hero-heading"><img src="logo.png" alt="MatchesPeaches logo" class="hero-logo" fetchpriority="high" decoding="async"/><span class="hero-title-text"><span>ICHIBAN KUJI</span> <span>SCOUTER</span><i class="fx-lines" aria-hidden="true"></i><i class="fx-scan" aria-hidden="true"></i></span></h1>
   <script>
     // Wrap each character of the hero title in a .db-letter span so
     // the radial-gradient + background-clip:text rule (in <style>)
