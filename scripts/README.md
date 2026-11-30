@@ -668,3 +668,24 @@ the 2015 broadcast, whose early arcs were poorly drawn.
   episodes 9-12, and Universe 6 if the remake continues.
 - Not affected: Future Saga, Tournament of Power and the Ultra Instinct
   rank picture (later seasons, not remade), and film stills.
+
+## Phone pass (2026-11-30)
+
+Cole saw a phone screenshot he did not like and asked for the phone view
+to be tidied, with the smaller Profile button above Collection Progress.
+All rules live in one block, "Phone pass", and apply at 700px and below.
+
+- **Buttons:** Profile on top, Collection Progress under it, both centred.
+- **Top 3:** #2 and #3 are slim rows under #1 (picture, name, set, price)
+  instead of two tall tiles, so the search bar is on the first screen.
+- **Figure cards:** about 158px tall instead of about 345px. The set name
+  and Year are dropped (the set header above the cards already says both),
+  prices sit in one row (Mercari, eBay, MSRP), and the five shop/search
+  links fold behind a "Links" button (`.fc-more` toggles `.links-open` on
+  the card). The whole page is about half as long (161,700px to 78,500px
+  on a 375px phone).
+- **Caption on cards:** "39 sales · last 3 mo" / "6 sales · in 2026"
+  (shorter than the table's wording so it stays on one line).
+- **Fixes:** the search capsule's end cap ran off the right edge, and the
+  headline's speed lines made the page slide 4px sideways; both fixed.
+  Checked at 320, 375 and 430px wide: nothing runs past the edge.
