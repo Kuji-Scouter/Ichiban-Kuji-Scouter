@@ -4510,6 +4510,56 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 .cp-spine{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:2000/174;max-height:116px;object-fit:contain;object-position:center;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
 @media(max-width:700px){.cp-spine{flex:none;order:-1;width:100%;max-height:none}}
 
+/* ── Masthead tidy (2026-11-29): everything above the Top 10 bar ──
+   Smaller title, one-colour readable tagline, no empty strip for the
+   currency picker, top-3 tiles on the same edges as the rest, and the
+   two buttons the same height and level with the banner. */
+@media(min-width:701px){
+  /* the currency picker floats over the title area's top-right corner */
+  #toolbar{margin-bottom:-40px;z-index:6 !important;background:none;pointer-events:none}
+  #toolbar > *{pointer-events:auto}
+}
+#hero{padding-top:clamp(12px,1.2vw,18px);padding-bottom:10px}
+#hero h1{font-size:clamp(34px,4.7vw,76px)}
+.hero-logo{height:clamp(52px,6vw,98px)}
+#hero p{font-family:'Bebas Neue',system-ui,sans-serif;font-size:clamp(13px,1.15vw,20px);letter-spacing:clamp(3px,.4vw,6px);color:#fff;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:16px;text-shadow:none}
+#hero p::before,#hero p::after{content:"";flex:none;height:2px;width:clamp(28px,9vw,160px);background:linear-gradient(90deg,rgba(255,107,0,0),#FF6B00)}
+#hero p::after{background:linear-gradient(90deg,#FF6B00,rgba(255,107,0,0))}
+.top3-tiles{max-width:none}
+#stats-bar.top3{padding-bottom:4px}
+.top3-line{margin-top:10px}
+.cp-header-row{margin-top:10px;margin-bottom:10px}
+@media(min-width:601px){
+  #sc-toggle{align-self:center}
+  .scouter-btn{height:50px}
+}
+
+/* ── Title dragon ball: the Z scrolls across it, as in the anime opening ──
+   The five stills were split into one clean ball (img/ball-plate.jpg) and
+   the Z from each still (img/ball-z1…5.png). Each Z layer slides down
+   through the spot where it was photographed while cross-fading with its
+   neighbours, so the Z travels in one continuous move instead of five
+   fades. Same 2.7 s cycle as the swell and the glint. */
+.db-letter-ball .db-ball-scroll .db-ball-plate,.db-letter-ball .db-ball-scroll .db-z{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.db-letter-ball .db-ball-scroll .db-z{opacity:0;will-change:translate,opacity}
+@media (prefers-reduced-motion: no-preference){
+  .db-letter-ball .db-ball-scroll .db-z{animation-duration:2.7s;animation-timing-function:linear;animation-iteration-count:infinite}
+  .db-letter-ball .db-ball-scroll .db-z1{animation-name:dbZ1}
+  .db-letter-ball .db-ball-scroll .db-z2{animation-name:dbZ2}
+  .db-letter-ball .db-ball-scroll .db-z3{animation-name:dbZ3}
+  .db-letter-ball .db-ball-scroll .db-z4{animation-name:dbZ4}
+  .db-letter-ball .db-ball-scroll .db-z5{animation-name:dbZ5}
+  #hero.hero-intro .db-ball-sweep.db-fast .db-z{animation-duration:.9s}
+}
+@keyframes dbZ1{0%,5.60%{opacity:0;translate:0 -46.67%}11.13%{opacity:1;translate:0 -35.00%}27.70%{opacity:1;translate:0 0.00%}33.62%,100%{opacity:0;translate:0 12.50%}}
+@keyframes dbZ2{0%,27.70%{opacity:0;translate:0 -12.50%}33.62%{opacity:1;translate:0 0.00%}37.57%,100%{opacity:0;translate:0 8.33%}}
+@keyframes dbZ3{0%,33.62%{opacity:0;translate:0 -8.33%}37.57%{opacity:1;translate:0 0.00%}44.67%,100%{opacity:0;translate:0 15.00%}}
+@keyframes dbZ4{0%,37.57%{opacity:0;translate:0 -15.00%}44.67%{opacity:1;translate:0 0.00%}50.00%,100%{opacity:0;translate:0 11.25%}}
+@keyframes dbZ5{0%,44.67%{opacity:0;translate:0 -11.25%}50.00%{opacity:1;translate:0 0.00%}60.36%{opacity:1;translate:0 21.88%}64.80%,100%{opacity:0;translate:0 31.25%}}
+@media (prefers-reduced-motion: reduce){
+  .db-letter-ball .db-ball-scroll .db-z3{opacity:1}
+}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -4656,12 +4706,16 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
       // bottom edge. The stylesheet (.db-p1 … .db-p5) fades each one in on
       // top of the last, so the Z reads as one sweep instead of a slideshow.
       var BALL_SVG =
-        '<span class="db-ball-anim db-ball-sweep" aria-hidden="true">'
-      +   '<img class="db-ball-frame db-p1" src="img/art-ball-frame-2.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame db-p2" src="img/art-ball-frame-3.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame db-p3" src="img/art-ball-frame-1.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame db-p4" src="img/art-ball-frame-4.jpg" alt="" decoding="async">'
-      +   '<img class="db-ball-frame db-p5" src="img/art-ball-frame-5.jpg" alt="" decoding="async">'
+        '<span class="db-ball-anim db-ball-sweep db-ball-scroll" aria-hidden="true">'
+      // The clean ball, and the "Z" lifted out of each of the five stills.
+      // The Z layers glide down across the ball (see .db-z in the stylesheet),
+      // the way the Z scrolls over the dragon ball in the anime opening.
+      +   '<img class="db-ball-plate" src="img/ball-plate.jpg" alt="" decoding="async">'
+      +   '<img class="db-z db-z1" src="img/ball-z1.png" alt="" decoding="async">'
+      +   '<img class="db-z db-z2" src="img/ball-z2.png" alt="" decoding="async">'
+      +   '<img class="db-z db-z3" src="img/ball-z3.png" alt="" decoding="async">'
+      +   '<img class="db-z db-z4" src="img/ball-z4.png" alt="" decoding="async">'
+      +   '<img class="db-z db-z5" src="img/ball-z5.png" alt="" decoding="async">'
       +   '<span class="db-ball-glint"></span>'
       + '</span>';
       var words = document.querySelectorAll('#hero-heading .hero-title-text > span');
@@ -4700,7 +4754,7 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
       }catch(e){}
     })();
   </script>
-  <p><span class="sub-blue">Dragon Ball Fig</span><span class="sub-red">ure Price Tracker</span></p>
+  <p><span class="hero-tag">Dragon Ball Figure Price Tracker</span></p>
 </section>
 
 <!-- Stats Bar -->
