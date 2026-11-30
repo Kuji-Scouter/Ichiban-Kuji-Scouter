@@ -4614,6 +4614,34 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 #stats-bar.top3{padding-bottom:0}
 .cp-header-row{margin-top:16px;margin-bottom:16px}
 
+/* ── Compare: verdict, match-up table, more of this character (2026-11-29) ── */
+.h2h{margin:0 0 12px;border:1px solid #2f2f40;border-radius:10px;overflow:hidden;font:700 13px 'Nunito',system-ui,sans-serif;color:#e8e8f0}
+.h2h-verdict{background:linear-gradient(90deg,#1a2a7a,#0b1245);border-bottom:2px solid #ffb000;padding:9px 14px;font-size:14px;line-height:1.45}
+.h2h-verdict b{color:#ffd21f}
+.h2h-scroll{overflow-x:auto}
+.h2h table{width:100%;min-width:0;border-collapse:collapse;font-size:12.5px}
+.h2h td{padding:6px 14px;border-top:1px solid #23232f;vertical-align:top;text-align:left}
+.h2h tr:first-child td{border-top:0}
+.h2h td:first-child{color:#9a9aa8;width:24%;text-transform:uppercase;letter-spacing:.8px;font-size:11px;white-space:nowrap}
+.h2h td.win,.h2h-key .win{color:#6dff9c}
+.h2h td.win::after{content:" \2713"}
+.h2h-key{padding:6px 14px 8px;border-top:1px solid #23232f;font-size:11px;font-weight:600;color:#8b8b98}
+.cm-more{margin:0 0 12px;font:700 12px 'Nunito',system-ui,sans-serif;color:#9a9aa8;line-height:1.5}
+.cm-more b{color:#fff}
+.cm-more button{display:inline-block;margin:6px 6px 0 0;padding:4px 10px;border-radius:999px;border:1px solid #3a3a4c;color:#e8e8f0;background:#15151f;font:700 12px 'Nunito',system-ui,sans-serif;cursor:pointer}
+.cm-more button:hover,.cm-more button:focus-visible{border-color:#ffd21f;outline:none}
+.cm-more button i{font-style:normal;color:#ffd21f;margin-left:6px}
+.cm-more-rest{display:inline-block;margin-top:6px;font-weight:600}
+@media(max-width:700px){.h2h table{min-width:420px}.h2h td{padding:6px 10px}}
+
+/* ── Collection Progress: seven balls and the cost to finish (2026-11-29) ── */
+.sc-row .sc-prog{grid-column:2 / -1;grid-row:3;display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;min-height:24px}
+.sc-row .sc-prog .set-balls i{width:20px}
+.sc-cost{font:700 12px 'Nunito',system-ui,sans-serif;color:#a9a9b8}
+.sc-cost b{color:#ffd21f}
+.sc-cost.is-done{color:#6dff9c}
+.sc-row.row-collapsed .sc-prog{display:none}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -5324,6 +5352,8 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
       <ul class="cm-add-results" id="cm-add-results" hidden></ul>
       <div class="cm-add-count" id="cm-add-count" aria-live="polite"></div>
     </div>
+    <div id="cm-h2h"></div>
+    <div id="cm-more"></div>
     <div class="cm-grid" id="cm-grid"></div>
   </div>
 </div>
@@ -5460,6 +5490,17 @@ function figureValueUsd(d){
   if(d && d.ebay)    return {usd: d.ebay,                source: 'ebay'};
   if(d && d.mercari) return {usd: yenToUsd(d.mercari),   source: 'mercari'};
   return {usd: null, source: null};
+}
+// What a figure counts for in YOUR collection (power level, collection
+// value, cost to finish a set). Rule agreed 2026-11-29: if a shop has the
+// figure in stock or open for pre-order, it counts at that shop's price;
+// otherwise at the resale price above. Shop prices come from
+// data/retail-prices.json (d.retail). The prices shown in the table are not
+// affected.
+function ownValueUsd(d){
+  const r = d && d.retail;
+  if(r && r.inStock && +r.usd > 0) return {usd: +r.usd, source: 'retail', store: r.store || ''};
+  return figureValueUsd(d);
 }
 
  
@@ -6260,7 +6301,7 @@ function _globalCollectionStats(){
     if(!collection.has(d.key)) continue;
     const n = getOwnedCount(d.key);
     figs += n;
-    const v = figureValueUsd(d);
+    const v = ownValueUsd(d);
     if(v && v.usd) worthUsd += v.usd * n;
   }
   return { figs, worthUsd };
@@ -8173,16 +8214,19 @@ function renderSagaCard(){
   // Power level = what the owned figures are worth in US dollars (kept
   // in dollars whatever currency is on display, so ranks never shift
   // with exchange rates). Each rank starts at `min`.
+  // Thresholds raised 2026-11-29: the whole catalogue is worth about
+  // $52,700, so Ultra Instinct now takes more than half of it. Pictures are
+  // anime frames only (never from a game), 1280 px wide.
   const POWER_RANKS = [
-    {min: 0,     name: 'Earthling',                     img: 'img/rank-1-earthling-farmer.jpg'},
-    {min: 100,   name: 'Turtle School Student',         img: 'img/rank-2-turtle-school.jpg'},
-    {min: 300,   name: 'Z Fighter',                     img: 'img/rank-3-z-fighter.jpg'},
-    {min: 750,   name: 'Saiyan Elite',                  img: 'img/rank-4-saiyan-elite.jpg'},
-    {min: 1500,  name: 'Super Saiyan',                  img: 'img/rank-5-super-saiyan.jpg'},
-    {min: 3000,  name: 'Super Saiyan 2',                img: 'img/rank-6-super-saiyan-2.jpg'},
-    {min: 5000,  name: 'Super Saiyan 3',                img: 'img/rank-7-super-saiyan-3.jpg'},
-    {min: 9001,  name: 'Super Saiyan God (over 9000!)', img: 'img/rank-8-super-saiyan-god.jpg'},
-    {min: 20000, name: 'Ultra Instinct',                img: 'img/rank-9-ultra-instinct.jpg'},
+    {min: 0,     name: 'Earthling',                     img: 'img/rank-hd-1-earthling.jpg'},
+    {min: 250,   name: 'Turtle School Student',         img: 'img/rank-hd-2-turtle-school.jpg'},
+    {min: 750,   name: 'Z Fighter',                     img: 'img/rank-hd-3-z-fighter.jpg'},
+    {min: 1500,  name: 'Saiyan Elite',                  img: 'img/rank-hd-4-saiyan-elite.jpg'},
+    {min: 3000,  name: 'Super Saiyan',                  img: 'img/rank-hd-5-super-saiyan.jpg'},
+    {min: 5000,  name: 'Super Saiyan 2',                img: 'img/rank-hd-6-super-saiyan-2.jpg'},
+    {min: 9001,  name: 'Super Saiyan 3 (over 9000!)',   img: 'img/rank-hd-7-super-saiyan-3.jpg'},
+    {min: 15000, name: 'Super Saiyan God',              img: 'img/rank-hd-8-super-saiyan-god.jpg'},
+    {min: 30000, name: 'Ultra Instinct',                img: 'img/rank-hd-9-ultra-instinct.jpg'},
   ];
   window.POWER_RANKS = POWER_RANKS; // the rank-up effect reads these
   function populateProfile(){
@@ -8204,7 +8248,7 @@ function renderSagaCard(){
       const c = n(d);
       figs += c;
       if(d.isGrail) grails += c;
-      const v = figureValueUsd(d);
+      const v = ownValueUsd(d);
       if(v && v.usd){ worthUsd += v.usd * c; valued.push({d, usd: v.usd, source: v.source}); }
       if(+d.ebay > 0){ ebayUsd += d.ebay * c; ebayN += c; }
       if(+d.mercari > 0){ mercJpy += d.mercari * c; mercN += c; }
@@ -8240,7 +8284,7 @@ function renderSagaCard(){
       +   '<div class="pl-rank">' + esc(rank.name) + '</div>'
       +   '<div class="pl-bar" role="img" aria-label="Progress to the next rank: ' + Math.round(pct) + '%"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
       +   '<div class="pl-next">' + nextLine + '</div>'
-      +   '<div class="pl-how">Power level = the value of the figures you own, in US dollars.</div></div>'
+      +   '<div class="pl-how">Power level = the value of the figures you own, in US dollars: the shop price while a shop still sells it, the resale price once it is sold out.</div></div>'
       + '<div class="ams-title">Ranks</div>'
       + '<ol class="pl-ladder">' + POWER_RANKS.map((r, i) => {
           const got = i <= ri, short = r.name.replace(/ \(.*\)$/, '');
@@ -9237,11 +9281,94 @@ function renderCompareModal(){
     html += '<button type="button" class="cm-slot-empty" id="cm-slot-add"><b>+</b>Add a figure<span style="font-weight:600;font-size:11.5px">Search by character, set or prize</span></button>';
   }
   grid.innerHTML = html;
+  renderCompareVerdict(figs);
   const input = document.getElementById('cm-add-input');
   const count = document.getElementById('cm-add-count');
   const full = figs.length >= COMPARE_MAX;
   if(input){ input.disabled = full; input.placeholder = full ? 'Remove a figure to add another' : 'Type a character, set or prize…'; }
   if(count) count.textContent = figs.length + ' of ' + COMPARE_MAX + ' figures' + (full ? ' · remove one to add another' : '');
+}
+// ── Compare: the verdict, the row-by-row match-up, more of this character ──
+function _cmShort(d){ return d.set + ' · ' + d.prize; }
+function _cmSales(d){
+  let n = 0, any = false;
+  [d.ebayStats, d.mercariStats].forEach(st => { if(st && st.n){ n += st.n; any = true; } });
+  return any ? n : null;
+}
+function renderCompareVerdict(figs){
+  const box = document.getElementById('cm-h2h'), more = document.getElementById('cm-more');
+  if(!box || !more) return;
+  const money = (v, cur) => formatCurrency(convertFromTo(+v, cur, displayCurrency), displayCurrency);
+  if(figs.length < 2){ box.innerHTML = ''; }
+  else {
+    const usd = figs.map(d => (+d.ebay > 0) ? +d.ebay : null);
+    const yen = figs.map(d => (+d.mercari > 0) ? +d.mercari : null);
+    const sales = figs.map(_cmSales);
+    const minIdx = arr => { let b = -1; arr.forEach((v, i) => { if(v != null && (b < 0 || v < arr[b])) b = i; }); return arr.filter(v => v != null).length > 1 ? b : -1; };
+    const maxIdx = arr => { let b = -1; arr.forEach((v, i) => { if(v != null && (b < 0 || v > arr[b])) b = i; }); return arr.filter(v => v != null).length > 1 ? b : -1; };
+    const cheapE = minIdx(usd), cheapM = minIdx(yen), mostSold = maxIdx(sales);
+    // one-line verdict
+    let verdict = '';
+    const sameChar = figs.every(d => d.character === figs[0].character);
+    const useE = usd.every(v => v != null), useM = !useE && yen.every(v => v != null);
+    const base = useE ? usd : useM ? yen : null;
+    if(base){
+      const lo = minIdx(base), hi = maxIdx(base);
+      if(lo >= 0 && hi >= 0 && base[hi] > base[lo]){
+        const diff = base[hi] - base[lo], pct = Math.round(diff / base[hi] * 100);
+        const where = useE ? 'on eBay' : 'on Mercari JP';
+        verdict = (sameChar ? 'Same character, ' + figs.length + ' figures: ' : '')
+          + '<b>' + esc(_cmShort(figs[lo])) + '</b> is '
+          + (figs.length === 2 ? '<b>' + esc(money(diff, useE ? 'USD' : 'JPY')) + ' cheaper</b> (' + pct + '% less) ' + where
+                               : 'the cheapest ' + where + ', <b>' + esc(money(diff, useE ? 'USD' : 'JPY')) + ' less</b> than the priciest');
+        if(figs.length === 2 && sales[lo] != null && sales[hi] != null && sales[hi] > 0){
+          const r = sales[lo] / sales[hi];
+          if(r >= 1.3) verdict += ' and sells about <b>' + r.toFixed(1) + '× as often</b>';
+          else if(r <= 0.77) verdict += ', but <b>' + esc(_cmShort(figs[hi])) + '</b> sells about <b>' + (1 / r).toFixed(1) + '× as often</b>';
+        }
+        verdict += '.';
+      } else {
+        verdict = 'These are priced about the same ' + (useE ? 'on eBay' : 'on Mercari JP') + '.';
+      }
+    } else {
+      verdict = 'Not every figure here has a confirmed price yet, so there is no clear winner on price.';
+    }
+    const LINE = {'masterlise': 'Masterlise', 'non-masterlise': 'Non-Masterlise', 'smsp': 'SMSP', '40th': '40th Anniversary'};
+    const cell = (txt, win) => '<td' + (win ? ' class="win"' : '') + '>' + txt + '</td>';
+    const row = (label, cells) => '<tr><td>' + label + '</td>' + cells.join('') + '</tr>';
+    const trendTxt = d => {
+      const tr = salesTrend(d, +d.ebay > 0 ? 'ebay' : 'mercari');
+      return !tr ? '—' : tr.dir === 'flat' ? 'Steady' : (tr.dir === 'up' ? '▲ +' : '▼ ') + Math.round(tr.pct * 100) + '%';
+    };
+    box.innerHTML = '<div class="h2h"><div class="h2h-verdict">' + verdict + '</div><div class="h2h-scroll"><table>'
+      + row('', figs.map(d => '<td><b>' + esc(_cmShort(d)) + '</b></td>'))
+      + row('eBay, new', figs.map((d, i) => cell(usd[i] != null ? esc(money(usd[i], 'USD')) : '—', i === cheapE)))
+      + row('Mercari JP, new', figs.map((d, i) => cell(yen[i] != null ? esc(money(yen[i], 'JPY')) : '—', i === cheapM)))
+      + row('Recent new sales', figs.map((d, i) => cell(sales[i] != null ? sales[i] + ' sale' + (sales[i] === 1 ? '' : 's') : '—', i === mostSold)))
+      + row('Price trend', figs.map(d => cell(trendTxt(d))))
+      + row('Against MSRP', figs.map(d => cell(+d.bbts > 0 && +d.ebay > 0 ? (d.ebay / d.bbts).toFixed(1) + '× its ' + esc(money(d.bbts, 'USD')) + ' MSRP' : (+d.bbts > 0 ? 'MSRP ' + esc(money(d.bbts, 'USD')) : 'No MSRP on file'))))
+      + row('Line', figs.map(d => cell(esc(LINE[d.type] || '—'))))
+      + row('Released', figs.map(d => cell(esc(d.dateStr || (d.year != null ? String(d.year) : '—')))))
+      + '</table></div><div class="h2h-key"><span class="win">Tick</span> = the cheaper price, or the one that sells more often.</div></div>';
+  }
+  // more figures of the same character, cheapest first
+  const full = figs.length >= COMPARE_MAX;
+  const who = figs.length ? figs[0].character : null;
+  const sameAll = figs.length && figs.every(d => d.character === who);
+  if(!who || full || !sameAll){ more.innerHTML = ''; return; }
+  const others = DATA.filter(d => d.character === who && compareList.indexOf(d.key) === -1)
+    .map(d => ({d, v: figureValueUsd(d).usd || 0})).sort((a, b) => (a.v || 1e9) - (b.v || 1e9));
+  if(!others.length){ more.innerHTML = ''; return; }
+  const shown = others.slice(0, 10);
+  more.innerHTML = '<div class="cm-more"><b>' + others.length + ' more ' + esc(who) + ' figure' + (others.length === 1 ? '' : 's') + '</b> · tap one to add it<br>'
+    + shown.map(x => '<button type="button" data-fig-id="' + x.d.id + '">' + esc(_cmShort(x.d)) + (x.v ? '<i>' + esc(formatCurrency(convertFromTo(x.v, 'USD', displayCurrency), displayCurrency)) + '</i>' : '') + '</button>').join('')
+    + (others.length > shown.length ? '<span class="cm-more-rest">+' + (others.length - shown.length) + ' more in the search box above</span>' : '') + '</div>';
+  more.onclick = e => {
+    const b = e.target.closest('button[data-fig-id]');
+    if(!b) return;
+    toggleCompare(+b.dataset.figId);
+    renderCompareModal();
+  };
 }
 function renderCompareSearch(){
   const input = document.getElementById('cm-add-input');
@@ -9570,9 +9697,7 @@ function renderSetCompletion(){
     const n = getOwnedCount(d.key);
     if(n === 0) return;
     totalCopies += n;
-    const usd = (d.ebay != null) ? +d.ebay
-              : (d.mercari != null) ? yenToUsd(d.mercari)
-              : null;
+    const usd = ownValueUsd(d).usd;
     if(usd != null){ valueUsd += usd * n; valuedCount += n; }
     else missingCount += n;
   });
@@ -9636,6 +9761,23 @@ function renderSetCompletion(){
   const sortFn = sorters[scSort] || sorters['completion-desc'];
   const sortedRows = filteredRows.slice().sort(sortFn);
 
+  // Seven dragon balls for the set, the same rule as the set headings.
+  function scBallsHtml(owned, total){
+    const lit = owned >= total ? 7 : Math.min(6, Math.max(1, Math.floor(7 * owned / total)));
+    let h = '<span class="set-balls' + (lit === 7 ? ' is-full' : '') + '" title="' + owned + ' of ' + total + ' owned">';
+    for(let n = 1; n <= 7; n++) h += '<i class="' + (n <= lit ? 'on' : '') + '" style="--i:' + (n - 1) + '">' + dragonBallSvg(n) + '</i>';
+    return h + '</span>';
+  }
+  // What the missing figures would cost today.
+  function scCostHtml(r){
+    const missing = r.prizes.filter(p => !p.owned);
+    if(!missing.length) return '<span class="sc-cost is-done">Set complete</span>';
+    let usd = 0, unpriced = 0;
+    missing.forEach(p => { const d = DATA.find(x => x.key === p.key); const v = d ? ownValueUsd(d).usd : null; if(v) usd += v; else unpriced++; });
+    const money = usd ? 'about <b>' + esc(formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency)) + '</b> to finish' : '';
+    const noPrice = unpriced ? (usd ? ' + ' : '') + unpriced + ' with no price yet' : '';
+    return '<span class="sc-cost">' + missing.length + ' to go' + (money || noPrice ? ' · ' : '') + money + noPrice + '</span>';
+  }
   function renderRow(r){
     const pct = Math.round((r.owned / r.total) * 100);
     const isComplete = r.owned === r.total;
@@ -9693,7 +9835,7 @@ function renderSetCompletion(){
       + '</div>'
       + '<div class="sc-frac">' + r.owned + ' / ' + r.total + collapseBtn + '</div>'
       + '<div class="sc-tiles">' + tiles + '</div>'
-      + '<div class="sc-bar"><div class="sc-bar-fill" style="width:' + pct + '%"></div></div>'
+      + '<div class="sc-prog">' + scBallsHtml(r.owned, r.total) + scCostHtml(r) + '</div>'
       + '</div>';
   }
 
@@ -10094,6 +10236,24 @@ fetch('data/ebay-prices.json', {cache: 'no-cache'})
     renderRefreshBadge();
   })
   .catch(() => { renderRefreshBadge(); /* graceful: keep in-HTML data */ });
+
+// Shop prices (data/retail-prices.json): {key: {usd, store, url, inStock, checked}}.
+// Only used for what a figure counts for in a collection; see ownValueUsd().
+fetch('data/retail-prices.json?d=' + new Date().toISOString().slice(0, 10))
+  .then(r => r.ok ? r.json() : null)
+  .then(shops => {
+    if(!shops || typeof shops !== 'object') return;
+    let merged = 0;
+    Object.entries(shops).forEach(([key, v]) => {
+      const d = DATA.find(f => f.key === key);
+      if(d && v && typeof v === 'object'){ d.retail = v; merged++; }
+    });
+    if(merged){
+      if(typeof renderSetCompletion === 'function') renderSetCompletion();
+      if(typeof updateScouterBtnPower === 'function') updateScouterBtnPower();
+    }
+  })
+  .catch(() => {});
 
 // Mercari Japan: same method as eBay above. data/mercari-prices.json holds
 // only brand-new ("新品、未使用") sold listings, one row per sale
