@@ -453,3 +453,28 @@ All of these live in `index.html`; the styles sit together under the comment
   is about a quarter shorter; narrower screens keep the stacked tile. Gaps at
   the top of the page now follow one rule (8 px within a group, 16 px between
   blocks).
+
+## Profile, Compare and Collection Progress (2026-11-29)
+
+- **Power level thresholds raised.** 0 / 250 / 750 / 1,500 / 3,000 / 5,000 /
+  9,001 / 15,000 / 30,000 (the "over 9000!" joke now sits on Super Saiyan 3).
+  The whole catalogue is worth about $52,700, so Ultra Instinct takes more
+  than half of it.
+- **Rank pictures replaced** with sharper ones, 1280 px wide
+  (`img/rank-hd-1…9-*.jpg`). Rule from Cole: anime frames only, never from a
+  video game. The older `img/rank-1…9-*.jpg` files are kept but unused.
+- **Shop price for the power level.** `ownValueUsd(d)`: if a shop has the
+  figure in stock or open for pre-order, it counts at that shop's price;
+  otherwise at the resale price. Used for the power level, the collection
+  value and the cost to finish a set. The prices shown in the table are not
+  affected. Shop data lives in `data/retail-prices.json`
+  (`{key: {usd, store, url, inStock, status, checked}}`) and is refreshed by
+  re-checking each figure's shop page.
+- **Compare.** With two or more figures it now shows a one-line verdict, a
+  row-by-row match-up (eBay, Mercari JP, recent sales, trend, against MSRP,
+  line, release) with a tick on the cheaper or better-selling one, and, when
+  every figure compared is the same character, a list of that character's
+  other figures to add with one tap (`renderCompareVerdict()`).
+- **Collection Progress.** Each set row shows seven dragon balls instead of a
+  green bar, and what the missing figures would cost today
+  ("2 to go · about $419 to finish").
