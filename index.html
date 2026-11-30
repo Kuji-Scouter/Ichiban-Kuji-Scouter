@@ -5043,6 +5043,21 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .top3-line{line-height:36px;margin-top:8px}
   .cp-header-row{position:relative;z-index:2;width:max-content;margin:-36px 0 8px}
 }
+/* The two buttons are the same size as the search capsules: the same
+   36px height, and (from 901px wide) the same width as the Search and
+   Character capsules, standing directly above them. The widths come from
+   the capsules themselves (script "Buttons the size of the capsules"), so
+   they stay matched at every window size. */
+@media(min-width:901px){
+  .cp-header-row.cap-sized{gap:var(--cap-gap,34px)}
+  .cp-header-row.cap-sized .dev-btn{width:var(--cap-w,211px);box-sizing:border-box;justify-content:center}
+  .cp-header-row.cap-sized .dev-screen{flex:1 1 auto;min-width:0}
+  .cp-header-row.cap-tight .dev-btn{padding:0 6px 0 4px;gap:4px}
+  .cp-header-row.cap-tight .dev-ico{width:22px;height:22px}
+  .cp-header-row.cap-tight .dev-scouter .dev-ico{width:34px}
+  .cp-header-row.cap-tight .dev-screen{padding:0 6px;gap:4px;font-size:12.5px;letter-spacing:.2px}
+  .cp-header-row.cap-tight .dev-blip{display:none}
+}
 #sc-toggle[aria-expanded="false"] .cp-chevron{transform:rotate(-90deg)}
 #sc-toggle[aria-expanded="true"] .cp-chevron{transform:none}
 /* the manga strip in the gallery shelf: very wide, so it is sized by width */
@@ -8473,6 +8488,36 @@ function showRankUp(from, to, next, pa, pb, figs){
     const b = e.target.closest && e.target.closest('.sc-fig[data-fig-id]');
     if(b) openFigure(b.dataset.figId);
   });
+})();
+
+// ── Buttons the size of the capsules ─────────────────────────────────
+// Collection Progress and Profile take their width from the Search and
+// Character capsules below them, and the space between them from the gap
+// between those two capsules, so the buttons line up over the capsules.
+(function(){
+  const row = document.querySelector('.cp-header-row');
+  const a = document.getElementById('search-input'), b = document.getElementById('character-input');
+  if(!row || !a || !b) return;
+  function sync(){
+    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+    if(!ra.width || !rb.width) return;                    // filters hidden (set page): keep the last size
+    const sameRow = Math.abs(ra.top - rb.top) < 4 && rb.left > ra.right;
+    if(!sameRow || window.innerWidth < 901){ row.classList.remove('cap-sized'); return; }
+    row.style.setProperty('--cap-w', ra.width.toFixed(1) + 'px');
+    row.style.setProperty('--cap-gap', (rb.left - ra.right).toFixed(1) + 'px');
+    row.classList.remove('cap-tight');
+    row.classList.add('cap-sized');
+    // On narrower laptops the capsules are shorter than the words "Collection
+    // Progress" need: first try tighter lettering, and if the words still do
+    // not fit, give the buttons back their own natural width.
+    const cut = () => [...row.querySelectorAll('.dev-screen')].some(el => el.scrollWidth > el.clientWidth + 1);
+    if(cut()){ row.classList.add('cap-tight'); if(cut()) row.classList.remove('cap-sized', 'cap-tight'); }
+  }
+  sync();
+  window.addEventListener('resize', sync);
+  window.addEventListener('load', sync);
+  if('ResizeObserver' in window){ try{ new ResizeObserver(sync).observe(document.getElementById('controls')); }catch(e){} }
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
 })();
 
 // ── Saga pictures, saga banner, gallery shelf ─────────────────────────
