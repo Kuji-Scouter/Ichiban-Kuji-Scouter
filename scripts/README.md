@@ -517,3 +517,9 @@ Cole found the saga pictures blurry. All 92 now have a full-size copy for the ga
 
 - **Collection Progress album.** Each missing figure has an "Own" button on its picture: it appears on hover on a computer and is a small green + on the corner on touch screens. It calls `toggleOwn` and keeps the table's Own buttons in step. Tapping the picture itself still opens the figure.
 - **Capsules.** Re-checked against single-capsule close-ups from the anime (Bulma's No. 7 capsule, General Blue's capsule, the Red Ribbon capsule) and the manga, not only the capsule cases: icy blue-white body, a pinstripe inside each label edge, and a smaller push-button (short neck, low rounded cap). The manga only draws capsules as tiny plain pills, so the anime is the model. One deliberate difference from the show: the label is wider than on a real capsule so the filter words fit without being cut off.
+
+### Button row: Profile on top of Collection Progress, then the manga strip (2026-11-29)
+
+From 701px wide, Profile sits on top of Collection Progress at the far left, both lined up on their left edge and each only as wide as its words (36px tall; phones keep 44px and their own layout), and the manga strip fills the rest of the row out to the right edge of the search row. The strip is never cropped or squashed, so its height follows its length (about 113px on a 1635px-wide screen, 81px at 1280px). Cole tried several other arrangements the same day (side by side, on the Top 10 bar, no strip) before choosing this. The strip is also in the art gallery as the last Toriyama picture (`GALLERY_ART` ends with `"manga-spine.png"`; `_artSrc` accepts a name that already has an extension, and the shelf sizes it by width with `.as-wide`).
+
+The Profile button no longer shows the power level number (removed at Cole's request the same day); the number is inside the profile.
