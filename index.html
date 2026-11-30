@@ -4258,6 +4258,7 @@ table{min-width:920px}
 .sgc-pic:nth-child(even){transform:rotate(2.5deg) translateY(-2px)}
 .sgc-pic:nth-child(3n){transform:rotate(-1deg) translateY(-3px)}
 .sgc-pic + .sgc-pic{margin-left:-14px}
+.sgc-figpic img{width:150px;height:150px;max-width:none;max-height:none;object-fit:contain;background:#fff}
 .sgc-pic:hover,.sgc-pic:focus-visible{transform:rotate(0deg) scale(1.05);z-index:3;outline:none}
 @media(max-width:1100px){.sgc-pic img{max-width:min(230px,24vw)}}
 @media(max-width:700px){
@@ -4268,6 +4269,7 @@ table{min-width:920px}
   .sgc-pics{justify-content:center}
   .sgc-pic{border-width:3px}
   .sgc-pic img{max-height:104px;max-width:44vw}
+  .sgc-figpic img{width:104px;height:104px;max-width:none;max-height:none}
 }
 @media (prefers-reduced-motion: no-preference){
   #saga-card.sgc-in{animation:sgcIn .5s cubic-bezier(.2,.9,.25,1) both}
@@ -4874,14 +4876,14 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .top3-price{align-self:flex-start;text-align:left;margin-top:1px}
   .top3-basis{margin-top:1px}
   .top3-r1{padding:10px 18px 10px 14px}
-  .top3-r1 .top3-pic{width:82px;height:82px}
+  .top3-r1 .top3-pic{width:100px;height:100px}
   .top3-r1 .top3-name{font-size:18px}
   .top3-r1 .top3-price{font-size:40px}
   .top3-r2{padding:10px 16px 10px 12px}
-  .top3-r2 .top3-pic{width:66px;height:66px}
+  .top3-r2 .top3-pic{width:76px;height:76px}
   .top3-r2 .top3-price{font-size:32px}
   .top3-r3{padding:7px 16px 7px 12px}
-  .top3-r3 .top3-pic{width:56px;height:56px}
+  .top3-r3 .top3-pic{width:62px;height:62px}
   .top3-r3 .top3-name{font-size:15px}
   .top3-r3 .top3-price{font-size:27px}
 }
@@ -4894,6 +4896,18 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .top3-price{grid-column:2;grid-row:2;justify-self:end;align-self:center;text-align:right;margin-top:0}
   .top3-meta{grid-column:1 / -1;grid-row:3}
   .top3-basis{grid-column:1 / -1;grid-row:4}
+  /* Bigger top-3 figures on wide screens (Cole, 2026-11-29): larger pictures,
+     names and prices, and a slightly wider group so the names stay on one line. */
+  .top3-tiles{max-width:1420px}
+  .top3-r1 .top3-pic{width:116px;height:116px}
+  .top3-r1 .top3-name{font-size:20px}
+  .top3-r1 .top3-price{font-size:46px}
+  .top3-r2 .top3-pic{width:94px;height:94px}
+  .top3-r2 .top3-name{font-size:16px}
+  .top3-r2 .top3-price{font-size:36px}
+  .top3-r3 .top3-pic{width:78px;height:78px}
+  .top3-r3 .top3-name{font-size:16px}
+  .top3-r3 .top3-price{font-size:30px}
 }
 
 /* ── Collection Progress and Profile buttons, one size smaller (2026-11-29) ──
@@ -5060,8 +5074,10 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 .as-item.as-wide img{height:auto;width:min(86vw,900px);min-width:0}
 
 /* ── Top 10 list (#4 to #10) a size bigger (2026-11-29) ──
-   Still seven across in one even row. The pictures run closer to the card
-   edges and the name, set line and price are larger. */
+   Always seven across in ONE row on a computer (Cole: it must never break
+   into two rows; below 1100px it is the one-column list, as before). The
+   pictures run closer to the card edges and the name, set line and price
+   are larger. */
 @media(min-width:1100px){
   .t10-rest{gap:8px}
   .t10-rest .t10-card{padding:16px 5px 12px;gap:9px}
@@ -8668,7 +8684,7 @@ function _sagaFitCount(seq, avail){
   const maxW = phone ? 0.44 * vw : (vw <= 1100 ? Math.min(230, 0.24 * vw) : Math.min(290, 0.17 * vw));
   let used = 0, k = 0;
   for(const [f] of seq){
-    const w = Math.min(maxW, H * (SAGA_AR[f] || 1.34)) + border;
+    const w = (String(f).indexOf('fig:') === 0 ? H : Math.min(maxW, H * (SAGA_AR[f] || 1.34))) + border;
     const next = used + w - (k ? overlap : 0);
     if(k >= 1 && next > avail) break;
     used = next; k++;
@@ -8677,7 +8693,12 @@ function _sagaFitCount(seq, avail){
   return Math.max(1, k);
 }
 function _sagaPicsHtml(picks, sg){
-  return picks.map(([f, cap], k) => '<button type="button" class="sgc-pic" style="--k:' + k + '" data-g="' + esc(f) + '" title="' + esc(cap || sg) + '"><img src="' + _artSrc(f) + '" alt="' + esc(cap || sg) + '" decoding="async"></button>').join('');
+  return picks.map(([f, cap, src], k) => {
+    const isFig = String(f).indexOf('fig:') === 0;
+    return '<button type="button" class="sgc-pic' + (isFig ? ' sgc-figpic' : '') + '" style="--k:' + k + '" '
+      + (isFig ? 'data-fig="' + esc(f.slice(4)) + '"' : 'data-g="' + esc(f) + '"')
+      + ' title="' + esc(cap || sg) + '"><img src="' + esc(isFig ? src : _artSrc(f)) + '" alt="' + esc(cap || sg) + '" decoding="async"></button>';
+  }).join('');
 }
 function _sagaAvail(el){
   const cs = getComputedStyle(el), txt = el.querySelector('.sgc-text');
@@ -8685,27 +8706,89 @@ function _sagaAvail(el){
   if(cs.flexDirection === 'column' || !txt) return inner - 8;
   return inner - txt.getBoundingClientRect().width - (parseFloat(cs.columnGap) || 20) - 46;   // 46 = room for the orange slash and the tilt
 }
+// ── One banner, four kinds: Kuji set, character, saga, anime ──
+// The most specific filter in use decides which banner shows (a set beats a
+// character, a character beats a saga, a saga beats an anime), so there is
+// never more than one banner above the figures.
+function _bannerSubject(){
+  const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const st = val('filter-set'), cq = val('character-input').trim(), sg = val('filter-saga'), an = val('filter-anime');
+  if(st){ const rows = DATA.filter(d => d.set === st); if(rows.length) return {kind: 'set', key: 'set:' + st, title: st, rows}; }
+  if(cq.length >= 3){
+    const q = cq.toLowerCase(), rows = DATA.filter(d => (d.character || '').toLowerCase().includes(q));
+    if(rows.length) return {kind: 'char', key: 'char:' + q, title: cq, rows, q};
+  }
+  if(sg && SAGA_ART[sg] && SAGA_ART[sg].length){ const rows = DATA.filter(d => d.saga === sg); if(rows.length) return {kind: 'saga', key: sg, title: sg, rows}; }
+  if(an){ const rows = DATA.filter(d => d.anime === an); if(rows.length) return {kind: 'anime', key: 'anime:' + an, title: an, rows}; }
+  return null;
+}
+// The pictures each kind of banner draws from. Entries are [name, caption]
+// for gallery art, or ['fig:<id>', caption, photo] for a figure's own photo.
+function _bannerPool(sub){
+  const figPic = d => ['fig:' + d.id, (d.prize ? d.prize + ' · ' : '') + d.character, d.dbKujiImg];
+  const figs = rows => rows.filter(d => d.dbKujiImg).map(figPic);
+  if(sub.kind === 'saga') return SAGA_ART[sub.title].slice();
+  if(sub.kind === 'set') return figs(sub.rows);
+  const allArt = sagas => { const seen = new Set(), out = []; sagas.forEach(sn => (SAGA_ART[sn] || []).forEach(p => { if(!seen.has(p[0])){ seen.add(p[0]); out.push(p); } })); return out; };
+  if(sub.kind === 'anime'){
+    const order = (typeof SAGAS !== 'undefined' ? SAGAS : Object.keys(SAGA_ART));
+    const mine = new Set(sub.rows.map(d => d.saga));
+    const art = allArt(order.filter(sn => mine.has(sn)));
+    return art.length ? art : figs(sub.rows);
+  }
+  // character: saga pictures whose caption names the character, then the
+  // character's own figures (most valuable first) to fill any space left
+  const STOP = new Set(['super','saiyan','son','ssj','ss','god','blue','kid','mini','great','ape','full','power','form','final','ultra','instinct','the','and','vs','of','in','a']);
+  const words = sub.q.split(/[^a-z0-9]+/).filter(w => w.length > 1);
+  const core = words.filter(w => !STOP.has(w)), need = core.length ? core : words;
+  const art = allArt(Object.keys(SAGA_ART)).filter(p => { const c = (p[1] || '').toLowerCase(); return c && need.every(w => c.includes(w)); });
+  const byValue = sub.rows.slice().sort((x, y) => ((figureValueUsd(y) || {}).usd || 0) - ((figureValueUsd(x) || {}).usd || 0));
+  return art.length >= 4 ? art : art.concat(figs(byValue));
+}
+let _bannerTimer = null;
 function renderSagaCard(){
-  const el = document.getElementById('saga-card'), sel = document.getElementById('filter-saga');
-  if(!el || !sel) return;
-  const sg = sel.value, key = sg + '|' + displayCurrency;
+  const sub = _bannerSubject();
+  // While a character is being typed, wait for a pause so the banner does not
+  // redraw (and use up its rotation) on every keystroke.
+  if(sub && sub.kind === 'char' && sub.key !== _sagaCardPicks.saga){
+    clearTimeout(_bannerTimer);
+    _bannerTimer = setTimeout(() => _drawBanner(_bannerSubject()), 450);
+    return;
+  }
+  clearTimeout(_bannerTimer);
+  _drawBanner(sub);
+}
+function _drawBanner(sub){
+  const el = document.getElementById('saga-card');
+  if(!el) return;
+  const key = (sub ? sub.key : '') + '|' + displayCurrency;
   if(key === _sagaCardKey) return;
   _sagaCardKey = key;
-  const art = SAGA_ART[sg], rows = sg ? DATA.filter(d => d.saga === sg) : [];
-  if(!sg || !art || !art.length || !rows.length){ el.hidden = true; el.innerHTML = ''; _sagaCardPicks = {saga: null, seq: [], picks: []}; return; }
-  const isNewSaga = _sagaCardPicks.saga !== sg;
+  const pool = sub ? _bannerPool(sub) : [];
+  if(!sub || !pool.length){ el.hidden = true; el.innerHTML = ''; _sagaCardPicks = {saga: null, seq: [], picks: []}; return; }
+  const rows = sub.rows, sg = sub.title;
+  const isNewSaga = _sagaCardPicks.saga !== sub.key;
   let rot = null;
-  if(isNewSaga){ rot = _sagaSeq(sg, art); _sagaCardPicks = {saga: sg, seq: rot.seq, picks: rot.seq.slice(0, 1)}; }
-  const picks = _sagaCardPicks.picks;
+  if(isNewSaga){ rot = _sagaSeq(sub.key, pool); _sagaCardPicks = {saga: sub.key, seq: rot.seq, picks: rot.seq.slice(0, 1)}; }
   const sets = new Set(rows.map(d => d.set)).size;
-  let top = null, tv = 0;
-  rows.forEach(d => { const v = (figureValueUsd(d) || {}).usd || 0; if(v > tv){ tv = v; top = d; } });
+  let top = null, tv = 0, total = 0;
+  rows.forEach(d => { const v = (figureValueUsd(d) || {}).usd || 0; total += v; if(v > tv){ tv = v; top = d; } });
+  const money = usd => '~' + esc(formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency));
   const topLine = top
-    ? '<br>Top: <button type="button" class="sgc-top" data-fig="' + top.id + '">' + esc(top.character) + '</button> <b>~' + esc(formatCurrency(convertFromTo(tv, 'USD', displayCurrency), displayCurrency)) + '</b>'
+    ? '<br>Top: <button type="button" class="sgc-top" data-fig="' + top.id + '">' + esc(top.character) + '</button> <b>' + money(tv) + '</b>'
     : '';
-  el.innerHTML = '<div class="sgc-bg" style="background-image:url(' + _artSrc(picks[0][0]) + ')"></div><div class="sgc-shade"></div><div class="sgc-slash"></div>'
-    + '<div class="sgc-text"><div class="sgc-eyebrow">Now scanning</div><div class="sgc-title">' + esc(sg) + '</div>'
-    + '<div class="sgc-sub"><b>' + rows.length + '</b> figure' + (rows.length === 1 ? '' : 's') + ' in <b>' + sets + '</b> set' + (sets === 1 ? '' : 's') + topLine + '</div></div>'
+  const TYPE = {masterlise: 'Masterlise', 'non-masterlise': 'Non-Masterlise', smsp: 'SMSP', '40th': '40th Anniversary'};
+  const eyebrow = {saga: 'Now scanning', set: 'Now scanning · Kuji set', char: 'Now scanning · Character', anime: 'Now scanning · Anime'}[sub.kind];
+  const subLine = sub.kind === 'set'
+    ? '<b>' + rows.length + '</b> prize' + (rows.length === 1 ? '' : 's') + (rows[0].dateStr ? ' · ' + esc(rows[0].dateStr) : '') + (rows[0].type ? ' · ' + esc(TYPE[rows[0].type] || rows[0].type) : '')
+      + topLine + (total ? '<br>Whole set: <b>' + money(total) + '</b>' : '')
+    : '<b>' + rows.length + '</b> figure' + (rows.length === 1 ? '' : 's') + ' in <b>' + sets + '</b> set' + (sets === 1 ? '' : 's') + topLine;
+  // backdrop: gallery art if the banner has any, otherwise the set's own poster
+  const firstArt = _sagaCardPicks.seq.find(p => String(p[0]).indexOf('fig:') !== 0);
+  const bg = firstArt ? _artSrc(firstArt[0]) : (rows.find(d => d.setImg) || {}).setImg || '';
+  el.innerHTML = '<div class="sgc-bg"' + (bg ? ' style="background-image:url(\'' + esc(bg) + '\')"' : '') + '></div><div class="sgc-shade"></div><div class="sgc-slash"></div>'
+    + '<div class="sgc-text"><div class="sgc-eyebrow">' + eyebrow + '</div><div class="sgc-title">' + esc(sg) + '</div>'
+    + '<div class="sgc-sub">' + subLine + '</div></div>'
     + '<div class="sgc-pics"></div>';
   // Text first, then as many pictures as fit beside it (not a fixed three).
   el.hidden = false;
@@ -8715,7 +8798,8 @@ function renderSagaCard(){
   el.querySelector('.sgc-pics').innerHTML = _sagaPicsHtml(_sagaCardPicks.picks, sg);
   el.onclick = e => {
     const pic = e.target.closest('.sgc-pic'), fig = e.target.closest('.sgc-top');
-    if(pic) openGalView(pic.dataset.g);
+    if(pic && pic.dataset.fig && typeof openFigure === 'function') openFigure(+pic.dataset.fig);
+    else if(pic) openGalView(pic.dataset.g);
     else if(fig && typeof openFigure === 'function') openFigure(+fig.dataset.fig);
   };
   el.hidden = false;
@@ -8731,7 +8815,7 @@ window.addEventListener('resize', () => {
   if(fit === _sagaCardPicks.picks.length) return;
   _sagaCardPicks.picks = _sagaCardPicks.seq.slice(0, fit);
   const box = el.querySelector('.sgc-pics');
-  if(box) box.innerHTML = _sagaPicsHtml(_sagaCardPicks.picks, _sagaCardPicks.saga);
+  if(box) box.innerHTML = _sagaPicsHtml(_sagaCardPicks.picks, (el.querySelector('.sgc-title') || {}).textContent || '');
 });
 
 // ── Easter-egg: click the scouter logo for a random Toriyama panel ────
