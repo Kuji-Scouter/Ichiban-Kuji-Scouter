@@ -5141,6 +5141,23 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .figure-card.links-open .fc-links{display:flex;flex-wrap:wrap;gap:6px;order:9;flex-basis:100%}
 }
 
+@media(max-width:700px){
+  /* ── Phone pass, part 2: the other screens ── */
+  /* Collection Progress album: bigger pictures, five to a row */
+  .sc-figs,.sc-figs.many{flex-wrap:wrap;gap:8px}
+  .sc-figs .sc-fig-wrap,.sc-figs.many .sc-fig-wrap{flex:0 0 calc((100% - 32px) / 5);max-width:none}
+  /* Compare: the head-to-head table fits two figures with no sideways scroll */
+  .h2h table{min-width:0;table-layout:fixed}
+  .h2h td{padding:6px 8px;white-space:normal;overflow-wrap:anywhere;font-size:12px}
+  .h2h td:first-child{width:31%;white-space:normal;font-size:10px;letter-spacing:.4px}
+  .h2h table:has(tr > td:nth-child(4)){min-width:480px}
+  /* Profile: ranks in an even 3 x 3 */
+  .pl-ladder{grid-template-columns:repeat(3,1fr);gap:8px}
+  /* Figure pop-up: smaller picture so prices and the chart come sooner */
+  #lightbox-img{max-height:30vh}
+  /* Set page: the four stat tiles two by two */
+  .set-detail-stats{grid-template-columns:1fr 1fr}
+}
 @media(max-width:360px){
   /* very small phones: let the sales caption wrap and tighten the buttons */
   .figure-card .fc-grid .v .fc-note{white-space:normal}
@@ -6519,6 +6536,11 @@ function showSetDetailView(show){
   if(controls) controls.style.display = show ? 'none' : '';
   const infoLine = document.getElementById('result-info-line');
   if(infoLine) infoLine.style.display = show ? 'none' : '';
+  // Phones: the set page sits below the logo, top 3 and buttons, so jump
+  // straight to it instead of leaving the visitor mid-page.
+  if(show && window.innerWidth <= 700){
+    setTimeout(() => { try{ window.scrollTo({top: view.getBoundingClientRect().top + window.scrollY - 8, behavior: 'auto'}); }catch(e){} }, 120);
+  }
 }
 
 function renderSetDetail(setName){
@@ -7346,7 +7368,7 @@ function getFiltered(){
     }
     if(yr && d.year!==+yr) return false;
     if(st && d.set!==st) return false;
-    if(tp && d.type!==tp) return false;
+    if(tp && figureLineType(d)!==tp) return false;
     if(sg && d.saga!==sg) return false;
     if(an && d.anime!==an) return false;
     // Secondary-market range — single, currency-aware.
@@ -7430,6 +7452,13 @@ function getSortedFlat(filtered){
 // label, e.g. THE GIGANT NAME or MASTERLISE PLUS inside a Masterlise set.
 // Skipped when the name already says it ("… (Snap Figure)") and for prizes
 // Bandai sells without a line name.
+// The "Set type" filter works per figure: a prize inside a Masterlise set
+// that Bandai sells under another line (THE GIGANT NAME, SOFVICS, KING
+// CLUSTAR, BURSTANT, or no line at all) counts as Non-Masterlise.
+function figureLineType(d){
+  if(!d || d.type !== 'masterlise' || !d.line) return d ? d.type : '';
+  return /^Masterlise/i.test(d.line) ? 'masterlise' : 'non-masterlise';
+}
 function lineTagHtml(d){
   if(!d || !d.line || /no line name/i.test(d.line)) return '';
   const key = d.line.replace(/^The /i, '').split(' ')[0].toLowerCase();
@@ -7973,7 +8002,7 @@ function openLightbox(e){
   }
   cap.textContent = d.character;
   const setSlug = SLUG_BY_SET[d.set] || slugifySetName(d.set);
-  sub.innerHTML = `<a href="#/sets/${setSlug}" style="color:var(--orange);text-decoration:none">${esc(d.set)}</a> · <strong>${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.prize)}</strong> · ${esc(d.dateStr)}<br><em style="color:#888">${esc(d.saga||'? Saga')} · ${esc(d.anime||'? Anime')}</em>`;
+  sub.innerHTML = `<a href="#/sets/${setSlug}" style="color:var(--orange);text-decoration:none">${esc(d.set)}</a> · <strong>${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.prize)}</strong> · ${esc(d.dateStr)}<br><em style="color:#888">${esc(d.saga||'? Saga')} · ${esc(d.anime||'? Anime')}${d.line && !/no line name/i.test(d.line) ? ' · ' + esc(d.line) : ''}</em>`;
 
   // Stat tiles
   const ed = userEdits[id] || {};
