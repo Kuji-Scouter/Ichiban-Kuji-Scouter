@@ -4921,6 +4921,103 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 /* the art beside the buttons grows a little now they are smaller; tighter row margins give that height back */
 @media(min-width:701px){.cp-header-row{margin-top:10px;margin-bottom:10px}}
 
+/* ── Collection Progress album: "Own" button on each missing figure ── */
+.sc-fig-wrap{position:relative;display:block;flex:1 1 0;min-width:0;max-width:56px}
+.sc-fig-wrap .sc-fig{display:block;width:100%;max-width:none}
+.sc-figs.many .sc-fig-wrap{flex:0 0 calc((100% - 48px) / 9);max-width:none}
+.sc-own{position:absolute;left:2px;right:2px;bottom:2px;height:19px;padding:0;border:0;border-radius:0 0 6px 6px;background:#6dff9c;color:#06210f;font:800 10.5px/19px 'Nunito',system-ui,sans-serif;white-space:nowrap;overflow:hidden;cursor:pointer;opacity:0;transition:opacity .12s ease;-webkit-tap-highlight-color:transparent}
+.sc-own b{font-weight:800}
+.sc-fig-wrap:hover .sc-own,.sc-own:focus-visible{opacity:1}
+.sc-own:hover{background:#fff36b}
+.sc-own:focus-visible{outline:2px solid #fff;outline-offset:1px}
+/* no hover on touch screens: a small + sits on the corner instead */
+@media(hover:none){
+  .sc-own{opacity:1;left:auto;right:-5px;top:-5px;bottom:auto;width:21px;height:21px;border-radius:50%;font-size:15px;line-height:21px;box-shadow:0 0 0 2px #0d0d15}
+  .sc-own b{display:none}
+  .sc-figs{padding-top:3px}
+}
+
+/* ── Capsules, second pass against more reference (2026-11-29) ──
+   Checked against single-capsule close-ups from the anime (Bulma's No. 7
+   capsule, General Blue's capsule, the Red Ribbon capsule) as well as the
+   capsule cases: the body is an icy blue-white rather than lavender, the
+   label has a thin pinstripe just inside each edge, and the push-button is
+   smaller than the body (a short neck and a low, rounded cap) instead of
+   nearly as tall as the capsule. */
+#controls input[type=text],
+#controls select,
+#controls input[type=number],
+#toolbar #currency-select,
+#controls .range-cap{
+  background:
+    linear-gradient(var(--cap-ink),var(--cap-ink)) 15% 0 / 2px 100% no-repeat,
+    linear-gradient(var(--cap-ink),var(--cap-ink)) 85% 0 / 2px 100% no-repeat,
+    linear-gradient(rgba(10,10,20,.38),rgba(10,10,20,.38)) calc(15% + 5px) 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(10,10,20,.38),rgba(10,10,20,.38)) calc(85% - 5px) 0 / 1px 100% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.36) 0 28%,rgba(255,255,255,0) 28% 70%,rgba(0,0,40,.17) 70% 100%) 50% 0 / 70% 100% no-repeat,
+    linear-gradient(var(--capsule-color),var(--capsule-color)) 50% 0 / 70% 100% no-repeat,
+    linear-gradient(180deg,#ffffff 0 34%,#e9f1fb 34% 70%,#c6d3ee 70% 100%);
+}
+#controls .prize-filter-buttons button,
+#controls .view-tab,
+#controls .reset-buttons button{
+  background:
+    linear-gradient(var(--cap-ink),var(--cap-ink)) 12% 0 / 2px 100% no-repeat,
+    linear-gradient(var(--cap-ink),var(--cap-ink)) 88% 0 / 2px 100% no-repeat,
+    linear-gradient(rgba(10,10,20,.38),rgba(10,10,20,.38)) calc(12% + 5px) 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(10,10,20,.38),rgba(10,10,20,.38)) calc(88% - 5px) 0 / 1px 100% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.36) 0 28%,rgba(255,255,255,0) 28% 70%,rgba(0,0,40,.17) 70% 100%) 50% 0 / 76% 100% no-repeat,
+    linear-gradient(var(--capsule-color),var(--capsule-color)) 50% 0 / 76% 100% no-repeat,
+    linear-gradient(180deg,#ffffff 0 34%,#e9f1fb 34% 70%,#c6d3ee 70% 100%);
+}
+#controls .range-cap input[type=number]{background:transparent}
+@media(min-width:901px) and (max-width:1420px){
+  #controls input[type=text],
+  #controls select,
+  #controls input[type=number],
+  #controls .range-cap{
+    background:
+      linear-gradient(var(--cap-ink),var(--cap-ink)) 8% 0 / 2px 100% no-repeat,
+    linear-gradient(var(--cap-ink),var(--cap-ink)) 92% 0 / 2px 100% no-repeat,
+    linear-gradient(rgba(10,10,20,.38),rgba(10,10,20,.38)) calc(8% + 5px) 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(10,10,20,.38),rgba(10,10,20,.38)) calc(92% - 5px) 0 / 1px 100% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.36) 0 28%,rgba(255,255,255,0) 28% 70%,rgba(0,0,40,.17) 70% 100%) 50% 0 / 84% 100% no-repeat,
+    linear-gradient(var(--capsule-color),var(--capsule-color)) 50% 0 / 84% 100% no-repeat,
+    linear-gradient(180deg,#ffffff 0 34%,#e9f1fb 34% 70%,#c6d3ee 70% 100%);
+  }
+  #controls .prize-filter-buttons button,
+  #controls .view-tab,
+  #controls .reset-buttons button{
+    background:
+      linear-gradient(var(--cap-ink),var(--cap-ink)) 7% 0 / 2px 100% no-repeat,
+    linear-gradient(var(--cap-ink),var(--cap-ink)) 93% 0 / 2px 100% no-repeat,
+    linear-gradient(rgba(10,10,20,.38),rgba(10,10,20,.38)) calc(7% + 5px) 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(10,10,20,.38),rgba(10,10,20,.38)) calc(93% - 5px) 0 / 1px 100% no-repeat,
+    linear-gradient(180deg,rgba(255,255,255,.36) 0 28%,rgba(255,255,255,0) 28% 70%,rgba(0,0,40,.17) 70% 100%) 50% 0 / 86% 100% no-repeat,
+    linear-gradient(var(--capsule-color),var(--capsule-color)) 50% 0 / 86% 100% no-repeat,
+    linear-gradient(180deg,#ffffff 0 34%,#e9f1fb 34% 70%,#c6d3ee 70% 100%);
+  }
+}
+.ctrl-search::before,.ctrl-character::before,.ctrl-year::before,.ctrl-kuji-set::before,.ctrl-saga::before,.ctrl-anime::before,.ctrl-set-type::before,
+#controls .range-cap::before,#lop-toggle::before,#grail-toggle::before,#controls .view-tab::before,#reset-btn::before{
+  width:8px;height:15px;right:-7px;
+  background:linear-gradient(180deg,#fff 0 40%,#d5def2 40% 100%);
+}
+.ctrl-search::after,.ctrl-character::after,.ctrl-year::after,.ctrl-kuji-set::after,.ctrl-saga::after,.ctrl-anime::after,.ctrl-set-type::after,
+#controls .range-cap::after,#lop-toggle::after,#grail-toggle::after,#controls .view-tab::after,#reset-btn::after{
+  width:13px;height:22px;right:-19px;border-radius:3px 6px 6px 3px;
+  background:
+    linear-gradient(var(--cap-ink),var(--cap-ink)) 3px 0 / 1px 100% no-repeat,
+    linear-gradient(180deg,#fff 0 36%,#e6eefa 36% 70%,#bfcdea 70% 100%);
+}
+.ctrl-search::before,.ctrl-character::before,.ctrl-year::before,.ctrl-kuji-set::before,.ctrl-saga::before,.ctrl-anime::before,.ctrl-set-type::before{bottom:10px}
+.ctrl-search::after,.ctrl-character::after,.ctrl-year::after,.ctrl-kuji-set::after,.ctrl-saga::after,.ctrl-anime::after,.ctrl-set-type::after{bottom:7px}
+#toolbar::before{right:28px;width:8px;height:15px;background:linear-gradient(180deg,#fff 0 40%,#d5def2 40% 100%)}
+#toolbar::after{right:16px;width:13px;height:22px;border-radius:3px 6px 6px 3px;
+  background:
+    linear-gradient(var(--cap-ink),var(--cap-ink)) 3px 0 / 1px 100% no-repeat,
+    linear-gradient(180deg,#fff 0 36%,#e6eefa 36% 70%,#bfcdea 70% 100%)}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -8327,6 +8424,23 @@ function showRankUp(from, to, next, pa, pb, figs){
   const list = document.getElementById('sc-list');
   if(!list) return;
   list.addEventListener('click', e => {
+    const own = e.target.closest && e.target.closest('.sc-own[data-own-id]');
+    if(own){
+      e.stopPropagation();
+      const id = +own.dataset.ownId;
+      toggleOwn(id);
+      // keep the Own buttons in the figure table in step
+      const on = isOwned(id);
+      document.querySelectorAll('.own-btn[data-fig-id="' + id + '"]').forEach(btn => {
+        btn.classList.toggle('is-owned', on);
+        btn.setAttribute('aria-pressed', on);
+        const l = btn.querySelector('.btn-label');
+        if(l) l.textContent = on ? 'Owned' : 'Own';
+        btn.title = on ? 'Remove from collection' : 'Mark as owned';
+      });
+      if(typeof refreshOwnExtras === 'function') refreshOwnExtras(id);
+      return;
+    }
     const b = e.target.closest && e.target.closest('.sc-fig[data-fig-id]');
     if(b) openFigure(b.dataset.figId);
   });
@@ -10124,11 +10238,17 @@ function renderSetCompletion(){
       const label = p.isLOP ? 'LOP' : prizeShortLabel(p.prize);
       const title = [p.prize, p.character || '', p.isGrail ? '(grail)' : '', p.owned ? '· owned' : '· missing' + (price ? ' · about ' + price : '')].filter(Boolean).join(' ');
       const img = d.dbKujiImg || d.setImg || '';
-      return '<button type="button" class="sc-fig ' + (p.owned ? 'owned' : 'missing') + '" data-fig-id="' + p.id + '" title="' + esc(title) + '" aria-label="' + esc(title) + '">'
+      // Missing figures get an "Own" button right on the picture: it shows on
+      // hover (or as a small + on touch screens), so nobody has to open the
+      // figure and scroll to mark it.
+      return '<span class="sc-fig-wrap">'
+        + '<button type="button" class="sc-fig ' + (p.owned ? 'owned' : 'missing') + '" data-fig-id="' + p.id + '" title="' + esc(title) + '" aria-label="' + esc(title) + '">'
         + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' : '')
         + '<i>' + esc(label) + '</i>'
         + (p.owned ? '' : '<u>' + esc(price || '?') + '</u>')
-        + '</button>';
+        + '</button>'
+        + (p.owned ? '' : '<button type="button" class="sc-own" data-own-id="' + p.id + '" title="I own this" aria-label="Mark ' + esc([p.prize, p.character || ''].join(' ').trim()) + ' as owned"><span aria-hidden="true">+</span><b> Own</b></button>')
+        + '</span>';
     }).join('');
     return '<div class="sc-card' + (isComplete ? ' complete' : '') + (isAlmost ? ' almost' : '') + '">'
       + '<div class="sc-card-head">'
