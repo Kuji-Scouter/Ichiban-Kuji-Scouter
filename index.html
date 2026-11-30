@@ -5018,6 +5018,35 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
     linear-gradient(var(--cap-ink),var(--cap-ink)) 3px 0 / 1px 100% no-repeat,
     linear-gradient(180deg,#fff 0 36%,#e6eefa 36% 70%,#bfcdea 70% 100%)}
 
+/* ── Button row: Profile on top of Collection Progress, then the manga strip (2026-11-29) ──
+   The two small buttons are stacked at the far left, both lined up on
+   their left edge and each only as wide as its own words. The manga strip
+   fills the rest of the row out to the right edge of the search row
+   (never cropped or squashed, so its height follows its length). Phones
+   keep their own layout and the larger 44px buttons. */
+@media(min-width:701px){
+  .dev-btn{height:36px;border-radius:18px;padding:0 8px 0 5px;gap:6px}
+  .dev-ico{height:26px;width:26px}
+  .dev-scouter .dev-ico{width:40px}
+  .dev-screen{height:24px;padding:0 10px;gap:6px;border-radius:12px;font-size:14px;letter-spacing:.8px}
+  .dev-scouter .dev-screen{border-radius:4px 12px 12px 4px}
+  .dev-blip{width:6px;height:6px}
+  .dev-radar::before{top:-8px;left:13px;width:12px;height:8px}
+  .dev-btn .cp-chevron{font-size:10px}
+  .cp-header-row{
+    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
+    column-gap:16px;row-gap:8px;align-items:center;justify-content:stretch;
+    max-width:none;margin:10px 0;
+  }
+  .cp-header-row #scouter-profile-btn{grid-column:1;grid-row:1;justify-self:start;align-self:end}
+  .cp-header-row #sc-toggle{grid-column:1;grid-row:2;justify-self:start;align-self:start}
+  .cp-header-row .cp-spine{grid-column:2;grid-row:1 / span 2;flex:none;width:100%;height:auto;max-height:none;aspect-ratio:2000/174;align-self:center;margin:0}
+}
+#sc-toggle[aria-expanded="false"] .cp-chevron{transform:rotate(-90deg)}
+#sc-toggle[aria-expanded="true"] .cp-chevron{transform:none}
+/* the manga strip in the gallery shelf: very wide, so it is sized by width */
+.as-item.as-wide img{height:auto;width:min(86vw,900px);min-width:0}
+
 /* ── Scouter profile: power level + collection summary ── */
 #art-modal{align-items:flex-start;overflow-y:auto;padding:28px 16px}
 /* One column (2026-11-29): the rank picture now leads the profile, so the
@@ -5293,11 +5322,11 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
       </button>
       <button type="button" id="scouter-profile-btn" class="scouter-btn dev-btn dev-scouter" aria-haspopup="dialog" aria-controls="art-modal" aria-label="Open profile">
         <img class="dev-ico" src="logo.png" alt="" onerror="this.style.display='none'"/>
-        <span class="dev-screen"><span class="scouter-btn-label">PROFILE</span><b id="scouter-btn-power" title="Your power level" hidden></b></span>
+        <span class="dev-screen"><span class="scouter-btn-label">PROFILE</span></span>
       </button>
       <!-- Akira Toriyama manga-spine art: fills the free space beside the
-           two buttons, so it adds no height above the figures (moved here
-           2026-11-29 from its own row under the top-3 tiles). -->
+           two buttons (Cole went back to this layout on 2026-11-29 after
+           trying it stacked, on the Top 10 bar, and without the strip). -->
       <img class="cp-spine" src="img/manga-spine.png" alt="Dragon Ball manga spine artwork by Akira Toriyama" onerror="this.style.display='none'"/>
     </div>
     <div class="cp-body" id="sc-body">
@@ -8284,6 +8313,9 @@ function setBallsHtml(setName){
   for(let n = 1; n <= 7; n++) h += '<i class="' + (n <= lit ? 'on' : '') + '" style="--i:' + (n - 1) + '">' + dragonBallSvg(n) + '</i>';
   return h + '</span>';
 }
+// The power level is no longer shown on the Profile button (Cole asked for it
+// to be removed, 2026-11-29); it lives inside the profile. With the element
+// gone this is a no-op, kept so its callers need no changes.
 function updateScouterBtnPower(){
   const el = document.getElementById('scouter-btn-power');
   if(!el || typeof _globalCollectionStats !== 'function') return;
@@ -8478,8 +8510,8 @@ const SAGA_ART = {
 };
 // Toriyama pieces shown in the gallery (rank pictures and the four
 // achievement-only pieces are left out so they stay rewards).
-const GALLERY_ART = ["art-333992", "art-bulma-bike-color", "art-bulma-goku-drive", "art-buu-vs-saiyans", "art-capsule-corp-race", "art-cell", "art-dragon-ball-promo", "art-f1-car", "art-flying-formation", "art-flying-formation-cyan", "art-gang-card", "art-goku-army-bike", "art-goku-astronaut", "art-goku-dragon-bird", "art-goku-gaming", "art-gt-trio", "art-img-6340", "art-original-gang", "art-pirate-goku", "art-scooter-saiyans", "art-toriyama-23", "art-toriyama-24", "art-toriyama-41", "art-toriyama-46", "art-toriyama-50", "art-toriyama-57", "art-toriyama-58", "art-toriyama-59", "art-toriyama-74", "art-toriyama-76", "art-toriyama-83", "art-toriyama-99", "art-tournament-of-power", "art-trunks", "art-z-fighters-lineup", "art-z-trio-sunburst"];
-const _artSrc = f => 'img/' + f + '.jpg';
+const GALLERY_ART = ["art-333992", "art-bulma-bike-color", "art-bulma-goku-drive", "art-buu-vs-saiyans", "art-capsule-corp-race", "art-cell", "art-dragon-ball-promo", "art-f1-car", "art-flying-formation", "art-flying-formation-cyan", "art-gang-card", "art-goku-army-bike", "art-goku-astronaut", "art-goku-dragon-bird", "art-goku-gaming", "art-gt-trio", "art-img-6340", "art-original-gang", "art-pirate-goku", "art-scooter-saiyans", "art-toriyama-23", "art-toriyama-24", "art-toriyama-41", "art-toriyama-46", "art-toriyama-50", "art-toriyama-57", "art-toriyama-58", "art-toriyama-59", "art-toriyama-74", "art-toriyama-76", "art-toriyama-83", "art-toriyama-99", "art-tournament-of-power", "art-trunks", "art-z-fighters-lineup", "art-z-trio-sunburst", "manga-spine.png"];
+const _artSrc = f => 'img/' + f + (/\.\w+$/.test(f) ? '' : '.jpg');
 // One flat list for the shelf and the viewer: Toriyama art first, then the sagas in filter order.
 let GALLERY = null;
 function buildGallery(){
@@ -8540,7 +8572,7 @@ function initArtShelf(){
   let html = '', group = null;
   list.forEach(g => {
     if(g.group !== group){ group = g.group; html += '<div class="as-chap" title="' + esc(group) + '"><span>' + esc(group) + '</span></div>'; }
-    html += '<button type="button" class="as-item" data-g="' + esc(g.f) + '" title="' + esc(g.cap || g.group) + '"><img loading="lazy" decoding="async" src="' + _artSrc(g.f) + '" alt="' + esc(g.cap || g.group) + '"></button>';
+    html += '<button type="button" class="as-item' + (/spine/.test(g.f) ? ' as-wide' : '') + '" data-g="' + esc(g.f) + '" title="' + esc(g.cap || g.group) + '"><img loading="lazy" decoding="async" src="' + _artSrc(g.f) + '" alt="' + esc(g.cap || g.group) + '"></button>';
   });
   row.innerHTML = html;
   const count = document.getElementById('as-count');
