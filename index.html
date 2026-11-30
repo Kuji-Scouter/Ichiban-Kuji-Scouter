@@ -5018,12 +5018,11 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
     linear-gradient(var(--cap-ink),var(--cap-ink)) 3px 0 / 1px 100% no-repeat,
     linear-gradient(180deg,#fff 0 36%,#e6eefa 36% 70%,#bfcdea 70% 100%)}
 
-/* ── Button row: Profile on top of Collection Progress, then the manga strip (2026-11-29) ──
-   The two small buttons are stacked at the far left, both lined up on
-   their left edge and each only as wide as its own words. The manga strip
-   fills the rest of the row out to the right edge of the search row
-   (never cropped or squashed, so its height follows its length). Phones
-   keep their own layout and the larger 44px buttons. */
+/* ── Button row: two small buttons close under the top 3 (2026-11-29) ──
+   The manga strip is no longer at the top of the page (it is in the art
+   gallery). Collection Progress and Profile sit side by side at the left
+   edge of the search row, in a slim row with tight margins so the Top 10
+   bar and the figures come up close under the top 3. */
 @media(min-width:701px){
   .dev-btn{height:36px;border-radius:18px;padding:0 8px 0 5px;gap:6px}
   .dev-ico{height:26px;width:26px}
@@ -5033,14 +5032,16 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .dev-blip{width:6px;height:6px}
   .dev-radar::before{top:-8px;left:13px;width:12px;height:8px}
   .dev-btn .cp-chevron{font-size:10px}
-  .cp-header-row{
-    display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;
-    column-gap:16px;row-gap:8px;align-items:center;justify-content:stretch;
-    max-width:none;margin:10px 0;
-  }
-  .cp-header-row #scouter-profile-btn{grid-column:1;grid-row:1;justify-self:start;align-self:end}
-  .cp-header-row #sc-toggle{grid-column:1;grid-row:2;justify-self:start;align-self:start}
-  .cp-header-row .cp-spine{grid-column:2;grid-row:1 / span 2;flex:none;width:100%;height:auto;max-height:none;aspect-ratio:2000/174;align-self:center;margin:0}
+  .cp-header-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:12px;max-width:none;margin:10px 0 8px}
+}
+/* Wide screens: the two buttons move up onto the line that holds the counts
+   ("71 sets · 408 figures …"), at its left end, so there is no separate
+   row at all and the Top 10 bar sits right under the top 3. Below 1400px
+   the counts and the buttons would touch, so the buttons keep their own
+   slim row there. */
+@media(min-width:1400px){
+  .top3-line{line-height:36px;margin-top:8px}
+  .cp-header-row{position:relative;z-index:2;width:max-content;margin:-36px 0 8px}
 }
 #sc-toggle[aria-expanded="false"] .cp-chevron{transform:rotate(-90deg)}
 #sc-toggle[aria-expanded="true"] .cp-chevron{transform:none}
@@ -5324,10 +5325,6 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
         <img class="dev-ico" src="logo.png" alt="" onerror="this.style.display='none'"/>
         <span class="dev-screen"><span class="scouter-btn-label">PROFILE</span></span>
       </button>
-      <!-- Akira Toriyama manga-spine art: fills the free space beside the
-           two buttons (Cole went back to this layout on 2026-11-29 after
-           trying it stacked, on the Top 10 bar, and without the strip). -->
-      <img class="cp-spine" src="img/manga-spine.png" alt="Dragon Ball manga spine artwork by Akira Toriyama" onerror="this.style.display='none'"/>
     </div>
     <div class="cp-body" id="sc-body">
       <div class="sc-summary" id="sc-summary">—</div>
