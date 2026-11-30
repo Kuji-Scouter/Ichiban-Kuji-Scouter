@@ -494,3 +494,7 @@ Each set the visitor has started is a card in an even grid (three across on a de
 ### Calmer Shenron, slower Z (2026-11-29)
 
 The Shenron frames now cross-fade into each other; the full-screen flashes, the screen shake and the camera jolts were removed at Cole's request ("less like an impact, more of a seamless transition"). The Z on the title dragon ball takes 4.2 s per pass instead of 2.7 s.
+
+### Amazon as a second shop (2026-11-29)
+
+`data/retail-prices.json` may also hold Amazon entries (`"store": "Amazon"`). Rule used: only when BigBadToyStore does not have the figure, and only a listing that is in stock and sold by Amazon.com itself (not a marketplace seller), matched by set name and character in the listing title. On 2026-11-29 a search found 226 Ichibansho listings; 16 matching ones were sold by Amazon itself, 14 of them for figures BigBadToyStore already had, so two figures were added (Daima 2 Porunga and Daima 2 Vegeta mini). About 40 other matches were marketplace sellers, most above the eBay price; those are not counted.
