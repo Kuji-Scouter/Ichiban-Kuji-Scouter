@@ -508,3 +508,7 @@ The Shenron frames now cross-fade into each other; the full-screen flashes, the 
 ### Shop prices are fetched fresh (2026-11-29)
 
 `sw.js` now treats `data/retail-prices.json` as network-first, like the eBay and Mercari price files. Before this a returning visitor kept the copy cached earlier the same day, so a second shop-price update on one day did not show until the next day.
+
+### Sharper saga pictures (2026-11-29)
+
+Cole found the saga pictures blurry. All 92 now have a full-size copy for the gallery viewer (`img/saga-<saga>-<n>-hd.jpg`, up to 1600px wide, exported from the original frames), and the 30 whose source was low resolution were replaced with high-resolution anime frames of the same saga (`img/saga-<saga>-<n>b.jpg` for the banner and shelf, plus `…b-hd.jpg`). The banner and the gallery shelf keep using the 900px files so the page stays light; `openGalView` loads the `-hd` file and falls back to the normal one. New file names were used because pictures are served cache-first. The list of sources is in `.claude/pricing/ui/saga-hd/plan.json`. One scene was dropped for lack of a sharp source: "Goku leaves with Shenron" (GT finale).
