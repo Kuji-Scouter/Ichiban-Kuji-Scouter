@@ -942,3 +942,6 @@ no price ever changes on hover. Skipped for visitors who ask for less motion.
   "Add a figure" box at the top adds more), with pictures capped at 240px.
   The old face-off picture behind the empty slot (`img/empty-compare-faceoff.jpg`)
   is no longer used but kept.
+- **No "Last updated: …" line under each price** in the table: the date
+  repeated in every cell, and the page header already says when prices were
+  checked. (The per-figure dates stay in the data files.)

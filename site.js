@@ -1410,16 +1410,6 @@ function mercariStatsNoteHtml(d){
   return priceStatsNoteHtml(d && d.mercariStats, 'JPY', 'Last 3-mo avg (Mercari JP)');
 }
 
-// HTML for the "Last updated: …" line that sits below the existing
-// "Last 3-mo avg" label. Falls back to a neutral em-dash when no
-// timestamp is recorded for that figure-site.
-function updatedNoteHtml(iso){
-  const label = formatUpdatedDate(iso);
-  return label
-    ? `<span class="price-updated-note">Last updated: ${label}</span>`
-    : `<span class="price-updated-note price-updated-none">Last updated: —</span>`;
-}
- 
 // ── Stats ──────────────────────────────────────────────────────────────
 // Tick a number up (or down) to its new value instead of swapping it.
 // `text` is the finished label ("408", "~$1,912"); only its number part
@@ -2221,7 +2211,7 @@ function renderTable(){
       ? `<span class="price-avg-note" style="opacity:.7">≈ ¥${mercariNative.toLocaleString()}</span>` : '';
     const mercariSearchBtn = `<a class="price-search-btn" title="Search Mercari Japan (sold listings)" href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search Mercari Japan for ${esc(d.character)}">🔍</a>`;
     const mercariCell = mercariConverted != null
-      ? `<span class="price-main">${mercariArrow}${mercariDisplay}${mercariSearchBtn}</span>${salesSparkSvg(d, 'mercari', d.id)}${mercariStatsNoteHtml(d)}${mercariNativeNote}${updatedNoteHtml(d.mercariUpdated)}`
+      ? `<span class="price-main">${mercariArrow}${mercariDisplay}${mercariSearchBtn}</span>${salesSparkSvg(d, 'mercari', d.id)}${mercariStatsNoteHtml(d)}${mercariNativeNote}`
       : `<span class="price-main">${mercariDisplay}${mercariSearchBtn}</span>${noPriceNoteHtml(d)}`;
 
     // eBay — directional arrow + avg price + 🔍 search button + per-site refresh timestamp.
@@ -2246,7 +2236,7 @@ function renderTable(){
     // don't sprout an empty box.
     const ebayCell = ebayConverted == null
       ? `<span class="price-main">${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${noPriceNoteHtml(d)}`
-      : `<span class="price-main">${ebayArrow}${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${salesSparkSvg(d, 'ebay', d.id)}${ebayStatsNoteHtml(d)}${ebayNativeNote}${updatedNoteHtml(d.ebayUpdated)}`;
+      : `<span class="price-main">${ebayArrow}${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${salesSparkSvg(d, 'ebay', d.id)}${ebayStatsNoteHtml(d)}${ebayNativeNote}`;
 
     // 2.1/2.9 actions cell — star + own toggle. Pressing either one
     // updates the in-memory Set, persists to localStorage, and re-renders
