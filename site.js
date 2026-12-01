@@ -3400,17 +3400,35 @@ function showRankUp(from, to, next, pa, pb, figs){
   if(!controls || !btn) return;
   const HIDDEN = ['filter-year','filter-saga','filter-type','min-secondary','max-secondary'];
   const active = () => HIDDEN.filter(id => { const el = document.getElementById(id); return el && el.value; }).length;
-  function setOpen(open){
+  // When the second row is open (desktop), the button itself moves into the
+  // empty spot at the end of that row, next to Sort, and slides there; closing
+  // slides it back to the count line.
+  const home = btn.parentElement;
+  const wide = window.matchMedia('(min-width:701px)');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function setOpen(open, slide){
+    const before = btn.getBoundingClientRect();
     controls.classList.toggle('more-closed', !open);
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const target = (open && wide.matches) ? controls : home;
+    if(btn.parentElement !== target){
+      target.appendChild(btn);
+      btn.classList.toggle('in-grid', target === controls);
+      const after = btn.getBoundingClientRect();
+      if(slide && !still.matches && before.width && btn.animate){
+        btn.animate([{transform: 'translate(' + (before.left - after.left) + 'px,' + (before.top - after.top) + 'px)'}, {transform: 'none'}],
+          {duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)'});
+      }
+    }
   }
+  wide.addEventListener && wide.addEventListener('change', () => setOpen(!controls.classList.contains('more-closed'), false));
   function refresh(){
     const n = active();
     if(badge){ badge.hidden = n === 0; badge.textContent = n || ''; }
     return n;
   }
   setOpen(false);
-  btn.addEventListener('click', () => setOpen(controls.classList.contains('more-closed')));
+  btn.addEventListener('click', () => setOpen(controls.classList.contains('more-closed'), true));
   controls.addEventListener('input', refresh);
   controls.addEventListener('change', refresh);
   controls.addEventListener('click', () => setTimeout(refresh, 0));

@@ -4848,3 +4848,9 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   #controls .prize-filter-group{order:7} #controls .view-tab-group{order:8} #controls .range-group{order:9}
   #controls .row-break{display:none}
 }
+
+/* "More filters" sits in the empty spot at the end of the open second row
+   (next to Sort), its right edge on the table's edge, centred on the capsules. */
+@media(min-width:701px){
+  #controls #more-filters-toggle.in-grid{grid-area:2/6;justify-self:end;align-self:end;margin:0 -25px 5px 0}
+}
