@@ -2435,7 +2435,7 @@ function renderTable(){
         <span class="sh-name">${esc(sn)}</span>
         ${setType === 'masterlise' ? '' : `<span class="set-badge ${bd.cls}">${bd.label}</span>`}
         ${isUnreleased(items[0]) ? '<span class="sh-soon">Next time…</span>' : ''}
-        <span class="sh-meta">${esc(dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
+        <span class="sh-meta">${setDateHtml(sn, dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
         <span class="set-balls-slot">${setBallsHtml(sn)}</span>
         <span class="set-own-slot">${ownAllBtnHtml(sn)}</span>
         <img class="sh-card" alt="" aria-hidden="true" decoding="async">
@@ -2520,7 +2520,7 @@ function renderMobileCards(filtered){
     return `
       <div class="card-set-header ${headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}" data-set-name="${esc(sn)}"${setStripAttr(sn)}>
         <h3>${esc(sn)}</h3>
-        <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}${isUnreleased(items[0]) ? ' <span class="sh-soon">Next time…</span>' : ''}</div>
+        <div class="csh-meta">${setDateHtml(sn, items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}${isUnreleased(items[0]) ? ' <span class="sh-soon">Next time…</span>' : ''}</div>
         <div class="set-balls-slot">${setBallsHtml(sn)}</div>
         <div class="set-own-slot">${ownAllBtnHtml(sn)}</div>
         <img class="sh-card" alt="" aria-hidden="true" decoding="async">
@@ -6286,3 +6286,74 @@ function qrSvg(text){
   return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (size + 8) + ' ' + (size + 8) + '" shape-rendering="crispEdges" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
 }
 document.addEventListener('click', e => { if(e.target.closest('[data-move-collection]')) openMoveCollection(); });
+
+
+// ── Release calendar (2026-12-01) ─────────────────────────────────────
+// Upcoming sets get their exact Japanese release date (RAW_SETS releaseDate,
+// "YYYY-MM-DD", or releaseNote such as "Early" when Bandai only gives part of
+// a month). Shown as a date + countdown on their set headings, and as
+// "Next kuji" inside the Top 10 bar, which opens the next three releases.
+function _monthsUp(){ return ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC']; }
+function _daysUntil(iso){
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  return Math.round((new Date(iso + 'T00:00:00') - t) / 86400000);
+}
+function upcomingReleases(){
+  const out = [];
+  RAW_SETS.forEach(s => {
+    const d = DATA.find(x => x.set === s.set);
+    if(!d || !isUnreleased(d) && !(s.releaseDate && _daysUntil(s.releaseDate) > 0)) return;
+    const p = String(s.dateStr || '').split(' '), mi = ['January','February','March','April','May','June','July','August','September','October','November','December'].indexOf(p[0]), yr = +p[p.length - 1];
+    if(s.releaseDate && _daysUntil(s.releaseDate) < 0) return;
+    const sortKey = s.releaseDate || (yr + '-' + String(mi + 1).padStart(2, '0') + '-' + (s.releaseNote === 'Early' ? '05' : s.releaseNote === 'Late' ? '25' : '15'));
+    out.push({set: s.set, date: s.releaseDate || null, note: s.releaseNote || '', month: mi, year: yr, prizes: s.prizes.length, sortKey,
+      slug: SLUG_BY_SET[s.set] || slugifySetName(s.set)});
+  });
+  return out.sort((a, b) => a.sortKey < b.sortKey ? -1 : 1);
+}
+function _relLabel(r){
+  const _MONTHS_UP = _monthsUp();
+  if(r.date){ const dt = new Date(r.date + 'T00:00:00'); return {top: _MONTHS_UP[dt.getMonth()] + ' ' + dt.getFullYear(), big: String(dt.getDate()), line: dt.getDate() + ' ' + _MONTHS_UP[dt.getMonth()] + ' ' + dt.getFullYear()}; }
+  const top = _MONTHS_UP[r.month] + ' ' + r.year;
+  return {top, big: r.note ? r.note.toUpperCase() : '—', line: (r.note ? r.note.toUpperCase() + ' ' : '') + top};
+}
+function _countdown(r){
+  if(!r.date) return '';
+  const n = _daysUntil(r.date);
+  return n <= 0 ? 'out now' : n === 1 ? 'tomorrow' : 'in ' + n + ' days';
+}
+// Set heading date: an exact date and countdown for upcoming sets, else the month.
+function setDateHtml(sn, dateStr){
+  const r = upcomingReleases().find(x => x.set === sn);
+  if(!r || (!r.date && !r.note)) return esc(dateStr);
+  const cd = _countdown(r);
+  return '<span class="sh-date">' + esc(_relLabel(r).line) + '</span>' + (cd ? ' <span class="sh-count">' + esc(cd) + '</span>' : '');
+}
+function renderReleaseCalendar(){
+  const sec = document.getElementById('top10-section');
+  if(!sec) return;
+  const list = upcomingReleases().slice(0, 3);
+  let chip = document.getElementById('cal-chip'), pop = document.getElementById('cal-pop');
+  if(!list.length){ if(chip) chip.remove(); if(pop) pop.remove(); return; }
+  const next = list[0], nl = _relLabel(next), ncd = _countdown(next);
+  const short = next.set.replace(/^Dragon Omnibus: |^Dragonball |^Dragon Ball |^Ichiban Kuji DRAGON BALL /, '');
+  if(!chip){
+    chip = document.createElement('button'); chip.type = 'button'; chip.id = 'cal-chip';
+    chip.setAttribute('aria-expanded', 'false'); chip.setAttribute('aria-controls', 'cal-pop');
+    sec.insertBefore(chip, document.getElementById('top10-body'));
+    chip.addEventListener('click', () => {
+      const open = chip.getAttribute('aria-expanded') !== 'true';
+      chip.setAttribute('aria-expanded', open ? 'true' : 'false');
+      document.getElementById('cal-pop').hidden = !open;
+    });
+  }
+  chip.title = 'Next Ichiban Kuji releases in Japan';
+  chip.innerHTML = '<b>Next kuji</b><span class="cc-name">' + esc(short) + '</span><span class="cc-d">' + esc(next.date ? nl.big + ' ' + nl.top.split(' ')[0] : nl.line) + '</span>'
+    + (ncd ? '<small>' + esc(ncd) + '</small>' : '') + '<i aria-hidden="true">▾</i>';
+  if(!pop){ pop = document.createElement('div'); pop.id = 'cal-pop'; pop.hidden = true; chip.after(pop); }
+  pop.innerHTML = list.map(r => { const l = _relLabel(r), cd = _countdown(r);
+    return '<a class="cal-i" href="#/sets/' + r.slug + '"><span class="cal-d">' + esc(l.top) + '<b>' + esc(l.big) + '</b></span>'
+      + '<img src="img/opt/sets/' + r.slug + '.webp" alt="" loading="lazy" width="72" height="45"><span class="cal-t">' + esc(r.set)
+      + '<small>' + r.prizes + ' prize' + (r.prizes === 1 ? '' : 's') + (cd ? ' · ' + esc(cd) : '') + '</small></span></a>'; }).join('');
+}
+renderReleaseCalendar();

@@ -396,7 +396,7 @@ var RAW_SETS = [
     ["Prize E","Raditz",3502504,59.99,null,null,"Saiyan Saga","Dragon Ball Z","https://www.bigbadtoystore.com/product/dragon-ball-z-masterlise-ichibansho-raditz-spirit-saiyan-figure-190443?variation=373212","img/figures-2026/spirit-of-the-saiyan--prize-e.webp",null],
     ["LOP","Goku & Kid Gohan",3502506,69.99,null,null,"Saiyan Saga","Dragon Ball Z","https://www.bigbadtoystore.com/product/dragon-ball-z-masterlise-plus-ichibansho-goku-gohan-spirit-saiyan-figure-190444?variation=373215","img/figures-2026/spirit-of-the-saiyan--lop.webp",{"line":"Masterlise Plus"}],
   ]},
-  {set:"Dragon Omnibus: To the Battlefield", setNameJP:"一番くじ ドラゴンボール DRAGON OMNIBUS～決戦の地へ～", dateStr:"May 2027", type:"masterlise", saga:"Saiyan Saga?", anime:"Dragon Ball Z", setImg:"img/sets/dragon-omnibus-to-the-battlefield.webp", prizes:[
+  {set:"Dragon Omnibus: To the Battlefield", releaseNote:"Early", setNameJP:"一番くじ ドラゴンボール DRAGON OMNIBUS～決戦の地へ～", dateStr:"May 2027", type:"masterlise", saga:"Saiyan Saga?", anime:"Dragon Ball Z", setImg:"img/sets/dragon-omnibus-to-the-battlefield.webp", prizes:[
     ["Prize A","Goku",null,null,null,null,"Saiyan Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-to-the-battlefield--prize-a.webp",null],
     ["Prize B","Kid Gohan",null,null,null,null,"Saiyan Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-to-the-battlefield--prize-b.webp",null],
     ["Prize C","Piccolo",null,null,null,null,"Saiyan Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-to-the-battlefield--prize-c.webp",null],
@@ -404,7 +404,7 @@ var RAW_SETS = [
     ["Prize E","Perfect Cell",null,null,null,null,"Cell Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-to-the-battlefield--prize-e.webp",null],
     ["LOP","Super Saiyan Goku & Super Saiyan Gohan",null,null,null,null,"Cell Saga","Dragon Ball Z",null,"img/figures-2027/dragon-omnibus-to-the-battlefield--lop.webp",{"line":"Masterlise Plus"}],
   ]},
-  {set:"Dragon Omnibus: Battle of Gods", setNameJP:"一番くじ ドラゴンボール DRAGON OMNIBUS～神と神の闘い～", dateStr:"February 2027", type:"masterlise", saga:"Beerus Saga?", anime:"Dragon Ball Super", setImg:"img/sets/dragon-omnibus-battle-of-gods.jpg", prizes:[
+  {set:"Dragon Omnibus: Battle of Gods", releaseDate:"2027-02-06", setNameJP:"一番くじ ドラゴンボール DRAGON OMNIBUS～神と神の闘い～", dateStr:"February 2027", type:"masterlise", saga:"Beerus Saga?", anime:"Dragon Ball Super", setImg:"img/sets/dragon-omnibus-battle-of-gods.jpg", prizes:[
     ["Prize A","Super Saiyan God Goku",3786994,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-a.webp",null],
     ["Prize B","Beerus",3786995,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-b.webp",null],
     ["Prize C","Whis",3786997,null,null,null,"Beerus Saga","Dragon Ball Super",null,"img/figures-2027/dragon-omnibus-battle-of-gods--prize-c.webp",null],
@@ -460,7 +460,7 @@ var RAW_SETS = [
     ["Prize D","Kid Gohan (Snap Figure)",2902807,59.99,1570,null,"Saiyan Saga","Dragon Ball Z","https://www.bigbadtoystore.com/product/dragon-ball-ichibansho-gohan-snap-collection-2-figure-165615?variation=326814","img/figures-2025/dragonball-snap-collection-2--prize-d.jpg",{"line":"Snap Figure"}],
     ["LOP","Gohan & Videl (Snap Figure)",2902809,79.99,7850,112,"Buu Saga","Dragon Ball Z","https://www.bigbadtoystore.com/product/dragon-ball-ichibansho-gohan-videl-snap-collection-2-figure-165616?variation=326816","img/figures-2025/dragonball-snap-collection-2--lop.jpg",{"ebayUpdated":"2026-05-01","line":"Snap Figure"}],
   ]},
-  {set:"Dragonball Snap Collection 3", setImg:"img/sets/dragonball-snap-collection-3.webp", setNameJP:"一番くじ ドラゴンボール DRAGONBALL SNAP COLLECTION3", dateStr:"March 2027", type:"non-masterlise", saga:"Emperor Pilaf Saga?", anime:"Dragon Ball", prizes:[
+  {set:"Dragonball Snap Collection 3", releaseDate:"2027-03-13", setImg:"img/sets/dragonball-snap-collection-3.webp", setNameJP:"一番くじ ドラゴンボール DRAGONBALL SNAP COLLECTION3", dateStr:"March 2027", type:"non-masterlise", saga:"Emperor Pilaf Saga?", anime:"Dragon Ball", prizes:[
     ["Prize A","Bulma & Kid Goku (Snap Figure)",3819995,null,null,null,"Emperor Pilaf Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--prize-a.webp",{"line":"Snap Figure"}],
     ["Prize B","Future Trunks, Bulma & Baby Trunks (Snap Figure)",3820007,null,null,null,"Android Saga","Dragon Ball Z",null,"img/figures-2027/dragonball-snap-collection-3--prize-b.webp",{"line":"Snap Figure"}],
     ["Prize C","Yamcha & Puar (Snap Figure)",3820020,null,null,null,"Emperor Pilaf Saga","Dragon Ball",null,"img/figures-2027/dragonball-snap-collection-3--prize-c.webp",{"line":"Snap Figure"}],

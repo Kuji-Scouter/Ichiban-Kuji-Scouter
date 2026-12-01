@@ -4960,3 +4960,33 @@ tr.set-header .sh-row .set-collapse-btn:hover,
 .k-modal-btns{display:flex;gap:10px;justify-content:center;margin-top:6px}
 .k-modal-btns button{border-radius:999px;padding:8px 16px;font:800 13.5px 'Nunito',system-ui,sans-serif;cursor:pointer;border:1px solid rgba(255,255,255,.35);background:none;color:#e6e6ee}
 .k-modal-btns .k-yes,.k-modal-btns .k-copy{background:linear-gradient(180deg,#5fe08a,#1c8a40);border-color:#0e4a22;color:#06200f}
+
+/* ── Release calendar (2026-12-01): "Next kuji" inside the Top 10 bar ── */
+#top10-section{position:relative}
+#cal-chip{position:absolute;right:46px;top:0;height:43px;display:flex;align-items:center;gap:8px;padding:0 14px;z-index:2;cursor:pointer;
+  background:none;border:0;border-left:1px solid #2a2a3a;color:#e6e6ee;font:800 13px 'Nunito',system-ui,sans-serif}
+#cal-chip b{font:400 17px 'Bebas Neue',system-ui,sans-serif;letter-spacing:1px;color:#FFD700;text-transform:uppercase}
+#cal-chip .cc-d{background:#FF6B00;color:#111;border-radius:4px;padding:1px 6px;font:400 15px 'Bebas Neue',system-ui,sans-serif;letter-spacing:.5px}
+#cal-chip small{color:#a9a9b8;font-weight:700}
+#cal-chip i{font-style:normal;color:#FFD700;font-size:11px;transition:transform .2s}
+#cal-chip[aria-expanded="true"] i{transform:rotate(180deg)}
+#cal-chip:hover .cc-name{color:#fff;text-decoration:underline}
+#cal-pop{display:flex;gap:10px;margin-top:6px}
+#cal-pop[hidden]{display:none}
+#cal-pop .cal-i{flex:1;display:flex;align-items:center;gap:10px;background:#12121a;border:1px solid #2a2a3a;border-radius:8px;padding:6px 10px 6px 6px;min-width:0;text-decoration:none}
+#cal-pop .cal-i:hover{border-color:#FF6B00}
+#cal-pop .cal-d{flex:none;width:56px;text-align:center;border-radius:6px;background:#FF6B00;color:#111;padding:3px 0;font:400 13px/1 'Bebas Neue',system-ui,sans-serif;letter-spacing:.4px}
+#cal-pop .cal-d b{display:block;font-size:24px;line-height:1;font-weight:400}
+#cal-pop img{flex:none;width:72px;height:45px;object-fit:cover;border-radius:5px}
+#cal-pop .cal-t{min-width:0;font:800 13px/1.25 'Nunito',system-ui,sans-serif;color:#fff}
+#cal-pop .cal-t small{display:block;font:700 11.5px 'Nunito',system-ui,sans-serif;color:#a9a9b8}
+/* exact date + countdown on upcoming set headings */
+.sh-date{display:inline-block;padding:1px 7px;border-radius:3px;background:#FF6B00;color:#111;font:400 inherit/1.2 'Bebas Neue',system-ui,sans-serif;letter-spacing:.6px;text-shadow:none}
+.sh-count{opacity:.85}
+@media(max-width:1000px){ #cal-chip small{display:none} }
+@media(max-width:700px){
+  #cal-chip{position:static;height:auto;width:100%;justify-content:center;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border:1px solid #2a2a3a;border-radius:8px;background:var(--surface)}
+  #cal-chip small{display:inline}
+  #cal-pop{flex-direction:column;gap:8px}
+  #cal-pop .cal-t{white-space:normal}
+}
