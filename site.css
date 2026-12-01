@@ -3574,7 +3574,7 @@ table{min-width:920px}
 tr.set-header td.strip-on,.card-set-header.strip-on{
   background-color:#12121a;
   background-image:
-    linear-gradient(90deg,rgba(18,18,26,1) 0%,rgba(18,18,26,1) 24%,rgba(18,18,26,.75) 40%,rgba(18,18,26,.15) 62%,rgba(18,18,26,0) 80%),
+    linear-gradient(90deg,rgba(18,18,26,1) 0%,rgba(18,18,26,1) 24%,rgba(18,18,26,.75) 40%,rgba(18,18,26,.15) 62%,rgba(18,18,26,.05) 76%,rgba(18,18,26,.45) 100%),
     linear-gradient(0deg,rgba(18,18,26,.55),rgba(18,18,26,0) 45%),
     var(--strip);
   background-size:100% 100%,100% 100%,74% auto;
@@ -3583,7 +3583,7 @@ tr.set-header td.strip-on,.card-set-header.strip-on{
 }
 /* a little taller than the original rows (81px → about 100px on desktop,
    93px → about 105px on phones) so more of each banner shows */
-tr.set-header td.strip-on{height:96px}
+tr.set-header td{height:96px}
 tr.set-header.is-soon td.strip-on,.card-set-header.is-soon.strip-on{filter:saturate(.75)}
 @media(max-width:700px){
   .card-set-header.strip-on{background-size:100% 100%,100% 100%,82% auto;min-height:105px}
@@ -4888,3 +4888,26 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .capsule-puff{display:none}
 }
 
+
+/* Set headings, round 4 (2026-11-30): the banner still fills the row, and the
+   whole banner also sits uncropped on the right as a framed card ("A + A2").
+   Contents sit on one flex line with even gaps, vertically centred. */
+tr.set-header td{padding-top:8px;padding-bottom:8px}
+.sh-row{display:flex;align-items:center;gap:12px;min-height:76px}
+tr.set-header .sh-row > *{margin-left:0;margin-right:0;flex:0 0 auto}
+tr.set-header .sh-row .sh-name{flex:0 1 auto;min-width:0}
+.sh-row .set-badge,.sh-row .sh-meta,.sh-row .sh-soon{white-space:nowrap}
+.sh-row .set-own-slot{display:inline-flex}
+tr.set-header .sh-row .sh-details{margin-left:-4px}
+.sh-row .set-collapse-btn{float:none}
+.sh-card{display:block;width:auto;height:72px;border:2px solid rgba(255,255,255,.9);border-radius:6px;
+  box-shadow:0 6px 18px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6);background:#12121a}
+tr.set-header .sh-row .sh-card{margin-left:auto}
+.sh-card:not([src]){display:none}
+tr.set-header .sh-card:not([src]) + .set-collapse-btn{margin-left:auto}
+@media(max-width:1180px){ .sh-card{height:58px} }
+@media(max-width:960px){ .sh-row .sh-card{display:none} tr.set-header .sh-row .set-collapse-btn{margin-left:auto} }
+@media(max-width:700px){
+  .card-set-header .sh-card{position:absolute;right:10px;bottom:10px;height:42px;border-width:1.5px;border-radius:5px}
+  .card-set-header{min-height:105px}
+}

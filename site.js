@@ -2101,7 +2101,13 @@ function setStripAttr(sn){
 let _stripIO = null;
 function loadSetStrips(root){
   const els = (root || document).querySelectorAll('[data-strip]:not(.strip-on)');
-  const show = el => { el.style.setProperty('--strip', 'url("' + el.dataset.strip + '")'); el.classList.add('strip-on'); };
+  // The whole banner also shows, uncropped, as a small framed card on the
+  // right of the heading (only for real set banners, not the stand-ins).
+  const show = el => {
+    el.style.setProperty('--strip', 'url("' + el.dataset.strip + '")'); el.classList.add('strip-on');
+    const card = el.querySelector('.sh-card');
+    if(card && el.dataset.strip.indexOf('set-strips/') >= 0) card.src = el.dataset.strip;
+  };
   if(!('IntersectionObserver' in window)){ els.forEach(show); return; }
   if(!_stripIO) _stripIO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ show(e.target); _stripIO.unobserve(e.target); } }), {rootMargin: '600px 0px'});
   els.forEach(el => _stripIO.observe(el));
@@ -2373,7 +2379,7 @@ function renderTable(){
       const isCollapsed = collapsedSets.has(sn);
       const collapsedClass = isCollapsed ? ' collapsed' : '';
       const dataSetAttr = ` data-set-name="${esc(sn)}"`;
-      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${sagaAttrHtml}${dataSetAttr}><td colspan="10"${setStripAttr(sn)}>
+      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${sagaAttrHtml}${dataSetAttr}><td colspan="10"${setStripAttr(sn)}><div class="sh-row">
         <span class="sh-name">${esc(sn)}</span>
         <span class="set-badge ${bd.cls}">${bd.label}</span>
         ${isUnreleased(items[0]) ? '<span class="sh-soon">Next time…</span>' : ''}
@@ -2381,8 +2387,9 @@ function renderTable(){
         <span class="set-balls-slot">${setBallsHtml(sn)}</span>
         <span class="set-own-slot">${ownAllBtnHtml(sn)}</span>
         <a class="sh-details" href="#/sets/${setSlug}" title="All prizes, value per ticket and a shareable link">Set details ›</a>
+        <img class="sh-card" alt="" aria-hidden="true" decoding="async">
         <button type="button" class="set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
-      </td></tr>`);
+      </div></td></tr>`);
 
       // Stamp each data row with the set name so the collapse handler
       // can target them; pre-hide if this set is collapsed.
@@ -2457,6 +2464,7 @@ function renderMobileCards(filtered){
         <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}${isUnreleased(items[0]) ? ' <span class="sh-soon">Next time…</span>' : ''}</div>
         <div class="set-balls-slot">${setBallsHtml(sn)}</div>
         <div class="set-own-slot">${ownAllBtnHtml(sn)}<a class="sh-details" href="#/sets/${setSlug}">Set details ›</a></div>
+        <img class="sh-card" alt="" aria-hidden="true" decoding="async">
         <button type="button" class="set-collapse-btn card-set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
       </div>
       ${figureCards}

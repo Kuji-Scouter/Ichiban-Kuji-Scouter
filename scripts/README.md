@@ -980,3 +980,12 @@ small banners in `img/sets/` are unchanged.
 - Option B (anime slash) was tried and reverted; back to the soft fade, now a
   little taller than the original rows, at Cole's request: set headings about
   100px on desktop (was 81px) and 105px on phones (was 93px).
+- **Whole banner card on set headings** (2026-11-30, Cole picked "A + whole
+  banner card"): the banner still fills the row, and the whole banner also sits
+  uncropped on the right as a small framed card (`img.sh-card`, its src set in
+  `loadSetStrips()` only for real banners in `img/opt/set-strips/`). The heading
+  contents now sit in one flex line (`.sh-row`) with even 12px gaps, vertically
+  centred. Card: 72px tall on wide screens, 58px under 1180px, hidden from 960px
+  to 701px (no room), 42px in the bottom-right corner on phones. Every heading
+  is now the same height before and after its banner loads (96px desktop,
+  105px phones), so nothing jumps while scrolling.
