@@ -3521,6 +3521,26 @@ table{min-width:920px}
   .cm-col{display:grid;grid-row:span 8;grid-template-rows:subgrid;row-gap:6px;align-content:start}
   .cm-slot-empty{grid-row:span 8}
 }
+/* Character box: list of characters and forms under the capsule */
+.has-char-suggest{position:relative}
+#char-suggest{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:600;
+  width:max(100%, 290px);max-width:calc(100vw - 16px);max-height:min(420px, 60vh);overflow-y:auto;
+  background:#12121a;border:1px solid #2a2a3a;border-top:3px solid var(--orange);border-radius:10px;
+  box-shadow:0 14px 34px rgba(0,0,0,.65);text-align:left;overscroll-behavior:contain;
+}
+#char-suggest[hidden]{display:none}
+#char-suggest .cs-sec{padding:8px 12px 4px;font:800 10.5px 'Nunito',system-ui,sans-serif;letter-spacing:1px;color:#8b8b98;text-transform:uppercase}
+#char-suggest .cs-hint{padding:8px 12px;font:600 12px 'Nunito',system-ui,sans-serif;color:#d6d6e0;background:#1d1608;border-bottom:1px solid #2a2a3a}
+#char-suggest .cs-hint b{color:var(--gold)}
+#char-suggest .cs-opt{display:flex;align-items:center;gap:8px;padding:8px 12px;cursor:pointer;border-left:3px solid transparent;font:700 14px 'Nunito',system-ui,sans-serif;color:#fff}
+#char-suggest .cs-opt:hover,#char-suggest .cs-opt.on{background:#20202c;border-left-color:var(--orange)}
+#char-suggest .cs-name{min-width:0;overflow-wrap:anywhere}
+#char-suggest .cs-tag{font-size:11px;color:#a0a0b0;font-weight:700}
+#char-suggest mark{background:none;color:var(--orange)}
+#char-suggest .cs-n{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:800;color:#111;background:var(--gold);border-radius:999px;padding:1px 8px}
+#char-suggest .cs-none{padding:10px 12px;font:600 13px 'Nunito',system-ui,sans-serif;color:#a0a0b0}
+#char-suggest .cs-foot{padding:8px 12px;font:600 11.5px 'Nunito',system-ui,sans-serif;color:#767684;border-top:1px solid #2a2a3a}
 /* Compare on phones: side by side instead of one figure under the other.
    Two columns fill the window; a third or fourth swipes in from the right. */
 @media(max-width:700px){

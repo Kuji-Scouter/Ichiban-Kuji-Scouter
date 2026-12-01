@@ -862,3 +862,19 @@ test server. New set pages get it from `setpages/build.py`.
   per tier), the two GIGANT NAME logos (widths only), SMSP Son Goku "Lunar New
   Year Ver." and "1.5 Brush II" (no source found). Set pages show the height
   too.
+
+## Character box: type or browse (2026-11-30)
+
+The Character capsule opens a list (`#char-suggest`) of the characters and
+forms that have figures, with counts: empty box = everything A–Z then forms;
+typing filters it; a form typed in full or as community shorthand ("ssj3",
+"SSB", "UI", "LSSJ") shows that form and who has it; "goku ssj3" suggests
+"Goku · Super Saiyan 3". Picking an entry filters exactly (a duo counts for
+both characters; Goku Black, Grandpa Gohan and King Piccolo are their own
+characters). Unpicked free text still filters by name. The Search box also
+understands the shorthand.
+
+How figures are sorted into characters and forms: `CHARACTER_DEFS` and
+`FORM_DEFS` in `site.js` (one pattern per character / form, matched against
+the figure's name). **When adding a set, check every new figure lands on at
+least one character** (a new character needs a line in `CHARACTER_DEFS`).

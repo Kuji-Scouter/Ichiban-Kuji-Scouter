@@ -1630,10 +1630,187 @@ function figurePopularity(d){
   return n;
 }
 
+// ── Characters and forms (character search) ──
+// Every figure is sorted into the characters it shows (a duo counts for both)
+// and the forms it shows, so the Character box can suggest only what exists,
+// with counts. Typing community shorthand (SSJ3, SSB, UI …) works too.
+const CHARACTER_DEFS = [
+  ['Goku', n => /\bgoku\b|kakarot/.test(n.replace(/goku black|in goku's body/g, ''))],
+  ['Goku Black', n => /goku black/.test(n)],
+  ['Vegeta', n => /vegeta/.test(n)],
+  ['Gohan', n => /gohan|great saiyaman/.test(n.replace(/grandpa gohan/g, ''))],
+  ['Grandpa Gohan', n => /grandpa gohan/.test(n)],
+  ['Goten', n => /goten(?!ks)/.test(n)],
+  ['Trunks', n => /trunks/.test(n)],
+  ['Future Trunks', n => /future trunks/.test(n)],
+  ['Gotenks', n => /gotenks/.test(n)],
+  ['Gogeta', n => /gogeta/.test(n)],
+  ['Vegito', n => /vegito/.test(n)],
+  ['Piccolo', n => /piccolo/.test(n.replace(/king piccolo/g, ''))],
+  ['King Piccolo', n => /king piccolo/.test(n)],
+  ['Krillin', n => /krillin/.test(n)],
+  ['Bulma', n => /bulma/.test(n)],
+  ['Chi-Chi', n => /chi-chi/.test(n)],
+  ['Master Roshi', n => /roshi|jackie chun/.test(n)],
+  ['Yamcha', n => /yamcha/.test(n)],
+  ['Puar', n => /puar/.test(n)],
+  ['Oolong', n => /oolong/.test(n)],
+  ['Tien', n => /\btien\b/.test(n)],
+  ['Chiaotzu', n => /chiaotzu/.test(n)],
+  ['Launch', n => /launch/.test(n)],
+  ['Yajirobe', n => /yajirobe/.test(n)],
+  ['Korin', n => /korin/.test(n)],
+  ['Kami', n => /\bkami\b/.test(n)],
+  ['Dende', n => /dende/.test(n)],
+  ['Mr. Satan', n => /mr\. satan/.test(n)],
+  ['Videl', n => /videl/.test(n)],
+  ['Pan', n => /\bpan\b/.test(n)],
+  ['Ox King', n => /ox king|ox-king/.test(n)],
+  ['Emperor Pilaf', n => /pilaf/.test(n)],
+  ['Shu', n => /\bshu\b/.test(n)],
+  ['Mai', n => /\bmai\b/.test(n)],
+  ['Fortuneteller Baba', n => /baba/.test(n)],
+  ['Tao Pai Pai', n => /tao pai pai/.test(n)],
+  ['General Blue', n => /general blue/.test(n)],
+  ['Ninja Murasaki', n => /murasaki/.test(n)],
+  ['Android 8', n => /android 8\b/.test(n)],
+  ['Upa', n => /\bupa\b/.test(n)],
+  ['Turtle', n => /^turtle$/.test(n)],
+  ['Shenron', n => /shenron/.test(n.replace(/omega shenron/g, ''))],
+  ['Omega Shenron', n => /omega shenron/.test(n)],
+  ['Porunga', n => /porunga/.test(n)],
+  ['Raditz', n => /raditz/.test(n)],
+  ['Nappa', n => /nappa/.test(n)],
+  ['Saibaman', n => /saibam/.test(n)],
+  ['Bardock', n => /bardock/.test(n)],
+  ['Turles', n => /turles/.test(n)],
+  ['Frieza', n => /frieza/.test(n)],
+  ['King Cold', n => /king cold/.test(n)],
+  ['Cooler', n => /cooler/.test(n)],
+  ['Captain Ginyu', n => /ginyu/.test(n)],
+  ['Recoome', n => /recoome/.test(n)],
+  ['Burter', n => /burter/.test(n)],
+  ['Jeice', n => /jeice/.test(n)],
+  ['Guldo', n => /guldo/.test(n)],
+  ['Zarbon', n => /zarbon/.test(n)],
+  ['Dodoria', n => /dodoria/.test(n)],
+  ['Cui', n => /\bcui\b/.test(n)],
+  ['Android 16', n => /android 16/.test(n)],
+  ['Android 17', n => /android 17/.test(n)],
+  ['Android 18', n => /android 18/.test(n)],
+  ['Android 19', n => /android 19/.test(n)],
+  ['Android 20', n => /android 20/.test(n)],
+  ['Cell', n => /\bcell\b/.test(n)],
+  ['Majin Buu', n => /\bbuu\b/.test(n)],
+  ['Babidi', n => /babidi/.test(n)],
+  ['Dabura', n => /dabura/.test(n)],
+  ['Supreme Kai', n => /supreme kai(?! of time)/.test(n)],
+  ['Supreme Kai of Time', n => /supreme kai of time/.test(n)],
+  ['King Kai', n => /king kai/.test(n)],
+  ['Beerus', n => /beerus/.test(n)],
+  ['Whis', n => /\bwhis\b/.test(n)],
+  ['Jiren', n => /jiren/.test(n)],
+  ['Broly', n => /broly/.test(n)],
+  ['Janemba', n => /janemba/.test(n)],
+  ['Baby', n => /\bbaby\b(?! (goku|trunks))/.test(n)],
+  ['Gamma 1 & 2', n => /gamma/.test(n)],
+  ['Gomah', n => /gomah/.test(n)],
+  ['Glorio', n => /glorio/.test(n)],
+  ['Shallot', n => /shallot/.test(n)],
+  ['Masked Saiyan', n => /masked saiyan/.test(n)],
+  ['Warrior in Black', n => /warrior in black/.test(n)],
+  ['Giru', n => /giru/.test(n)],
+  ['Tournament Announcer', n => /announcer/.test(n)],
+  ['Logo', n => /\blogo\b/.test(n)],
+];
+// [name, community shorthand, test]
+const FORM_DEFS = [
+  ['Super Saiyan', 'SSJ', n => /super saiyan(?! ?(2|3|4|god|blue|rose))|super (vegeta|future trunks|goku)\b/.test(n)],
+  ['Super Saiyan 2', 'SSJ2', n => /super saiyan 2|saiyan 2 &/.test(n)],
+  ['Super Saiyan 3', 'SSJ3', n => /super saiyan 3|2 & 3/.test(n)],
+  ['Super Saiyan 4', 'SSJ4', n => /saiyan 4/.test(n)],
+  ['Super Saiyan God', 'SSG', n => /super saiyan god/.test(n)],
+  ['Super Saiyan Blue', 'SSB', n => /super saiyan blue/.test(n)],
+  ['Super Saiyan Rosé', 'Rosé', n => /\brose\b/.test(n)],
+  ['Ultra Instinct', 'UI', n => /ultra instinct/.test(n)],
+  ['Legendary Super Saiyan', 'LSSJ', n => /legendary super saiyan|broly 9[34]/.test(n)],
+  ['Limit Breaker', '', n => /limit breaker/.test(n)],
+  ['Full Power', '', n => /full power/.test(n)],
+  ['Kaioken', '', n => /kaioken/.test(n)],
+  ['Beast', '', n => /\bbeast\b/.test(n)],
+  ['Ultimate', '', n => /ultimate gohan|potential unleashed/.test(n)],
+  ['Golden', '', n => /\bgolden\b/.test(n)],
+  ['Great Ape', 'Oozaru', n => /great ape|oozaru/.test(n)],
+  ['Majin', '', n => /majin vegeta/.test(n)],
+  ['Xeno', '', n => /\bxeno\b/.test(n)],
+  ['Kid', '', n => /\bkid\b|kakarot/.test(n)],
+  ['Mini (Daima)', 'Mini', n => /\bmini\b/.test(n)],
+];
+// Community shorthand → full words, applied to anything typed in the
+// Character and Search boxes. Longest first so "ssj3" wins over "ssj".
+const FORM_SHORTHAND = [
+  [/\b(ssgss|ssb|ssjb|super saiyan god super saiyan)\b/g, 'super saiyan blue'],
+  [/\b(ssj4|ss4)\b/g, 'super saiyan 4'], [/\b(ssj3|ss3)\b/g, 'super saiyan 3'], [/\b(ssj2|ss2)\b/g, 'super saiyan 2'],
+  [/\b(ssg|ssjg)\b/g, 'super saiyan god'], [/\blssj\b/g, 'legendary super saiyan'],
+  [/\b(ssj1|ssj|ss)\b/g, 'super saiyan'], [/\b(mui|ui)\b/g, 'ultra instinct'], [/\boozaru\b/g, 'great ape'],
+  [/\brosé\b/g, 'rose'],
+];
+function expandShorthand(q){
+  let s = String(q || '').toLowerCase().trim();
+  FORM_SHORTHAND.forEach(([re, to]) => { s = s.replace(re, to); });
+  return s.replace(/\s+/g, ' ');
+}
+let _charIndex = null;
+function characterIndex(){
+  if(_charIndex) return _charIndex;
+  const chars = new Map(), forms = new Map(), byId = new Map();
+  CHARACTER_DEFS.forEach(([name]) => chars.set(name, new Set()));
+  FORM_DEFS.forEach(([name]) => forms.set(name, new Set()));
+  DATA.forEach(d => {
+    const n = String(d.character || '').toLowerCase();
+    const c = CHARACTER_DEFS.filter(([, t]) => t(n)).map(([name]) => name);
+    const f = FORM_DEFS.filter(([, , t]) => t(n)).map(([name]) => name);
+    c.forEach(x => chars.get(x).add(d.id));
+    f.forEach(x => forms.get(x).add(d.id));
+    byId.set(d.id, {c, f});
+  });
+  [...chars.keys()].forEach(k => { if(!chars.get(k).size) chars.delete(k); });
+  [...forms.keys()].forEach(k => { if(!forms.get(k).size) forms.delete(k); });
+  return (_charIndex = {chars, forms, byId});
+}
+// What the Character box currently asks for: a character and/or a form picked
+// from the list ("Goku", "Super Saiyan 3", "Goku · Super Saiyan 3"), or free
+// text (matched against figure names, shorthand expanded).
+function parseCharQuery(raw){
+  const v = String(raw || '').trim();
+  if(!v) return null;
+  const idx = characterIndex(), low = v.toLowerCase();
+  const findChar = s => [...idx.chars.keys()].find(k => k.toLowerCase() === s);
+  const findForm = s => [...idx.forms.keys()].find(k => k.toLowerCase() === s || k.toLowerCase() === expandShorthand(s));
+  const parts = low.split(' · ');
+  if(parts.length === 2){
+    const c = findChar(parts[0]), f = findForm(parts[1]);
+    if(c && f) return {char: c, form: f};
+  }
+  const c = findChar(low); if(c) return {char: c};
+  const f = findForm(low); if(f) return {form: f};
+  return {text: expandShorthand(v), raw: low};
+}
+function figureMatchesCharQuery(d, pq){
+  if(!pq) return true;
+  const idx = characterIndex();
+  if(pq.char && !idx.chars.get(pq.char).has(d.id)) return false;
+  if(pq.form && !idx.forms.get(pq.form).has(d.id)) return false;
+  if(pq.text != null) return characterMatches(d.character, pq.text) || characterMatches(d.character, pq.raw);
+  return true;
+}
+
 // ── Filter & Sort ──────────────────────────────────────────────────────
 function getFiltered(){
   const q = document.getElementById('search-input').value.trim().toLowerCase();
   const cq = document.getElementById('character-input').value.trim().toLowerCase();
+  const cpq = parseCharQuery(cq);
+  const qx = expandShorthand(q);
   const yr = document.getElementById('filter-year').value;
   const st = document.getElementById('filter-set').value;
   const tp = document.getElementById('filter-type').value;
@@ -1691,7 +1868,7 @@ function getFiltered(){
       const inDisp = convertFromTo(usd, 'USD', displayCurrency);
       if(inDisp < minMs || inDisp > maxMs) return false;
     }
-    if(cq && !characterMatches(d.character, cq)) return false;
+    if(cpq && !figureMatchesCharQuery(d, cpq)) return false;
     // Generalised search — matches across set name, prize letter,
     // character, saga, anime, and year so the "Search anything…" placeholder
     // is accurate. d.prize is the full token ("Prize A" / "LOP" / "Collab
@@ -1702,7 +1879,7 @@ function getFiltered(){
         .filter(v => v != null && v !== '')
         .join(' ')
         .toLowerCase();
-      if(!hay.includes(q)) return false;
+      if(!hay.includes(q) && !hay.includes(qx)) return false;   // qx: SSJ3, UI … spelled out
     }
     return true;
   });
@@ -2414,6 +2591,138 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
   .forEach(id => document.getElementById(id).addEventListener('input', renderTable));
 ['filter-year','filter-set','filter-type','filter-saga','filter-anime']
   .forEach(id => document.getElementById(id).addEventListener('change', renderTable));
+// ── Character box: type or browse ──
+// A list opens under the Character capsule with only characters and forms
+// that have figures, with counts. Picking one filters straight away; free
+// text (and shorthand like SSJ3) still works if nothing is picked.
+(function(){
+  const input = document.getElementById('character-input');
+  if(!input) return;
+  const host = input.closest('.ctrl-group') || input.parentElement;
+  input.setAttribute('autocomplete', 'off');
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-controls', 'char-suggest');
+  input.placeholder = 'Type or pick a character…';
+  const box = document.createElement('div');
+  box.id = 'char-suggest';
+  box.setAttribute('role', 'listbox');
+  box.hidden = true;
+  host.classList.add('has-char-suggest');
+  host.appendChild(box);
+  let items = [], active = -1;
+  const esc2 = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const mark = (name, q) => {
+    const i = q ? name.toLowerCase().indexOf(q) : -1;
+    return i < 0 ? esc2(name) : esc2(name.slice(0, i)) + '<mark>' + esc2(name.slice(i, i + q.length)) + '</mark>' + esc2(name.slice(i + q.length));
+  };
+  const shortOf = name => (FORM_DEFS.find(f => f[0] === name) || [])[1] || '';
+  function opt(value, label, n, tag){
+    items.push(value);
+    return '<div class="cs-opt" role="option" id="cs-' + (items.length - 1) + '" data-i="' + (items.length - 1) + '">'
+      + '<span class="cs-name">' + label + (tag ? ' <span class="cs-tag">· ' + esc2(tag) + '</span>' : '') + '</span>'
+      + (n != null ? '<span class="cs-n">' + n + '</span>' : '') + '</div>';
+  }
+  function render(){
+    const idx = characterIndex();
+    const raw = input.value.trim(), q = raw.toLowerCase(), qx = expandShorthand(raw);
+    items = []; active = -1;
+    let h = '';
+    if(raw) h += opt('', '✕ Clear character', null, '');
+    const charList = [...idx.chars.entries()].map(([k, v]) => [k, v.size]);
+    const formList = [...idx.forms.entries()].map(([k, v]) => [k, v.size]);
+    const picked = parseCharQuery(raw);
+    if(!q || (picked && (picked.char || picked.form) && raw === (picked.char && picked.form ? picked.char + ' · ' + picked.form : (picked.char || picked.form)))){
+      // empty box, or showing what is already picked: browse everything
+      h += '<div class="cs-sec">All characters · A–Z</div>';
+      charList.slice().sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true})).forEach(([k, n]) => { h += opt(k, esc2(k), n); });
+      h += '<div class="cs-sec">Forms</div>';
+      formList.forEach(([k, n]) => { h += opt(k, esc2(k), n, shortOf(k)); });
+    } else {
+      // a form typed in full or as shorthand ("ssj3"): that form, then who has it
+      const form = formList.find(([k]) => k.toLowerCase() === qx || (shortOf(k) && shortOf(k).toLowerCase() === q));
+      if(form){
+        h += '<div class="cs-hint">Showing <b>' + esc2(form[0]) + '</b>' + (shortOf(form[0]) ? ' (' + esc2(shortOf(form[0])) + ')' : '') + '</div>';
+        h += '<div class="cs-sec">Form</div>' + opt(form[0], esc2(form[0]), form[1], 'any character');
+        const ids = idx.forms.get(form[0]);
+        const who = charList.map(([k]) => [k, [...idx.chars.get(k)].filter(id => ids.has(id)).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+        if(who.length){
+          h += '<div class="cs-sec">Characters in this form</div>';
+          who.forEach(([k, n]) => { h += opt(k + ' · ' + form[0], esc2(k), n, shortOf(form[0]) || form[0]); });
+        }
+      } else {
+        // "goku ssj3": a character plus a form
+        const combo = formList.map(([k]) => k).filter(k => qx.includes(k.toLowerCase())).sort((a, b) => b.length - a.length)[0];
+        if(combo){
+          const rest = qx.replace(combo.toLowerCase(), '').trim();
+          const ch = rest && charList.map(([k]) => k).find(k => k.toLowerCase().startsWith(rest));
+          if(ch){
+            const n = [...idx.chars.get(ch)].filter(id => idx.forms.get(combo).has(id)).length;
+            if(n) h += '<div class="cs-sec">Best match</div>' + opt(ch + ' · ' + combo, esc2(ch), n, combo);
+          }
+        }
+        const starts = charList.filter(([k]) => k.toLowerCase().startsWith(q)).sort((a, b) => b[1] - a[1]);
+        const inside = charList.filter(([k]) => !k.toLowerCase().startsWith(q) && k.toLowerCase().includes(q)).sort((a, b) => b[1] - a[1]);
+        const fms = formList.filter(([k]) => k.toLowerCase().includes(qx) || (shortOf(k) && shortOf(k).toLowerCase().startsWith(q)));
+        if(starts.length || inside.length){
+          h += '<div class="cs-sec">Characters</div>';
+          starts.concat(inside).forEach(([k, n]) => { h += opt(k, mark(k, q), n); });
+        }
+        if(fms.length){
+          h += '<div class="cs-sec">Forms</div>';
+          fms.forEach(([k, n]) => { h += opt(k, mark(k, qx), n, shortOf(k)); });
+        }
+        if(!starts.length && !inside.length && !fms.length && !combo){
+          const n = DATA.filter(d => figureMatchesCharQuery(d, parseCharQuery(raw))).length;
+          h += '<div class="cs-none">' + (n ? n + ' figure' + (n === 1 ? '' : 's') + ' have "' + esc2(raw) + '" in their name' : 'No figures match "' + esc2(raw) + '"') + '</div>';
+        }
+      }
+    }
+    h += '<div class="cs-foot">Shorthand works: SSJ, SSJ2, SSJ3, SSJ4, SSG, SSB, UI, LSSJ</div>';
+    box.innerHTML = h;
+    box.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    place();
+  }
+  function place(){
+    box.style.left = '0px';
+    const r = box.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    if(r.right > vw - 8) box.style.left = Math.min(0, vw - 8 - r.right) + 'px';
+  }
+  function close(){ box.hidden = true; input.setAttribute('aria-expanded', 'false'); active = -1; input.removeAttribute('aria-activedescendant'); }
+  function choose(i){
+    const v = items[i];
+    if(v == null) return;
+    input.value = v;
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    close();
+    if(v === '') input.focus(); else input.blur();
+  }
+  function highlight(i){
+    const opts = box.querySelectorAll('.cs-opt');
+    if(!opts.length) return;
+    active = (i + opts.length) % opts.length;
+    opts.forEach((o, k) => o.classList.toggle('on', k === active));
+    opts[active].scrollIntoView({block: 'nearest'});
+    input.setAttribute('aria-activedescendant', opts[active].id);
+  }
+  input.addEventListener('focus', render);
+  input.addEventListener('click', () => { if(box.hidden) render(); });
+  input.addEventListener('input', e => { if(e.isTrusted) render(); });
+  input.addEventListener('keydown', e => {
+    if(e.key === 'ArrowDown'){ e.preventDefault(); if(box.hidden) render(); highlight(active + 1); }
+    else if(e.key === 'ArrowUp'){ e.preventDefault(); highlight(active - 1); }
+    else if(e.key === 'Enter'){ if(!box.hidden && active >= 0){ e.preventDefault(); choose(+box.querySelectorAll('.cs-opt')[active].dataset.i); } else close(); }
+    else if(e.key === 'Escape'){ close(); }
+  });
+  box.addEventListener('mousedown', e => e.preventDefault());   // keep focus in the box while picking
+  box.addEventListener('click', e => { const o = e.target.closest('.cs-opt'); if(o) choose(+o.dataset.i); });
+  document.addEventListener('pointerdown', e => { if(!box.hidden && !host.contains(e.target)) close(); });
+  input.addEventListener('blur', () => setTimeout(() => { if(document.activeElement !== input) close(); }, 150));
+  window.addEventListener('resize', () => { if(!box.hidden) place(); });
+})();
+
 
 document.getElementById('lop-toggle').addEventListener('click',function(){
   lopOnly=!lopOnly;
@@ -3101,8 +3410,9 @@ function _bannerSubject(){
   const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
   const st = val('filter-set'), cq = val('character-input').trim(), sg = val('filter-saga'), an = val('filter-anime');
   if(st){ const rows = DATA.filter(d => d.set === st); if(rows.length) return {kind: 'set', key: 'set:' + st, title: st, rows}; }
-  if(cq.length >= 3){
-    const q = cq.toLowerCase(), rows = DATA.filter(d => characterMatches(d.character, q));
+  const cpq = parseCharQuery(cq);
+  if(cpq && (cpq.char || cpq.form || cq.length >= 3)){
+    const q = cq.toLowerCase(), rows = DATA.filter(d => figureMatchesCharQuery(d, cpq));
     if(rows.length) return {kind: 'char', key: 'char:' + q, title: cq, rows, q};
   }
   if(sg && SAGA_ART[sg] && SAGA_ART[sg].length){ const rows = DATA.filter(d => d.saga === sg); if(rows.length) return {kind: 'saga', key: sg, title: sg, rows}; }
