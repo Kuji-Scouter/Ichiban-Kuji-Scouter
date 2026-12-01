@@ -58,6 +58,8 @@
 const MONTH_IDX = {January:0,February:1,March:2,April:3,May:4,June:5,July:6,August:7,September:8,October:9,November:10,December:11};
 // A figure whose set has not come out yet has no sales to show; say so plainly
 // instead of an empty price with an "average" caption.
+// The Last One Prize mark: the same red "LAST ONE" badge as the LOP filter button.
+const LOP_BADGE_HTML = '<img class="lop-badge" src="img/opt/last-one-128.webp" alt="LOP" title="Last One Prize" width="28" height="28">';
 const MON_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function isUnreleased(d){
   if(!d || !d.year) return false;
@@ -2050,7 +2052,7 @@ function buildFigureCard(d, hideSet){
     <div class="fc-body">
       ${setRow}
       <div class="fc-character">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.character)}${lineTagHtml(d)}</div>
-      <div class="fc-prize ${d.isLOP?'lop':''}">${esc(d.prize)} · ${esc(d.saga||'? Saga')}</div>
+      <div class="fc-prize ${d.isLOP?'lop':''}">${d.isLOP ? LOP_BADGE_HTML : esc(d.prize)} · ${esc(d.saga||'? Saga')}</div>
       <div class="fc-grid">
         <div><div class="k">MSRP</div><div class="v">${msrpDisp}</div></div>
         <div><div class="k">Year</div><div class="v">${d.year}</div></div>
@@ -2305,7 +2307,7 @@ function renderTable(){
       <td class="col-set">${sortCol === null ? '' : setLinkedHtml + ' <span style="color:#444;font-size:10px">(' + esc(dateStr) + ')</span>'}${typeTag}
         <div class="col-meta-line">${sagaTag}${animeTag}</div>
       </td>
-      <td class="col-prize"><span class="${prizeClass}">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.prize)}</span></td>
+      <td class="col-prize"><span class="${prizeClass}">${d.isGrail?GRAIL_MARK_HTML:''}${d.isLOP ? LOP_BADGE_HTML : esc(d.prize)}</span></td>
       <td class="col-char">${esc(d.character)}${lineTagHtml(d)}</td>
       <td class="col-mfc"><a class="${mfcClass}" href="${mfcHref}" target="_blank" rel="noopener">${mfcLabel}</a></td>
       <td class="col-year">${d.year}</td>
