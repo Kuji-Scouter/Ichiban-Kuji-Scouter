@@ -4855,3 +4855,12 @@ tr.set-header .sh-row .set-collapse-btn:hover,
 @media(min-width:701px){
   #controls #more-filters-toggle.in-grid{grid-area:2/6;justify-self:end;align-self:end;margin:0 -25px 5px 0}
 }
+
+/* Set headings, 2026-11-30 (Cole): the whole-banner card moves to the LEFT of
+   the set name on desktop, lined up with the figure pictures below it; the fold
+   arrow goes back to the right edge, centred. Phones keep the card bottom-right. */
+@media(min-width:961px){
+  tr.set-header td{padding-left:14px}
+  tr.set-header .sh-row .sh-card{order:-1;margin-left:0;margin-right:6px}
+  tr.set-header .sh-row .set-collapse-btn{top:50%;right:18px;transform:translateY(-50%)}
+}
