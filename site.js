@@ -2106,6 +2106,33 @@ function loadSetStrips(root){
   if(!_stripIO) _stripIO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ show(e.target); _stripIO.unobserve(e.target); } }), {rootMargin: '600px 0px'});
   els.forEach(el => _stripIO.observe(el));
 }
+// Scroll window: while a set heading crosses the screen, its banner slides
+// through it from top to bottom, so the whole picture passes by in a
+// heading that keeps its normal height. Only headings on screen are moved.
+// Visitors who ask for less motion keep the still band (SET_STRIP_FOCUS).
+const _panOn = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const _panVisible = new Set();
+let _panIO = null, _panRaf = 0;
+function _panTick(){
+  _panRaf = 0;
+  const vh = window.innerHeight || document.documentElement.clientHeight;
+  _panVisible.forEach(el => {
+    if(!el.isConnected){ _panVisible.delete(el); return; }
+    const r = el.getBoundingClientRect();
+    const k = Math.min(1, Math.max(0, 1 - (r.top + r.height) / (vh + r.height)));
+    el.style.setProperty('--strip-y', (k * 100).toFixed(1) + '%');
+  });
+}
+function _panSchedule(){ if(!_panRaf) _panRaf = requestAnimationFrame(_panTick); }
+function watchStripPan(root){
+  if(!_panOn || !('IntersectionObserver' in window)) return;
+  if(!_panIO){
+    _panIO = new IntersectionObserver(es => { es.forEach(e => { if(e.isIntersecting) _panVisible.add(e.target); else _panVisible.delete(e.target); }); _panSchedule(); });
+    window.addEventListener('scroll', _panSchedule, {passive: true});
+    window.addEventListener('resize', _panSchedule);
+  }
+  (root || document).querySelectorAll('[data-strip]').forEach(el => _panIO.observe(el));
+}
 function renderTable(){
   // Grouped under set headings, rows don't repeat the set: the column shows saga and series.
   const setTh = document.querySelector('#main-table thead th:nth-child(2)');
@@ -2397,6 +2424,7 @@ function renderTable(){
 
   tbody.innerHTML = rows.join('');
   loadSetStrips(tbody);
+  watchStripPan(tbody);
 
   // ── 1.2 Mobile card list — same data, stacked card layout ─────────
   // Renders all rows from `filtered` (ignoring set-header grouping; the
@@ -2464,6 +2492,7 @@ function renderMobileCards(filtered){
   }).join('');
   list.innerHTML = html;
   loadSetStrips(list);
+  watchStripPan(list);
   bindCardActions(list);
 }
 
