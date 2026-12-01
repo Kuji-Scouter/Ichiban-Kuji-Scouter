@@ -171,7 +171,7 @@
 })();
 </script>
 
-<link rel="stylesheet" href="site.css?v=2026-12-01d"/>
+<link rel="stylesheet" href="site.css?v=2026-12-01e"/>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e375de55ee6e424fbefd021fc57412a9"}'></script>
 </head>
 <body>
@@ -417,13 +417,15 @@
     <label class="ctrl-label" for="search-input">Search</label>
     <input type="text" id="search-input" placeholder="Search anything…"/>
   </div>
-  <!-- Phones only: there are no column headings to click, so sorting gets its own capsule. -->
+  <!-- Sort: under Search on phones (no column headings there); on desktop it sits at the
+       end of the second filter row and follows the column headings. -->
   <div class="ctrl-group ctrl-year ctrl-sort">
     <label class="ctrl-label" for="sort-select">Sort</label>
     <select id="sort-select">
       <option value="">Newest first</option>
-      <option value="price|desc">Price: high to low</option>
-      <option value="price|asc">Price: low to high</option>
+      <option value="price|desc">Highest price</option>
+      <option value="price|asc">Lowest price</option>
+      <option value="_col" hidden>By column</option>
     </select>
   </div>
   <!-- Mobile-only "Filters ▾" toggle. On desktop this is forced display:none.
@@ -777,9 +779,9 @@
 
 <!-- RAW_SETS dataset (extracted from index.html). Loaded before the main
      script so window.RAW_SETS is defined by the time the app runs. -->
-<script src="data/raw-sets.js?v=2026-12-01d"></script>
+<script src="data/raw-sets.js?v=2026-12-01e"></script>
 
-<script src="site.js?v=2026-12-01d"></script>
+<script src="site.js?v=2026-12-01e"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

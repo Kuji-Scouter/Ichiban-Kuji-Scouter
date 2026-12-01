@@ -1033,3 +1033,4 @@ small banners in `img/sets/` are unchanged.
     list), and the Filters panel shows two filters per row with nothing past the
     right edge.
 - **Capsule colours** (2026-11-30): Grail is now green, Wishlist orange and Collection cyan (Cole's picks). Before, all three were near-identical orange.
+- **Sort on desktop too** (2026-11-30): the Sort capsule (indigo, `#sort-select`, styled list like the other capsules) also sits at the end of the second filter row on desktop, the size of one Wishlist capsule and lined up under it. Options: Newest first, Highest price, Lowest price; it shows "By column" while a column heading sorts the table.

@@ -1861,7 +1861,7 @@ function getSortedGrouped(filtered){
 // unit with their children riding along. The set name is still visible
 // per-row via the existing "Ichiban Kuji Set" column, so the user keeps
 // the set context even though the visual grouping is gone.
-// "price" (the phone Sort capsule) uses the Mercari price, or eBay when a
+// "price" (the Sort capsule) uses the Mercari price, or eBay when a
 // figure has no Mercari sales, both in USD.
 function _sortVal(d){
   if(sortCol === 'price') return d.mercari != null ? yenToUsd(d.mercari) : (d.ebay != null ? +d.ebay : null);
@@ -2013,7 +2013,7 @@ function figureCountText(n, sets){
     : `Showing ${n} figure${n!==1?'s':''} across ${sets} set${sets!==1?'s':''}`;
 }
 function sortLabel(){
-  if(sortCol === 'price') return sortDir === 'desc' ? 'price high to low' : 'price low to high';
+  if(sortCol === 'price') return sortDir === 'desc' ? 'highest price first' : 'lowest price first';
   return 'sorted by ' + sortCol + ' (' + sortDir + ')';
 }
 function renderTable(){
@@ -2311,7 +2311,8 @@ function renderTable(){
   renderMobileCards(filtered);
   updateClearLink();
   const sortSel = document.getElementById('sort-select');
-  if(sortSel){ const v = sortCol ? sortCol + '|' + sortDir : ''; sortSel.value = [...sortSel.options].some(o => o.value === v) ? v : ''; }
+  // keep the Sort capsule in step with the column headings ("By column" when a heading sorts)
+  if(sortSel){ const v = sortCol ? sortCol + '|' + sortDir : ''; sortSel.value = [...sortSel.options].some(o => o.value === v && !o.hidden) ? v : '_col'; }
 
   // Lightbox listeners
   tbody.querySelectorAll('.thumb-box').forEach(el=>{
@@ -2606,6 +2607,7 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
  
 // ── Phone Sort capsule ─────────────────────────────────────────────────
 document.getElementById('sort-select').addEventListener('change', e => {
+  if(e.target.value === '_col') return;
   const [col, dir] = (e.target.value || '').split('|');
   sortCol = col || null; sortDir = dir || 'asc';
   document.querySelectorAll('thead th.sortable').forEach(t => t.classList.remove('sort-asc','sort-desc'));
@@ -2829,7 +2831,7 @@ document.getElementById('sort-select').addEventListener('change', e => {
 // Kuji set with its banner. The <select> underneath still holds the value, so
 // shared links, Reset and keyboard use work as before.
 (function(){
-  const IDS = ['filter-year', 'filter-set', 'filter-saga', 'filter-anime', 'filter-type', 'currency-select'];
+  const IDS = ['filter-year', 'filter-set', 'filter-saga', 'filter-anime', 'filter-type', 'currency-select', 'sort-select'];
   const SERIES_SHORT = {'Dragon Ball': 'DB', 'Dragon Ball Z': 'DBZ', 'Dragon Ball Super': 'DBS', 'Dragon Ball GT': 'GT',
     'Dragon Ball Daima': 'Daima', 'Super Dragon Ball Heroes': 'SDBH', 'Dragon Ball Legends': 'Legends'};
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -2857,6 +2859,7 @@ document.getElementById('sort-select').addEventListener('change', e => {
         .map(([g, items]) => ({title: g === 'Films' ? 'Films (Z and Super)' : g, short: SERIES_SHORT[g] && !g.includes(SERIES_SHORT[g]) ? SERIES_SHORT[g] : '', items}));
     },
     'currency-select': sel => [{title: 'Show prices in', items: [...sel.options].map(o => ({v: o.value, label: o.textContent, n: null}))}],
+    'sort-select': sel => [{items: [...sel.options].filter(o => !o.hidden).map(o => ({v: o.value, label: o.textContent, n: null}))}],
     'filter-set': () => {
       const byYear = new Map();
       RAW_SETS.forEach(s => {

@@ -4808,12 +4808,12 @@ tr.set-header .sh-row .set-collapse-btn:hover,
    Row 1: Search, Character, Kuji Set, Anime, LOP/Grail, Wishlist/Collection.
    Row 2 (folded behind "More filters"): Year, Saga, Set Type, Price.
    Pairs sit closer together than separate filters. */
-.ctrl-sort{--capsule-color:#94a3b8}
+.ctrl-sort{--capsule-color:#6366f1}   /* indigo */
 #clear-filters{margin:0 auto 0 12px;background:none;border:1px solid rgba(255,255,255,.25);color:#e6e6ee;border-radius:999px;padding:2px 10px;font:800 12px 'Nunito',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 #clear-filters:hover{border-color:var(--orange);color:#fff}
 #clear-filters[hidden]{display:none}
 @media(min-width:701px){
-  #controls .ctrl-sort,#controls .row-break{display:none}
+  #controls .row-break{display:none}
   #controls{display:grid;grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr)) minmax(0,1.45fr) minmax(0,1.9fr);column-gap:40px;row-gap:14px;
     padding-right:calc(clamp(12px,1.2vw,28px) + 25px);align-items:end}
   #controls .ctrl-group{flex:none;width:auto;min-width:0}
@@ -4827,6 +4827,8 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   #controls .ctrl-saga{grid-area:2/2}
   #controls .ctrl-set-type{grid-area:2/3}
   #controls .range-group{grid-area:2/4/3/6}
+  /* Sort: end of row 2, the size of one Wishlist capsule, lined up under it */
+  #controls .ctrl-sort{grid-area:2/6;justify-self:start;width:calc(50% - 16px)}
   #controls .prize-filter-buttons,#controls .view-tab-buttons{gap:32px}
   #controls .range-group .price-range{gap:32px}
   /* a little more room for the longest labels */
