@@ -3941,9 +3941,9 @@ window.addEventListener('resize', () => {
     {min: 250,   name: 'Turtle School Student',         img: 'img/rank-hd-2-turtle-school.jpg'},
     {min: 750,   name: 'Z Fighter',                     img: 'img/rank-hd-3-z-fighter.jpg'},
     {min: 1500,  name: 'Saiyan Elite',                  img: 'img/rank-hd-4-saiyan-elite.jpg'},
-    {min: 3000,  name: 'Super Saiyan',                  img: 'img/rank-hd-5-super-saiyan.jpg'},
+    {min: 3000,  name: 'Super Saiyan',                  img: 'img/rank-hd-5b-super-saiyan.jpg'},
     {min: 5000,  name: 'Super Saiyan 2',                img: 'img/rank-hd-6-super-saiyan-2.jpg'},
-    {min: 9001,  name: 'Super Saiyan 3 (over 9000!)',   img: 'img/rank-hd-7-super-saiyan-3.jpg'},
+    {min: 9001,  name: 'Super Saiyan 3 (over 9000!)',   img: 'img/rank-hd-7b-super-saiyan-3.jpg'},
     {min: 15000, name: 'Super Saiyan God',              img: 'img/rank-hd-8b-super-saiyan-god.jpg'},
     {min: 30000, name: 'Ultra Instinct',                img: 'img/rank-hd-9-ultra-instinct.jpg'},
   ];
