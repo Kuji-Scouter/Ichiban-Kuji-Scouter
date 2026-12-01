@@ -3581,19 +3581,9 @@ tr.set-header td.strip-on,.card-set-header.strip-on{
   background-position:0 0,0 0,right var(--strip-y,25%);
   background-repeat:no-repeat;
 }
-tr.set-header td.strip-on{height:118px}
-/* text stacks on the dark left side: name / type, date / buttons */
-tr.set-header td.strip-on{vertical-align:middle;padding-top:12px;padding-bottom:12px}
-tr.set-header td.strip-on .sh-name{font-size:clamp(22px,2.2vw,31px)}
-tr.set-header td.strip-on .sh-name{display:block;margin-bottom:6px}
-tr.set-header td.strip-on .set-badge{margin-left:0}
-tr.set-header td.strip-on .sh-meta{display:inline;margin-left:8px;margin-top:0}
-tr.set-header td.strip-on .set-balls-slot{display:block;margin:6px 0 0}
-tr.set-header td.strip-on .set-own-slot{margin-left:0;margin-top:8px}
-tr.set-header td.strip-on .sh-details{margin-top:8px}
 tr.set-header.is-soon td.strip-on,.card-set-header.is-soon.strip-on{filter:saturate(.75)}
 @media(max-width:700px){
-  .card-set-header.strip-on{min-height:108px;background-size:100% 100%,100% 100%,82% auto}
+  .card-set-header.strip-on{background-size:100% 100%,100% 100%,82% auto}
 }
 tr.set-header .sh-name,.card-set-header h3{text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
 tr.set-header .sh-meta,.card-set-header .csh-meta{text-shadow:0 1px 2px #000}

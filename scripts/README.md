@@ -971,8 +971,8 @@ small banners in `img/sets/` are unchanged.
   Bandai writes it: "Last One Prize" (ラストワン賞), in the same plain style as
   "Prize A" (`prizeName()`; the data keeps the code "LOP", and the LOP filter
   button keeps its badge).
-- **"Cinematic" set headings (Cole's pick, round 2):** headings are 118px tall
-  on desktop; the banner fills the right three quarters and fades in from the
-  left and the bottom; name, then type/date, then buttons stack on the dark
-  left side. `SET_STRIP_FOCUS` was recalculated for this size from the same
-  per-banner face bands.
+- **Set headings keep their original height** (81px on a wide desktop, about
+  93px on phones; Cole: "We need to keep the original size"). The banner fills
+  the right three quarters of the row and fades in from the left and the
+  bottom; the text stays on one line as before. `SET_STRIP_FOCUS` is set for
+  this size from the per-banner face bands.
