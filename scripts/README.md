@@ -925,3 +925,20 @@ no price ever changes on hover. Skipped for visitors who ask for less motion.
 - **Figures with no price** no longer show "$ —" with a "Last 3-mo avg"
   caption: unreleased sets say "Out Mar 2027", released figures with nothing
   found say "No sales yet" (`noPriceNoteHtml`), in the table and on phone cards.
+
+## Sleeker table and Compare (2026-11-30, later)
+
+- **Prices never count up or climb.** Every price shows its real number at
+  once (the scouter reading was removed at Cole's request: "Just have all
+  prices always at the fixed/locked position of their actual price"). Count-ups
+  remain only for non-price numbers (site stats, power level).
+- **Sets not out yet start folded** under their heading with a "Coming soon"
+  tag (`isUnreleased`), so the first rows visitors see have prices.
+- **Rows don't repeat the set name** under the set's own heading; the column
+  is titled "Saga" in that view. When sorted by a column (rows from many sets
+  mixed), the set name comes back and the column is "Ichiban Kuji Set".
+- **Compare** opens straight to the comparison (the full-screen VS splash was
+  removed), shows only the figures being compared (no empty fourth column; the
+  "Add a figure" box at the top adds more), with pictures capped at 240px.
+  The old face-off picture behind the empty slot (`img/empty-compare-faceoff.jpg`)
+  is no longer used but kept.

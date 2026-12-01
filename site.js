@@ -1426,52 +1426,6 @@ function updatedNoteHtml(iso){
 // moves, the rest stays put. Calling it again with the same text does
 // nothing, so re-renders never restart the count; a new value counts on
 // from whatever is showing. Reduced-motion visitors get the value at once.
-// ── Scouter reading ──
-// Like a scouter in the anime: the number climbs up in green to the price and
-// locks in, with "SCANNING" then "LOCKED" on the line under it. Used once per
-// visit where a price first appears (Top 3, Top 10, a figure's pop-up). It
-// never runs on hover, so a price never seems to move once it is shown.
-const _readOnce = new Set();
-function readOnce(key){ if(_readOnce.has(key)) return false; _readOnce.add(key); return true; }
-function scouterReading(el, text, labelEl){
-  if(!el) return;
-  text = String(text);
-  el.dataset.countFinal = text;
-  const m = text.match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
-  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!m || still || document.hidden){ if(!el._scanRaf) el.textContent = text; else el._scan.text = text; return; }
-  const to = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, grouped = m[2].indexOf(',') !== -1;
-  el._scan = {to, pre: m[1], post: m[3], text, dec, grouped};
-  if(el._scanRaf) return;                        // already climbing: it carries on to the new number
-  const fmt = (v, s) => s.grouped ? v.toLocaleString('en-US', {minimumFractionDigits: s.dec, maximumFractionDigits: s.dec}) : v.toFixed(s.dec);
-  el.classList.remove('is-locked'); el.classList.add('is-reading');
-  el.textContent = el._scan.pre + '0' + el._scan.post;   // start from zero, never from the price
-  if(labelEl){
-    if(!labelEl.classList.contains('scan-label')) labelEl.dataset.restore = labelEl.textContent;
-    labelEl.classList.add('scan-label'); labelEl.classList.remove('scan-locked');
-    labelEl.textContent = '▲ SCANNING';
-  }
-  const t0 = performance.now(), dur = 1300;
-  const step = now => {
-    const sc = el._scan, k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
-    if(k < 1){
-      const v = sc.to * e / (1 + Math.random() * 0.06);   // climbs in uneven jumps, like the anime readout
-      el.textContent = sc.pre + fmt(Math.max(0, v), sc) + sc.post;
-      el._scanRaf = requestAnimationFrame(step);
-      return;
-    }
-    el._scanRaf = 0;
-    el.textContent = sc.text;
-    el._countShown = sc.to;
-    el.classList.remove('is-reading'); el.classList.add('is-locked');
-    if(labelEl){ labelEl.textContent = '▶ LOCKED'; labelEl.classList.add('scan-locked'); }
-    setTimeout(() => {
-      el.classList.remove('is-locked');
-      if(labelEl){ labelEl.classList.remove('scan-label', 'scan-locked'); labelEl.textContent = labelEl.dataset.restore || ''; }
-    }, 1500);
-  };
-  el._scanRaf = requestAnimationFrame(step);
-}
 function countUpText(el, text, ms){
   if(!el) return;
   text = String(text);
@@ -1536,9 +1490,9 @@ function renderTop3Tiles(ranked){
     const where = x.source === 'ebay' ? 'eBay' : 'Mercari JP, converted';
     const basis = st ? where + ' · ' + st.n + ' new sale' + (st.n === 1 ? '' : 's') + (st.low ? ' · low confidence' : '') : where + ' · older average';
     const priceEl = tile.querySelector('.top3-price'), basisEl = tile.querySelector('.top3-basis');
-    if(basisEl.classList.contains('scan-label')) basisEl.dataset.restore = basis; else basisEl.textContent = basis;
-    if(priceEl._scanRaf || readOnce('top3:' + d.id)) scouterReading(priceEl, display, basisEl);
-    else countUpText(priceEl, display);
+    basisEl.textContent = basis;
+    priceEl.textContent = display;            // prices always show their real number, no count-up
+    priceEl.dataset.countFinal = display;
     tile.setAttribute('aria-label', 'Number ' + (i + 1) + ' most valuable: ' + d.character + ', ' + display + '. Open details');
   });
 }
@@ -1645,12 +1599,6 @@ document.getElementById('top10-list').addEventListener('click', e => {
 });
 document.getElementById('top10-toggle').addEventListener('click',function(){
   const opened = this.classList.toggle('open');
-  if(opened && readOnce('top10')){
-    document.querySelectorAll('#top10-list .t10-card').forEach((c, i) => {
-      const p = c.querySelector('.t10-price');
-      if(p) setTimeout(() => scouterReading(p, p.textContent, c.querySelector('.t10-basis')), 120 + i * 90);
-    });
-  }
   document.getElementById('top10-body').classList.toggle('visible');
   this.setAttribute('aria-expanded', opened);
 });
@@ -2139,6 +2087,9 @@ function buildFigureCard(d, hideSet){
 
 // ── Render Table ───────────────────────────────────────────────────────
 function renderTable(){
+  // Grouped under set headings, rows don't repeat the set: the column shows saga and series.
+  const setTh = document.querySelector('#main-table thead th:nth-child(2)');
+  if(setTh) setTh.textContent = sortCol === null ? 'Saga' : 'Ichiban Kuji Set';
   const filtered = getFiltered();
   renderSagaCard();
   updateScouterBtnPower();
@@ -2336,7 +2287,7 @@ function renderTable(){
 
     return `<tr class="data-row ${lopClass} ${grailClass}" data-id="${d.id}">
       <td class="col-thumb">${thumbHtml}</td>
-      <td class="col-set">${setLinkedHtml} <span style="color:#444;font-size:10px">(${esc(dateStr)})</span>${typeTag}
+      <td class="col-set">${sortCol === null ? '' : setLinkedHtml + ' <span style="color:#444;font-size:10px">(' + esc(dateStr) + ')</span>'}${typeTag}
         <div class="col-meta-line">${sagaTag}${animeTag}</div>
       </td>
       <td class="col-prize"><span class="${prizeClass}">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.prize)}</span></td>
@@ -2405,6 +2356,7 @@ function renderTable(){
       rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}"${sagaAttrHtml}${dataSetAttr}><td colspan="10">
         <a class="sh-name set-detail-link" href="#/sets/${setSlug}">${esc(sn)}</a>
         <span class="set-badge ${bd.cls}">${bd.label}</span>
+        ${isUnreleased(items[0]) ? '<span class="sh-soon">Coming soon</span>' : ''}
         <span class="sh-meta">${esc(dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
         <span class="set-balls-slot">${setBallsHtml(sn)}</span>
         <span class="set-own-slot">${ownAllBtnHtml(sn)}</span>
@@ -4941,7 +4893,7 @@ function cmpMarketHtml(d, market){
     note = st.n + ' new sale' + (st.n === 1 ? '' : 's') + range + ' · ' + span
          + (st.low ? ' <span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '');
   } else {
-    note = has ? 'Older average, not from confirmed new sales' : 'No sales data yet';
+    note = has ? 'Older average, not from confirmed new sales' : (isUnreleased(d) ? 'Out ' + MON_SHORT[d.monthIdx || 0] + ' ' + d.year : 'No sales yet');
   }
   const native = has && meta.cur !== displayCurrency ? ' <span style="opacity:.75">(' + esc(formatCurrency(+val, meta.cur)) + ')</span>' : '';
   return '<div class="cm-mkt">'
@@ -4981,7 +4933,9 @@ function renderCompareModal(){
   const grid = document.getElementById('cm-grid');
   if(!grid) return;
   const figs = compareList.map(k => DATA.find(x => x.key === k)).filter(Boolean);
-  const cols = Math.min(COMPARE_MAX, figs.length + (figs.length < COMPARE_MAX ? 1 : 0));
+  // Only the figures being compared get a column; the 'add' search box at the
+  // top adds more. A lone figure gets a small add slot beside it.
+  const cols = figs.length >= 2 ? figs.length : 2;
   grid.style.setProperty('--cm-cols', Math.max(2, cols));
   // Phones: figures sit side by side in a strip that swipes sideways; with
   // more than two columns the next one peeks in at the edge as the cue.
@@ -5011,7 +4965,7 @@ function renderCompareModal(){
       + '</div>'
       + '</div>';
   }).join('');
-  if(figs.length < COMPARE_MAX){
+  if(figs.length < 2){
     html += '<button type="button" class="cm-slot-empty" id="cm-slot-add"><b>+</b>Add a figure<span style="font-weight:600;font-size:11.5px">Search by character, set or prize</span></button>';
   }
   grid.innerHTML = html;
@@ -5165,8 +5119,7 @@ document.addEventListener('pointerdown', e => {
   const t = lockTargetFor(e.target);
   if(t) scouterLockOn(t.pic);
 }, {passive: true});
-// Figure pop-up: a bigger lock-on over the large picture, and (the first time
-// a figure is opened per visit) a scouter reading on its prices.
+// Figure pop-up: a bigger lock-on over the large picture. Prices never move.
 function lockLightbox(){
   if(!MOTION_OK()) return;
   const inner = document.getElementById('lightbox-inner'), img = document.getElementById('lightbox-img');
@@ -5177,38 +5130,12 @@ function lockLightbox(){
     const o = lockOverlay(true, true);
     o.style.cssText = 'inset:auto;left:' + img.offsetLeft + 'px;top:' + img.offsetTop + 'px;width:' + img.offsetWidth + 'px;height:' + img.offsetHeight + 'px;border-radius:6px';
     inner.appendChild(o);
-    const fid = document.getElementById('lightbox-stats').dataset.figId;
-    if(fid && readOnce('lb:' + fid)){
-      document.querySelectorAll('#lightbox-stats .lightbox-stat').forEach(t => {
-        const lab = t.querySelector('.ls-label'), v = t.querySelector('.ls-value');
-        if(v && lab && /msrp|mercari|ebay/i.test(lab.textContent)) scouterReading(v, v.textContent);   // prices only, not the height
-      });
-    }
     setTimeout(() => o.remove(), 1700);
   };
   if(img.complete && img.naturalWidth) setTimeout(run, 60);
   else img.addEventListener('load', run, {once: true});
 }
 // ── Versus screen (Compare) ─────────────────────────────────────────────
-function playVersus(){
-  const inner = document.querySelector('#compare-modal .cm-inner');
-  if(!inner || !MOTION_OK()) return;
-  const figs = compareList.map(k => DATA.find(x => x.key === k)).filter(Boolean);
-  if(figs.length < 2) return;
-  inner.querySelectorAll('.cm-vs').forEach(x => x.remove());
-  const vs = document.createElement('div');
-  vs.className = 'cm-vs' + (figs.length > 2 ? ' cm-vs-many' : '');   // 3-4 figures: VS sits above the pictures, not on the middle one
-  vs.setAttribute('aria-hidden', 'true');
-  vs.innerHTML = figs.map(d => {
-    const v = figureValueUsd(d), img = d.dbKujiImg || d.setImg || '';
-    const price = v.usd === null ? '—' : (v.source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(v.usd, 'USD', displayCurrency), displayCurrency);
-    return '<div class="cm-vs-side">' + (img ? '<img src="' + esc(img) + '" alt=""/>' : '')
-      + '<span class="cm-vs-tag">' + esc(d.character) + '<b>' + esc(price) + '</b></span></div>';
-  }).join('') + '<span class="cm-vs-word">VS</span>';
-  inner.appendChild(vs);
-  inner.classList.remove('vs-shake'); void inner.offsetWidth; inner.classList.add('vs-shake');
-  setTimeout(() => { vs.remove(); inner.classList.remove('vs-shake'); }, 2150);
-}
 function openCompareModal(){
   if(compareList.length < 1) return;
   const modal = document.getElementById('compare-modal');
@@ -5220,7 +5147,6 @@ function openCompareModal(){
   renderCompareSearch();
   modal.classList.add('open');
   modal.setAttribute('aria-hidden','false');
-  if(!wasOpen) playVersus();
 }
 // Compare window: search-and-add, remove, and "sales chart" buttons.
 (function wireCompareModal(){
@@ -5775,6 +5701,9 @@ RAW_SETS.forEach(s=>{
   SET_BY_SLUG[slug] = s.set;
   SLUG_BY_SET[s.set] = slug;
 });
+// Sets that are not out yet start folded under a "Coming soon" heading, so the
+// first rows people see have prices. A tap on the heading opens them.
+RAW_SETS.forEach(s => { const d = DATA.find(x => x.set === s.set); if(d && isUnreleased(d)) collapsedSets.add(s.set); });
 
 const KEY_BY_ID = {};
 DATA.forEach(d => { KEY_BY_ID[d.id] = d.key; });

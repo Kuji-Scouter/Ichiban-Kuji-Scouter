@@ -3567,6 +3567,10 @@ table{min-width:920px}
 .flist .fl-sub{display:block;font-size:11px;color:#a0a0b0;font-weight:600;margin-top:1px}
 .flist .cs-n{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:800;color:#111;background:var(--gold);border-radius:999px;padding:1px 8px}
 .flist .fl-pic img{width:64px;height:40px;object-fit:cover;border-radius:5px;flex:0 0 auto;border:1px solid #2a2a3a;background:#1a1a24}
+/* Compare: pictures stay a sensible size when only two figures share the width */
+.cm-col-thumb{max-width:240px;margin-left:auto;margin-right:auto}
+/* "Coming soon" tag on set headings for sets that are not out yet */
+.sh-soon{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid rgba(110,220,255,.55);color:#6edcff;font:800 10.5px 'Nunito',system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;vertical-align:middle}
 /* Compare on phones: side by side instead of one figure under the other.
    Two columns fill the window; a third or fourth swipes in from the right. */
 @media(max-width:700px){
@@ -3748,40 +3752,6 @@ table{min-width:920px}
 .lockon-big .lk-br{border-width:5px;width:14%;height:14%}
 .lockon-big .lk-ret{border-width:3px;width:60%;margin:-30% 0 0 -30%}
 .lockon-big .lk-line{height:6px}
-/* Scouter reading: green climbing digits, then locked in gold */
-.is-reading{color:#8dff9a !important;text-shadow:0 0 8px rgba(125,255,138,.75);font-variant-numeric:tabular-nums}
-.is-locked{animation:scanLock .6s ease-out}
-@keyframes scanLock{0%{text-shadow:0 0 14px rgba(255,215,0,.95)}100%{text-shadow:none}}
-.scan-label{color:#8dff9a !important;font-family:ui-monospace,Menlo,Consolas,monospace !important;letter-spacing:1.5px;font-weight:700}
-.scan-label:not(.scan-locked){animation:scanBlink .35s steps(2) infinite}
-.scan-label.scan-locked{color:var(--gold) !important}
-@keyframes scanBlink{50%{opacity:.35}}
-@media (prefers-reduced-motion: reduce){.is-locked,.scan-label{animation:none}}
-
-/* B. Versus screen when Compare opens with two or more figures */
-.cm-vs{position:absolute;inset:0;z-index:20;overflow:hidden;border-radius:8px;background:#07070d;display:flex;animation:vsOut .35s 1.75s ease-in forwards}
-.cm-vs-side{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;overflow:hidden;min-width:0;padding:min(20vh,150px) 6px 10px;margin:0 -4%;clip-path:polygon(14% 0,100% 0,86% 100%,0 100%)}
-.cm-vs-side:first-child{margin-left:0;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
-.cm-vs-side:nth-last-child(2){margin-right:0;clip-path:polygon(14% 0,100% 0,100% 100%,0 100%)}
-.cm-vs-side::before{content:"";position:absolute;inset:-25%;background:repeating-linear-gradient(100deg,transparent 0 16px,rgba(255,255,255,.10) 16px 19px);animation:vsLines .5s linear infinite}
-.cm-vs-side:nth-child(4n+1){background:linear-gradient(135deg,#0d2a6b,#12409e);animation:vsInL .45s cubic-bezier(.2,1.2,.3,1) both}
-.cm-vs-side:nth-child(4n+2){background:linear-gradient(135deg,#a8320a,#e0560f);animation:vsInR .45s .1s cubic-bezier(.2,1.2,.3,1) both}
-.cm-vs-side:nth-child(4n+3){background:linear-gradient(135deg,#0b5a2a,#12913f);animation:vsInL .45s .2s cubic-bezier(.2,1.2,.3,1) both}
-.cm-vs-side:nth-child(4n+4){background:linear-gradient(135deg,#4a1a7a,#7a2bbf);animation:vsInR .45s .3s cubic-bezier(.2,1.2,.3,1) both}
-.cm-vs-side img{position:relative;width:min(170px,70%);aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-.cm-vs-tag{position:relative;max-width:94%;text-align:center;font:800 13px 'Nunito', system-ui, sans-serif;color:#fff;background:rgba(0,0,0,.6);padding:5px 10px;border-radius:6px;overflow-wrap:anywhere}
-.cm-vs-tag b{display:block;font:400 22px 'Bebas Neue', system-ui, sans-serif;color:var(--gold);letter-spacing:.5px}
-.cm-vs-word{position:absolute;left:50%;top:min(34vh,250px);z-index:3;font:italic 400 clamp(64px,12vw,120px) 'Bebas Neue', Impact, sans-serif;color:#ffe14d;-webkit-text-stroke:3px #7a1500;text-shadow:0 0 30px rgba(255,200,0,.9);transform:translate(-50%,-50%) scale(0);animation:vsWord .5s .6s cubic-bezier(.2,1.8,.4,1) forwards}
-.cm-vs-many .cm-vs-word{top:min(9vh,70px);font-size:clamp(44px,7vw,76px)}
-.cm-inner.vs-shake{animation:vsShake .35s 1s}
-@keyframes vsLines{to{transform:translateX(-70px)}}
-@keyframes vsInL{from{transform:translateX(-110%)}to{transform:none}}
-@keyframes vsInR{from{transform:translateX(110%)}to{transform:none}}
-@keyframes vsWord{0%{transform:translate(-50%,-50%) scale(5) rotate(-12deg);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:1}}
-@keyframes vsShake{0%,100%{transform:none}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-5px,-3px)}80%{transform:translate(4px,3px)}}
-@keyframes vsOut{to{opacity:0;visibility:hidden}}
-@media(max-width:700px){.cm-vs-tag{font-size:11px}.cm-vs-tag b{font-size:17px}}
-
 /* C. Title intro: the dragon ball comes in big, spinning, and lands as
       the O of SCOUTER; the letters pop in once it has landed. Plays on
       the first page view of a visit (#hero.hero-intro, set by script). */
@@ -3827,8 +3797,6 @@ table{min-width:920px}
 
 /* Empty compare slot: the face-off still sits faintly behind the plus sign */
 .cm-slot-empty{position:relative;overflow:hidden;isolation:isolate}
-.cm-slot-empty::before{content:"";position:absolute;inset:0;z-index:-1;background:url('img/empty-compare-faceoff.jpg') center/cover no-repeat;opacity:.3;transition:opacity .2s}
-.cm-slot-empty:hover::before{opacity:.5}
 .cm-slot-empty b,.cm-slot-empty{text-shadow:0 1px 3px #000, 0 0 10px rgba(0,0,0,.9)}
 
 /* Shenron summon overlay. summonShenron() brings the frames in and moves
