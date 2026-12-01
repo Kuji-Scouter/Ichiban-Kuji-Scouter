@@ -24,7 +24,7 @@
   --cap-anime:     #a855f7;
   --cap-lop:       #FFD700;
   --cap-grail:     #84cc16;   /* green (2026-11-30: was red-orange, too close to Wishlist/Collection) */
-  --cap-wishlist:  #22d3ee;   /* cyan */
+  --cap-collection:#22d3ee;   /* cyan (Wishlist keeps the orange --cap-view) */
   --cap-view:      #FF6B00;
   --cap-reset:     #888888;
   --cap-currency:  #6edcff;
@@ -532,7 +532,7 @@ body.below-fold #corner-watermark{
 #lop-toggle     { --capsule-color: var(--cap-lop); }
 #grail-toggle   { --capsule-color: var(--cap-grail); }
 .view-tab       { --capsule-color: var(--cap-view); }
-.view-tab[data-view="watchlist"] { --capsule-color: var(--cap-wishlist); }
+.view-tab[data-view="collection"] { --capsule-color: var(--cap-collection); }
 #reset-btn      { --capsule-color: var(--cap-reset); }
 #toolbar        { --capsule-color: var(--cap-currency); }
 

@@ -1032,4 +1032,4 @@ small banners in `img/sets/` are unchanged.
     low→high; "price" = Mercari in USD, else eBay; sorted cards show as one flat
     list), and the Filters panel shows two filters per row with nothing past the
     right edge.
-- **Capsule colours** (2026-11-30): Grail is now green and Wishlist cyan (Cole swapped my proposal); Collection stays orange. Before, all three were near-identical orange.
+- **Capsule colours** (2026-11-30): Grail is now green, Wishlist orange and Collection cyan (Cole's picks). Before, all three were near-identical orange.
