@@ -1630,8 +1630,8 @@ function buildFigureCard(d, hideSet){
         <a href="${mercariUsaSearchUrl(d)}" target="_blank" rel="noopener">Mercari US ↗</a>
         <a href="${buyeeMercariUrl(d)}" target="_blank" rel="noopener">Buyee ↗</a>
         </span>
-        <button class="watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button" aria-pressed="${watchOn}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
-        <button class="own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button" aria-pressed="${ownOn}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
+        <button class="watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button" aria-pressed="${watchOn}"><img class="btn-icon" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
+        <button class="own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button" aria-pressed="${ownOn}"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
         ${ownershipExtrasHtml(d.id)}
         <button class="compare-btn ${isComparing(d.id)?'is-comparing':''}" data-fig-id="${d.id}" type="button" aria-pressed="${isComparing(d.id)}">${isComparing(d.id)?'✓ Comparing':'⚖ Compare'}</button>
       </div>
@@ -1660,7 +1660,7 @@ function renderTable(){
         <img src="${Math.random() < 0.5 ? 'img/empty-wishlist-shenron.jpg' : 'img/art-bulma-goku-drive.jpg'}" alt=""/>
         <div class="empty-state-text">
           <h2>Start your wishlist</h2>
-          <p>Tap the <img class="copy-icon" src="img/radar.png" alt="Wishlist"/> on any figure to track it here. Once you mark one, it'll show up so you can see what you're chasing at a glance.</p>
+          <p>Tap the <img class="copy-icon" src="img/opt/radar-128.webp" alt="Wishlist"/> on any figure to track it here. Once you mark one, it'll show up so you can see what you're chasing at a glance.</p>
         </div>
       </div>`;
     } else if(viewMode === 'collection' && collection.size === 0){
@@ -1668,7 +1668,7 @@ function renderTable(){
         <img src="${Math.random() < 0.5 ? 'img/empty-collection-capsules.jpg' : 'img/art-goku-gaming.jpg'}" alt=""/>
         <div class="empty-state-text">
           <h2>Start your collection</h2>
-          <p>Tap the <img class="copy-icon" src="img/dragonball.png" alt="Collection"/> on any figure in the table to mark it as owned. Your set-by-set progress shows up in the Collection Progress radar above.</p>
+          <p>Tap the <img class="copy-icon" src="img/opt/dragonball-128.webp" alt="Collection"/> on any figure in the table to mark it as owned. Your set-by-set progress shows up in the Collection Progress radar above.</p>
         </div>
       </div>`;
     } else {
@@ -1806,9 +1806,9 @@ function renderTable(){
     const cmpOn = isComparing(d.id);
     const actionsCell = `<td class="col-actions">
       <button class="fig-action-btn watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button"
-              aria-pressed="${watchOn}" title="${watchOn?'Remove from watchlist':'Add to watchlist'}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"></button>
+              aria-pressed="${watchOn}" title="${watchOn?'Remove from watchlist':'Add to watchlist'}"><img class="btn-icon" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"></button>
       <button class="fig-action-btn own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button"
-              aria-pressed="${ownOn}" title="${ownOn?'Remove from collection':'Mark as owned'}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"></button>
+              aria-pressed="${ownOn}" title="${ownOn?'Remove from collection':'Mark as owned'}"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'"></button>
       ${ownershipExtrasHtml(d.id)}
       <button class="compare-btn cmp-pill ${cmpOn?'is-comparing':''}" data-fig-id="${d.id}" type="button"
               aria-pressed="${cmpOn}" title="${cmpOn?'Remove from compare':'Add to compare (up to 4 figures)'}">${cmpOn?'✓ Comparing':'⚖ Compare'}</button>
@@ -2133,8 +2133,8 @@ function openLightbox(e){
     <a href="${mfcUrl(d)}" target="_blank" rel="noopener">MFC ↗</a>
     <a href="${ebaySearchUrl(d)}" target="_blank" rel="noopener">eBay Sold ↗</a>
     <a href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener">Mercari JP ↗</a>
-    <button type="button" class="lb-watch ${watchOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
-    <button type="button" class="lb-own ${ownOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
+    <button type="button" class="lb-watch ${watchOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
+    <button type="button" class="lb-own ${ownOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
     ${ownershipExtrasHtml(id)}
     <button type="button" class="lb-compare compare-btn ${cmpOn?'is-comparing':''}" data-fig-id="${id}" aria-pressed="${cmpOn}">${cmpOn?'✓ Comparing':'⚖ Compare'}</button>
   `;
@@ -2664,7 +2664,7 @@ function showRankUp(from, to, next, pa, pb, figs){
   btn.type = 'button';
   btn.setAttribute('aria-label', 'Back to top');
   btn.title = 'Back to top';
-  btn.innerHTML = '<img src="img/nimbus-goku.png" alt="" draggable="false">';
+  btn.innerHTML = '<img src="img/opt/nimbus-goku-240.webp" alt="" draggable="false">';
   document.body.appendChild(btn);
   let flying = false;
   const sync = () => { if(!flying) btn.classList.toggle('show', window.scrollY > 1400); };
@@ -2805,6 +2805,10 @@ const SAGA_AR = {"saga-beerus-r1":1.78,"saga-beerus-r2":1.78,"saga-beerus-r3":1.
 // achievement-only pieces are left out so they stay rewards).
 const GALLERY_ART = ["art-333992", "art-bulma-bike-color", "art-bulma-goku-drive", "art-buu-vs-saiyans", "art-capsule-corp-race", "art-cell", "art-dragon-ball-promo", "art-f1-car", "art-flying-formation", "art-flying-formation-cyan", "art-gang-card", "art-goku-army-bike", "art-goku-astronaut", "art-goku-dragon-bird", "art-goku-gaming", "art-gt-trio", "art-img-6340", "art-original-gang", "art-pirate-goku", "art-scooter-saiyans", "art-toriyama-23", "art-toriyama-24", "art-toriyama-41", "art-toriyama-46", "art-toriyama-50", "art-toriyama-57", "art-toriyama-58", "art-toriyama-59", "art-toriyama-74", "art-toriyama-76", "art-toriyama-83", "art-toriyama-99", "art-tournament-of-power", "art-trunks", "art-z-fighters-lineup", "art-z-trio-sunburst", "manga-spine.png"];
 const _artSrc = f => 'img/' + f + (/\.\w+$/.test(f) ? '' : '.jpg');
+// Small copy (420px tall, WebP) for the shelf and saga banner; the full picture
+// only loads in the viewer. Falls back to the full picture if a copy is missing.
+const _artThumb = f => 'img/opt/thumb/' + String(f).replace(/\.\w+$/, '') + '.webp';
+const _thumbFallback = f => ' onerror="this.onerror=null;this.src=\'' + _artSrc(f) + '\'"';
 // One flat list for the shelf and the viewer: Toriyama art first, then the sagas in filter order.
 let GALLERY = null;
 function buildGallery(){
@@ -2865,7 +2869,7 @@ function initArtShelf(){
   let html = '', group = null;
   list.forEach(g => {
     if(g.group !== group){ group = g.group; html += '<div class="as-chap" title="' + esc(group) + '"><span>' + esc(group) + '</span></div>'; }
-    html += '<button type="button" class="as-item' + (/spine/.test(g.f) ? ' as-wide' : '') + '" data-g="' + esc(g.f) + '" title="' + esc(g.cap || g.group) + '"><img loading="lazy" decoding="async" src="' + _artSrc(g.f) + '" alt="' + esc(g.cap || g.group) + '"></button>';
+    html += '<button type="button" class="as-item' + (/spine/.test(g.f) ? ' as-wide' : '') + '" data-g="' + esc(g.f) + '" title="' + esc(g.cap || g.group) + '"><img loading="lazy" decoding="async" src="' + _artThumb(g.f) + '"' + _thumbFallback(g.f) + ' alt="' + esc(g.cap || g.group) + '"></button>';
   });
   row.innerHTML = html;
   const count = document.getElementById('as-count');
@@ -2920,7 +2924,7 @@ function _sagaPicsHtml(picks, sg){
     const isFig = String(f).indexOf('fig:') === 0;
     return '<button type="button" class="sgc-pic' + (isFig ? ' sgc-figpic' : '') + '" style="--k:' + k + '" '
       + (isFig ? 'data-fig="' + esc(f.slice(4)) + '"' : 'data-g="' + esc(f) + '"')
-      + ' title="' + esc(cap || sg) + '"><img src="' + esc(isFig ? src : _artSrc(f)) + '" alt="' + esc(cap || sg) + '" decoding="async"></button>';
+      + ' title="' + esc(cap || sg) + '"><img src="' + esc(isFig ? src : _artThumb(f)) + '"' + (isFig ? '' : _thumbFallback(f)) + ' alt="' + esc(cap || sg) + '" decoding="async"></button>';
   }).join('');
 }
 function _sagaAvail(el){
@@ -4520,10 +4524,10 @@ function renderSetCompletion(){
     if(controls) controls.hidden = true;
     list.innerHTML =
       '<div class="sc-empty">'
-      + '<div class="sc-empty-icon"><img src="img/dragonball.png" alt="" /></div>'
+      + '<div class="sc-empty-icon"><img src="img/opt/dragonball-128.webp" alt="" /></div>'
       + '<div class="sc-empty-text">'
       +   '<strong>Start your collection</strong>'
-      +   '<span>Tap the <img class="copy-icon" src="img/dragonball.png" alt="Collection"/> on any figure below to mark it as owned. '
+      +   '<span>Tap the <img class="copy-icon" src="img/opt/dragonball-128.webp" alt="Collection"/> on any figure below to mark it as owned. '
       +   'Your set-by-set progress will appear here.</span>'
       + '</div>'
       + '</div>';

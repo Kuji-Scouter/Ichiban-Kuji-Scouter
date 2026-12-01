@@ -16,8 +16,8 @@
 
 <!-- Favicon — uses the existing logo. For best cross-browser results,
      replace with a 32×32 .ico or a dedicated favicon.png in the repo root. -->
-<link rel="icon" type="image/png" href="logo.png"/>
-<link rel="apple-touch-icon" href="logo.png"/>
+<link rel="icon" type="image/png" href="favicons/site-icon-64.png"/>
+<link rel="apple-touch-icon" href="favicons/site-icon-180.png"/>
 
 <!-- PWA manifest — see manifest.webmanifest, also produced in this commit. -->
 <link rel="manifest" href="manifest.webmanifest"/>
@@ -106,6 +106,52 @@
 <!-- Preload the Dragon-Ball-styled title font so the hero heading paints
      in the right face on first frame instead of swapping mid-render. -->
 <link rel="preload" href="fonts/saiyan-sans.woff2" as="font" type="font/woff2" crossorigin/>
+<script>
+/* Moving to a new web address: the old address forwards here with the visitor's
+   saved data (Wishlist, Collection, Compare, profile settings) in the part of the
+   link after "#", which never leaves the browser. Merge it in before the app
+   reads it, then drop it from the address bar. */
+(function(){
+  var h = location.hash;
+  if(h.indexOf('#transfer=') !== 0) return;
+  var parts = h.slice(1).split('&'), data = null, route = '';
+  parts.forEach(function(p){
+    var i = p.indexOf('='), k = p.slice(0, i), v = p.slice(i + 1);
+    if(k === 'transfer') data = v;
+    if(k === 'route') route = decodeURIComponent(v);
+  });
+  var moved = 0;
+  try{
+    var b64 = data.replace(/-/g, '+').replace(/_/g, '/');
+    var json = decodeURIComponent(escape(atob(b64)));
+    var incoming = JSON.parse(json);
+    Object.keys(incoming).forEach(function(key){
+      if(key.indexOf('kuji.') !== 0) return;
+      var val = incoming[key], mine = localStorage.getItem(key);
+      if(mine === null){ localStorage.setItem(key, val); moved++; return; }
+      try{
+        var a = JSON.parse(mine), b = JSON.parse(val), merged = null;
+        if(Array.isArray(a) && Array.isArray(b)){
+          merged = a.slice(); b.forEach(function(x){ if(merged.indexOf(x) < 0) merged.push(x); });
+        } else if(a && b && typeof a === 'object' && typeof b === 'object' && !Array.isArray(a) && !Array.isArray(b)){
+          merged = {}; Object.keys(b).forEach(function(k){ merged[k] = b[k]; }); Object.keys(a).forEach(function(k){ merged[k] = a[k]; });
+        }
+        if(merged){ localStorage.setItem(key, JSON.stringify(merged)); moved++; }
+      }catch(e){}
+    });
+  }catch(e){}
+  try{ history.replaceState(null, '', location.pathname + location.search + (route ? route : '')); }catch(e){ location.hash = route || ''; }
+  if(!moved) return;
+  document.addEventListener('DOMContentLoaded', function(){
+    var t = document.createElement('div');
+    t.setAttribute('role', 'status');
+    t.textContent = 'Welcome to the new address! Your Wishlist and Collection came with you.';
+    t.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10000;max-width:calc(100% - 32px);padding:10px 16px;border-radius:999px;background:#FF6B00;color:#111;font:800 14px Nunito,system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.5);text-align:center';
+    document.body.appendChild(t);
+    setTimeout(function(){ t.remove(); }, 7000);
+  });
+})();
+</script>
 <style id="font-flash-prevention">html:not(.fonts-loaded){visibility:hidden}</style>
 <script>
 (function(){
@@ -125,7 +171,7 @@
 })();
 </script>
 
-<link rel="stylesheet" href="site.css?v=2026-11-30a"/>
+<link rel="stylesheet" href="site.css?v=2026-11-30b"/>
 </head>
 <body>
 
@@ -170,7 +216,7 @@
      heading is byte-identical. The wrapping <section> + id are
      non-visual landmark hooks for a11y. -->
 <section id="hero" aria-labelledby="hero-heading">
-  <h1 id="hero-heading"><img src="logo.png" alt="MatchesPeaches logo" class="hero-logo" fetchpriority="high" decoding="async"/><span class="hero-title-text"><span>ICHIBAN KUJI</span> <span>SCOUTER</span><i class="fx-lines" aria-hidden="true"></i><i class="fx-scan" aria-hidden="true"></i></span></h1>
+  <h1 id="hero-heading"><img src="img/opt/logo-320.webp" alt="MatchesPeaches logo" class="hero-logo" fetchpriority="high" decoding="async"/><span class="hero-title-text"><span>ICHIBAN KUJI</span> <span>SCOUTER</span><i class="fx-lines" aria-hidden="true"></i><i class="fx-scan" aria-hidden="true"></i></span></h1>
   <script>
     // Wrap each character of the hero title in a .db-letter span so
     // the radial-gradient + background-clip:text rule (in <style>)
@@ -196,11 +242,11 @@
       // The Z layers glide down across the ball (see .db-z in the stylesheet),
       // the way the Z scrolls over the dragon ball in the anime opening.
       +   '<img class="db-ball-plate" src="img/ball-plate.jpg" alt="" decoding="async">'
-      +   '<img class="db-z db-z1" src="img/ball-z1.png" alt="" decoding="async">'
-      +   '<img class="db-z db-z2" src="img/ball-z2.png" alt="" decoding="async">'
-      +   '<img class="db-z db-z3" src="img/ball-z3.png" alt="" decoding="async">'
-      +   '<img class="db-z db-z4" src="img/ball-z4.png" alt="" decoding="async">'
-      +   '<img class="db-z db-z5" src="img/ball-z5.png" alt="" decoding="async">'
+      +   '<img class="db-z db-z1" src="img/opt/ball-z1-128.webp" alt="" decoding="async">'
+      +   '<img class="db-z db-z2" src="img/opt/ball-z2-128.webp" alt="" decoding="async">'
+      +   '<img class="db-z db-z3" src="img/opt/ball-z3-128.webp" alt="" decoding="async">'
+      +   '<img class="db-z db-z4" src="img/opt/ball-z4-128.webp" alt="" decoding="async">'
+      +   '<img class="db-z db-z5" src="img/opt/ball-z5-128.webp" alt="" decoding="async">'
       +   '<span class="db-ball-glint"></span>'
       + '</span>';
       var words = document.querySelectorAll('#hero-heading .hero-title-text > span');
@@ -315,11 +361,11 @@
   <section id="set-completion-section" class="cp-section collapsed" hidden aria-labelledby="sc-title">
     <div class="cp-header-row">
       <button type="button" class="cp-header dev-btn dev-radar" id="sc-toggle" aria-expanded="false" aria-controls="sc-body">
-        <img class="dev-ico" src="img/radar.png" alt="" onerror="this.style.display='none'"/>
+        <img class="dev-ico" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"/>
         <span class="dev-screen"><i class="dev-blip" aria-hidden="true"></i><span id="sc-title">Collection Progress</span><span class="cp-chevron" aria-hidden="true">▼</span></span>
       </button>
       <button type="button" id="scouter-profile-btn" class="scouter-btn dev-btn dev-scouter" aria-haspopup="dialog" aria-controls="art-modal" aria-label="Open profile">
-        <img class="dev-ico" src="logo.png" alt="" onerror="this.style.display='none'"/>
+        <img class="dev-ico" src="img/opt/logo-320.webp" alt="" onerror="this.style.display='none'"/>
         <span class="dev-screen"><span class="scouter-btn-label">PROFILE</span></span>
       </button>
     </div>
@@ -395,7 +441,7 @@
   <div class="ctrl-group prize-filter-group">
     <label class="ctrl-label">Prize Filter</label>
     <div class="prize-filter-buttons">
-      <button id="lop-toggle" type="button" aria-pressed="false"><img class="btn-icon" src="img/last-one.png" alt="" onerror="this.style.display='none'">LOP</button>
+      <button id="lop-toggle" type="button" aria-pressed="false"><img class="btn-icon" src="img/opt/last-one-128.webp" alt="" onerror="this.style.display='none'">LOP</button>
       <button id="grail-toggle" type="button" aria-pressed="false"><img class="btn-icon" src="img/dbz-z.png" alt="" onerror="this.style.display='none'">Grail</button>
     </div>
   </div>
@@ -406,8 +452,8 @@
   <div class="ctrl-group view-tab-group">
     <label class="ctrl-label">View</label>
     <div class="view-tab-buttons" id="view-tabs" role="tablist" aria-label="View mode">
-      <button class="view-tab" data-view="watchlist" type="button"><img class="btn-icon" src="img/radar.png" alt="" onerror="this.style.display='none'">Wishlist</button>
-      <button class="view-tab" data-view="collection" type="button"><img class="btn-icon" src="img/dragonball.png" alt="" onerror="this.style.display='none'">Collection</button>
+      <button class="view-tab" data-view="watchlist" type="button"><img class="btn-icon" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'">Wishlist</button>
+      <button class="view-tab" data-view="collection" type="button"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'">Collection</button>
     </div>
   </div>
   <!-- Hard flex-break — pins the layout to exactly six controls on
@@ -515,7 +561,7 @@
           <th class="sortable" data-col="bbts" style="text-align:right">MSRP <span class="sort-icon" aria-hidden="true"></span></th>
           <th class="sortable" data-col="mercari" style="text-align:right">Mercari JP — New <span class="sort-icon" aria-hidden="true"></span></th>
           <th class="sortable" data-col="ebay" style="text-align:right">eBay — New <span class="sort-icon" aria-hidden="true"></span></th>
-          <th aria-label="Save / own"><img class="copy-icon" src="img/radar.png" alt=""/><img class="copy-icon" src="img/dragonball.png" alt=""/></th>
+          <th aria-label="Save / own"><img class="copy-icon" src="img/opt/radar-128.webp" alt=""/><img class="copy-icon" src="img/opt/dragonball-128.webp" alt=""/></th>
         </tr>
       </thead>
       <tbody id="tableBody"></tbody>
@@ -632,9 +678,9 @@
           <div class="legend-grid">
             <h4>Save figures</h4>
             <dl>
-              <dt><img class="copy-icon" src="img/radar.png" alt="Wishlist icon"/></dt>
+              <dt><img class="copy-icon" src="img/opt/radar-128.webp" alt="Wishlist icon"/></dt>
               <dd>Add to Wishlist (row toggle, or use the Wishlist view)</dd>
-              <dt><img class="copy-icon" src="img/dragonball.png" alt="Collection icon"/></dt>
+              <dt><img class="copy-icon" src="img/opt/dragonball-128.webp" alt="Collection icon"/></dt>
               <dd>Mark as Owned (row toggle, or use the Collection view)</dd>
             </dl>
           </div>
@@ -671,9 +717,9 @@
 <div id="about-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="about-title" hidden>
   <div id="about-inner" role="document" onclick="event.stopPropagation()">
     <button id="about-close" type="button" aria-label="Close about dialog">✕</button>
-    <img id="about-hero" src="img/art-dragon-ball-promo.jpg" alt="Akira Toriyama's classic Dragon Ball promotional art"/>
+    <img id="about-hero" loading="lazy" src="img/art-dragon-ball-promo.jpg" alt="Akira Toriyama's classic Dragon Ball promotional art"/>
     <h2 id="about-title">A small tribute</h2>
-    <p>This price tracker is built by a Dragon Ball collector for Dragon Ball collectors. Every figure here is a recreation of one of <strong>Akira Toriyama</strong>'s panels — without his decades of work there's no kuji to chase, no grail to grade, no <img class="copy-icon" src="img/radar.png" alt="" onerror="this.style.display='none'"/> to mark on a wishlist. The art scattered across this site is a small bow to that.</p>
+    <p>This price tracker is built by a Dragon Ball collector for Dragon Ball collectors. Every figure here is a recreation of one of <strong>Akira Toriyama</strong>'s panels — without his decades of work there's no kuji to chase, no grail to grade, no <img class="copy-icon" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"/> to mark on a wishlist. The art scattered across this site is a small bow to that.</p>
     <p class="about-credits">
       <span>Figure catalogue + box-art image hosting · <a href="https://www.kuji-collection.com/en/ichiban-kuji/dragon-ball" target="_blank" rel="noopener">kuji-collection.com</a></span>
       <span>Reference data originally compiled by Myk · indexed via <a href="https://myfigurecollection.net/browse.v4.php?rootId=21&amp;keywords=ichiban+kuji+dragon+ball" target="_blank" rel="noopener">MyFigureCollection</a></span>
@@ -769,7 +815,7 @@
      script so window.RAW_SETS is defined by the time the app runs. -->
 <script src="data/raw-sets.js"></script>
 
-<script src="site.js?v=2026-11-30a"></script>
+<script src="site.js?v=2026-11-30b"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
