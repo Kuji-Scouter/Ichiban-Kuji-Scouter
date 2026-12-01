@@ -389,13 +389,6 @@ function esc(str){
   if(str===null||str===undefined) return '';
   return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
-function priceTier(price){
-  if(!price) return '';
-  if(price>=500) return 'price-tier-hot';
-  if(price>=200) return 'price-tier-high';
-  if(price>=100) return 'price-tier-mid';
-  return 'price-tier-low';
-}
 function mfcUrl(d){
   if(d.mfcId) return 'https://myfigurecollection.net/item/'+d.mfcId;
   const q = 'ichiban kuji '+d.set+' '+d.character;
@@ -2036,39 +2029,6 @@ function bindCardActions(root){
   });
 }
  
-// ── Inline Edit ────────────────────────────────────────────────────────
-function startEdit(e){
-  const span = e.currentTarget;
-  const id = +span.dataset.id;
-  const field = span.dataset.field;
-  const ed = userEdits[id]||{};
-  const d = DATA.find(x=>x.id===id);
-  const baseline = d ? d[field] : null;
-  const currentVal = ed[field] != null && ed[field] !== '' ? ed[field] : (baseline!=null ? baseline : '');
-  const prefix = field==='mercari'?'¥':'$';
- 
-  const input = document.createElement('input');
-  input.className = 'edit-input';
-  input.type = 'text';
-  input.value = currentVal;
-  input.placeholder = prefix+' enter avg';
- 
-  span.parentNode.replaceChild(input,span);
-  input.focus();
-  input.select();
- 
-  function save(){
-    if(!userEdits[id]) userEdits[id]={};
-    const v = input.value.replace(/[^0-9.]/g,'');
-    userEdits[id][field] = v;
-    renderTable();
-  }
-  input.addEventListener('blur',save);
-  input.addEventListener('keydown',ev=>{
-    if(ev.key==='Enter'){input.blur();}
-    if(ev.key==='Escape'){input.blur();}
-  });
-}
  
 // ── 1.6 Lightbox / detail dialog ──────────────────────────────────────
 // Now an aria-modal=true dialog with backdrop-click + ESC dismissal,
@@ -3638,7 +3598,6 @@ const LC_RANGES = [
   {key: 'ytd', label: SALES_YEAR_ISO.slice(0, 4)},
   {key: 'all', label: 'ALL'},
 ];
-const LC_SURFACE = '#12121a';
 let _lightboxChartState = null;
 
 function _lcMoney(value, cur){

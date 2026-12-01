@@ -247,22 +247,6 @@ body.below-fold #corner-watermark{
   font-size:clamp(11px,0.8vw + 6px,16px);color:var(--grey);letter-spacing:2px;
   text-transform:uppercase;margin-top:6px;
 }
-/* Subtitle mirrors the Dragon Ball logo's blue/red colour split,
-   alternating word-by-word. Outline + small offset shadow at the
-   smaller subtitle scale (1 px / 2 px) keeps the colored text
-   legible against the dark hero background without feeling as
-   heavy as the main title's 3 px / 6 px stack. */
-#hero p .sub-blue { color:#1d8ec9; }   /* Dragon Ball logo blue */
-#hero p .sub-red  { color:#e2231a; }   /* Dragon Ball logo red  */
-#hero p .sub-blue,
-#hero p .sub-red{
-  text-shadow:
-    -1px -1px 0 #000,
-     1px -1px 0 #000,
-    -1px  1px 0 #000,
-     1px  1px 0 #000,
-     2px  2px 0 rgba(0,0,0,.6);
-}
 
 /* ── Stats Bar ── */
 #stats-bar{
@@ -322,23 +306,7 @@ body.below-fold #corner-watermark{
 }
 #top10-body > *{position:relative;z-index:1}
 .top10-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
-/* Per-card background: at .55 backdrop opacity the cards used to
-   blend into the lineup art and the rows lost their structure. A
-   subtle horizontal gradient from transparent (rank/char side) to
-   .45-alpha dark (price side) anchors the text columns without
-   smothering the art on the left half of each row. */
-.top10-item{display:flex;align-items:center;gap:10px;padding:8px 12px;background:linear-gradient(90deg, rgba(13,13,21,0) 0%, rgba(13,13,21,.45) 100%);border-radius:6px;border:1px solid #1e1e2e}
-.top10-rank{font-family:'Bebas Neue', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;font-size:22px;min-width:36px;text-align:center}
-.rank-1{color:#FFD700}.rank-2{color:#C0C0C0}.rank-3{color:#CD7F32}.rank-other{color:var(--grey)}
-.top10-info{flex:1;min-width:0}
-/* Double-layer text-shadow (sharp drop + soft halo) keeps the white
-   character names, grey meta, and orange price all readable against
-   the .55-opacity Toriyama backdrop. The drop-shadow handles crisp
-   edges; the halo lifts contrast where art highlights brighten. */
-.top10-char{font-weight:700;font-size:12px;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 4px rgba(0,0,0,.6)}
-.top10-meta{font-size:10px;color:var(--grey);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 4px rgba(0,0,0,.6)}
-.top10-price{font-family:'Bebas Neue', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;font-size:18px;color:var(--orange);white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 4px rgba(0,0,0,.6)}
- 
+
 /* ── Controls (filter strip) ──
    Refactored 2026-05 for consistent rendering across resolutions.
 
@@ -496,7 +464,6 @@ body.below-fold #corner-watermark{
 #controls #lop-toggle.active{background:var(--lop-bg);border-color:var(--gold);color:var(--gold) !important}
 #lop-toggle.active{background:var(--lop-bg);border-color:var(--gold);color:var(--gold)}
 #grail-toggle.active{background:#2a2a3a;border-color:#888;color:var(--white)}
-.view-tab.active{background:rgba(255,107,0,.12);border-color:var(--orange);color:var(--orange)}
 
 /* Match LOP's "white inactive label, gold-tinted active state" on the
    other three brand-icon buttons the user singled out: Grail filter,
@@ -999,7 +966,6 @@ body.below-fold #corner-watermark{
   #toolbar{padding-right:42px}
   #controls .range-group .price-range{gap:16px}
 }
-.view-tab.active .view-count{border-color:var(--orange);color:var(--orange)}
 
 /* ── Table Wrapper ── */
 #table-wrap{
@@ -1159,9 +1125,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
   font-size:clamp(10px,0.45vw + 7px,12px);font-weight:800;letter-spacing:.6px;vertical-align:middle;
   border:1px solid;
 }
-.tag-nm{background:rgba(187,136,255,.12);color:var(--purple);border-color:rgba(187,136,255,.35)}
-.tag-smsp{background:rgba(110,220,255,.12);color:var(--cyan);border-color:rgba(110,220,255,.35)}
-.tag-40th{background:rgba(136,221,136,.12);color:var(--green);border-color:rgba(136,221,136,.4)}
+
 .col-meta-line{font-size:clamp(11px,0.5vw + 7.5px,14px);color:#666;margin-top:3px;line-height:1.35}
 .col-meta-line .saga-tag{color:#aaa}
 .col-meta-line .anime-tag{color:#888;margin-left:6px}
@@ -1184,11 +1148,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
 .col-mfc a.mfc-direct:hover{background:#6edcff;color:#000}
 .col-year{text-align:center;color:var(--grey);font-size:clamp(13px,0.65vw + 9px,16px)}
 .col-price{text-align:right;font-family:'Bebas Neue', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;font-size:clamp(18px,0.9vw + 13px,22px);font-weight:400;white-space:nowrap}
-.price-tier-hot{color:#ff4444}
-.price-tier-high{color:var(--gold)}
-.price-tier-mid{color:var(--white)}
-.price-tier-low{color:#aaa}
- 
+
 /* MSRP column (link + plain-text variants) */
 .bbts-link{
   display:inline-block;padding:4px 10px;
@@ -1267,13 +1227,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
 .price-display.has-value.price-text-neutral{color:var(--white)}
 .price-display.has-value.price-text-up     {color:#4caf50}
 .price-display.has-value.price-text-down   {color:#ff4444}
-.edit-input{
-  width:96px;padding:4px 8px;background:#1a1a00;
-  border:1px solid var(--gold);border-radius:4px;color:var(--gold);
-  font-family:'Nunito',sans-serif;font-size:clamp(13px,0.6vw + 9px,16px);font-weight:700;
-  outline:none;text-align:center;
-}
- 
+
 /* Lightbox */
 #lightbox{
   display:none;position:fixed;inset:0;z-index:9999;
@@ -1384,10 +1338,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
   box-shadow:0 16px 48px rgba(0,0,0,.6);
   flex:0 0 auto;
 }
-#art-modal-caption{
-  font-size:11px;color:var(--grey);letter-spacing:.4px;
-  text-transform:uppercase;text-align:center;
-}
+
 /* Modal header — a Bebas Neue title above the random art so the modal
    reads as "Your Scouter Profile" rather than an unlabeled image. */
 #art-modal-header{
@@ -1398,10 +1349,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
   margin-bottom:2px;
 }
 #art-modal-img{cursor:pointer}
-#art-modal-stats .ams-empty{
-  font-size:11px;color:var(--grey);text-align:center;
-  margin-top:4px;font-style:italic;
-}
+
 /* Collector profile panel inside the scouter easter-egg modal —
    rendered between the random Toriyama image and the caption.
    Hidden when collection is empty (handled by the IIFE on open). */
@@ -1487,13 +1435,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
 @media(max-width:600px){
   #achievement-toast{bottom:16px;right:16px;left:16px;width:auto}
 }
-.lb-link{
-  font-family:'Nunito',sans-serif;font-size:12px;color:var(--cyan);
-  text-decoration:none;border:1px solid rgba(110,220,255,.35);
-  padding:5px 12px;border-radius:5px;font-weight:700;
-}
-.lb-link:hover{background:rgba(110,220,255,.12)}
- 
+
 /* No results */
 #no-results{text-align:center;padding:24px;color:var(--grey);font-size:14px;display:none}
 
@@ -1617,17 +1559,12 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
   font-size:12px;color:#cfe6ef;
   font-family:'Nunito',sans-serif;letter-spacing:.2px;
 }
-.refresh-badge .refresh-dot{
-  color:var(--cyan,#7fe6ff);font-size:10px;line-height:1;
-  animation:refreshPulse 2.4s ease-in-out infinite;
-}
+
 @keyframes refreshPulse{
   0%,100%{opacity:.45}
   50%{opacity:1}
 }
-@media (prefers-reduced-motion: reduce){
-  .refresh-badge .refresh-dot{animation:none}
-}
+
 /* ── Site-status strip (top of footer) ────────────────────────────────
    Replaces the older single-pill refresh-badge. Two refresh pills
    (Mercari JP + eBay) plus a small meta row (Latest set + Site
@@ -1690,17 +1627,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
   transition:opacity .15s;
 }
 .footer-link:hover .link-favicon{opacity:1}
-/* Affiliate marker — small orange star after the link text. Used on
-   any link an affiliate-disclosure paragraph covers. No link uses it
-   at present; add the is-affiliate class (and a disclosure paragraph in
-   the footer) if an affiliate link is ever added. */
-.footer-link.is-affiliate::after{
-  content:" ★";
-  font-size:9px;
-  color:var(--orange);
-  vertical-align:super;
-  margin-left:2px;
-}
+
 /* Buttons / labels styled to match .footer-link so the Export and
    Import controls visually match the other footer "links" without
    needing a separate look. */
@@ -2270,12 +2197,6 @@ button.footer-link{font-size:12px;font-weight:600;line-height:inherit}
   }
 }
 
-/* Hidden helper for accessible-only text */
-.sr-only{
-  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
-  clip:rect(0,0,0,0);white-space:nowrap;border:0;
-}
-
 /* ════════════════════════════════════════════════════════════════════════
    CHUNK 1: VISUAL / AESTHETIC PASS — "Lean harder into DBZ"
    Self-contained block. Reverting any single feature is one contiguous
@@ -2504,36 +2425,6 @@ tr.set-header[data-saga="dbl"]        { --saga-color:var(--saga-dbl);       --sa
    the yellow corner brackets + side arrows on the card itself
    carry the "HUD readout" framing now. */
 .stat-card .stat-label{position:relative}
-
-/* ── Top 10 #1–#3 power-level callout ──
-   The first three items get a thin scan-line over the rank pill and
-   a faint colour-keyed glow. Ranks 4–10 stay neutral so the visual
-   hierarchy is preserved. */
-.top10-item{position:relative;overflow:hidden}
-.top10-item.rank-medal-1,
-.top10-item.rank-medal-2,
-.top10-item.rank-medal-3{
-  border-color:rgba(127,230,255,.22);
-}
-.top10-item.rank-medal-1::before,
-.top10-item.rank-medal-2::before,
-.top10-item.rank-medal-3::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:repeating-linear-gradient(
-    to bottom,
-    rgba(255,215,0,.05) 0 1px,
-    transparent 1px 3px
-  );
-  z-index:0;mix-blend-mode:screen;
-}
-.top10-item.rank-medal-1{box-shadow:inset 0 0 24px rgba(255,215,0,.05)}
-.top10-item.rank-medal-2{box-shadow:inset 0 0 24px rgba(192,192,192,.05)}
-.top10-item.rank-medal-3{box-shadow:inset 0 0 24px rgba(205,127, 50,.05)}
-.top10-item > *{position:relative;z-index:1}
-.top10-item .top10-rank{
-  font-variant-numeric:tabular-nums;
-  text-shadow:0 0 8px rgba(255,215,0,.18);
-}
 
 /* ── Hero — static warm glow on the scouter logo. The earlier flicker
    (cyan opacity dip every 6s) and scan-line drift were removed by user
@@ -2958,69 +2849,6 @@ tr.set-header:hover .set-badge,
 }
 .sc-row:hover{border-color:#3a3a4a;transform:translateY(-1px)}
 
-.sc-thumb{
-  grid-column:1;grid-row:1 / span 3;
-  width:48px;height:48px;border-radius:5px;
-  background:#1a1a24 center/cover no-repeat;
-  border:1px solid #2a2a3a;
-}
-.sc-thumb-fallback{
-  display:flex;align-items:center;justify-content:center;
-  font-family:'Bebas Neue',system-ui,sans-serif;
-  font-size:18px;color:var(--accent-cyan);letter-spacing:1px;
-}
-
-.sc-row .sc-name{
-  grid-column:2;grid-row:1;
-  font-size:13px;color:var(--white);font-weight:700;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.sc-row .sc-name a{color:inherit;text-decoration:none}
-.sc-row .sc-name a:hover{color:var(--orange)}
-
-.sc-row .sc-frac{
-  grid-column:3;grid-row:1;
-  font-size:12px;color:var(--grey);white-space:nowrap;
-  font-variant-numeric:tabular-nums;font-weight:700;
-}
-
-/* Per-prize tiles — show *which* prizes you own, not just a count. */
-.sc-tiles{
-  grid-column:2 / -1;grid-row:2;
-  display:flex;flex-wrap:wrap;gap:4px;align-items:center;
-}
-.sc-tile{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-width:22px;height:22px;padding:0 5px;
-  border-radius:4px;font-size:11px;font-weight:800;
-  font-family:'Nunito',sans-serif;
-  background:#13131c;border:1px solid #2a2a3a;color:#5a5a6e;
-  text-decoration:none;letter-spacing:.3px;
-  transition:transform .12s,border-color .12s,background .12s;
-  cursor:pointer;
-}
-.sc-tile:hover{transform:translateY(-1px);border-color:#4a4a5e}
-.sc-tile.owned{
-  background:linear-gradient(135deg,rgba(31,219,231,.22),rgba(31,219,231,.08));
-  border-color:var(--accent-cyan);color:var(--white);
-}
-.sc-tile.grail{
-  border-color:var(--gold);color:var(--gold);
-}
-.sc-tile.grail.owned{
-  background:linear-gradient(135deg,rgba(255,196,0,.28),rgba(255,196,0,.1));
-  color:#fff8d6;
-}
-.sc-tile.lop{border-style:dashed}
-.sc-tile.lop.owned{border-style:solid}
-/* When a prize tile is LOP, it carries the LAST ONE icon image
-   instead of the ★ glyph. Image fills the tile while preserving
-   its 1:1 aspect ratio. */
-.sc-tile-img{
-  display:block;width:100%;height:100%;object-fit:contain;
-  padding:1px;
-}
-
 /* Inline "filter table to this set" icon. Appears next to the fraction;
    on hover scales up and changes color. Avoids cluttering the name row
    while staying tappable on mobile. */
@@ -3035,53 +2863,12 @@ tr.set-header:hover .set-badge,
 }
 .sc-row-collapse:hover{color:var(--accent-cyan);background:rgba(31,219,231,.1)}
 .sc-row-collapse:focus-visible{outline:1px solid var(--accent-cyan);outline-offset:1px}
-/* When the row is collapsed: rotate the chevron 180° and hide the
-   tile row. The set thumb, name, fraction, and progress bar all stay
-   visible so collapsed rows still show overall completion at a glance. */
-.sc-row.row-collapsed .sc-row-collapse{transform:rotate(180deg)}
-.sc-row.row-collapsed .sc-tiles{display:none}
-
-/* Progress bar — beefed up from 4px → 10px, with a subtle inner highlight. */
-.sc-row .sc-bar{
-  grid-column:2 / -1;grid-row:3;
-  height:10px;border-radius:5px;
-  background:#13131c;overflow:hidden;
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.4);
-}
-.sc-row .sc-bar-fill{
-  height:100%;
-  background:linear-gradient(90deg,var(--accent-cyan),var(--gold));
-  box-shadow:0 0 6px rgba(31,219,231,.4);
-  transition:width .35s cubic-bezier(.4,1.2,.6,1);
-  position:relative;
-}
-.sc-row .sc-bar-fill::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.25) 0%,rgba(255,255,255,0) 50%);
-  border-radius:5px;
-}
-.sc-row.complete .sc-bar-fill{
-  background:linear-gradient(90deg,#4caf50,#9bd34f);
-  box-shadow:0 0 8px rgba(76,175,80,.5);
-}
-.sc-row.complete .sc-frac{color:#4caf50;font-weight:800}
-.sc-row.complete .sc-name::after{
-  content:" ✓";color:#4caf50;font-weight:800;
-}
 
 /* "Almost there" emphasis — sets at 75-99% get a subtle gold rail and
    a small badge to motivate finishing. */
 .sc-row.almost{
   border-color:rgba(255,196,0,.35);
   background:linear-gradient(90deg,rgba(255,196,0,.04),#0d0d15 30%);
-}
-.sc-row.almost .sc-name::after{
-  content:attr(data-remaining-label);
-  display:inline-block;margin-left:8px;
-  padding:1px 6px;border-radius:3px;
-  background:rgba(255,196,0,.15);color:var(--gold);
-  font-size:10px;font-weight:800;letter-spacing:.4px;
-  vertical-align:1px;
 }
 
 /* Mobile: drop the thumb column to keep rows tappable, and bump the
@@ -3090,8 +2877,7 @@ tr.set-header:hover .set-badge,
   .cp-header{font-size:20px}
   .cp-header .cp-chevron{font-size:16px;padding:4px}
   .sc-row{grid-template-columns:40px 1fr auto;column-gap:8px;padding:8px}
-  .sc-thumb{width:40px;height:40px}
-  .sc-tile{min-width:24px;height:24px;font-size:11px}
+
   .sc-row-collapse{width:28px;height:28px;font-size:14px}
   .sc-chip{padding:5px 12px;font-size:12px}
 }
@@ -3115,16 +2901,10 @@ tr.set-header:hover .set-badge,
 .sparkline.sl-flat  path.sl-line{stroke:#888}
 .sparkline.sl-flat  path.sl-area{fill:#888}
 .sparkline.sl-flat  circle.sl-end{fill:#888}
-.sparkline-empty{
-  display:inline-block;width:72px;height:20px;margin-left:6px;vertical-align:middle;
-  background:repeating-linear-gradient(90deg,#1a1a24 0 4px,#0d0d15 4px 8px);
-  border-radius:2px;opacity:.35;
-}
 
 /* Within the mobile figure-card eBay/Mercari grid cells, the sparkline
    sits under the price value. */
-.figure-card .fc-grid .v .sparkline,
-.figure-card .fc-grid .v .sparkline-empty{
+.figure-card .fc-grid .v .sparkline{
   display:block;margin:3px 0 0;width:100%;height:18px;
 }
 
@@ -3164,53 +2944,12 @@ tr.set-header:hover .set-badge,
 .lc-grid-line{stroke:rgba(255,255,255,.08);stroke-width:1}
 .lc-axis-label{fill:var(--grey);font-size:10px}
 .lc-axis-tick{stroke:rgba(255,255,255,.18);stroke-width:1}
-.lc-area{opacity:.18}
-.lc-line{fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-.lc-point{stroke:rgba(13,13,21,.9);stroke-width:1}
+
 /* Baseline points lack click-through provenance (no url+title yet).
    Dim them so the chart visibly distinguishes verified scrapes from
    migrated baseline estimates. */
-.lc-point-baseline{opacity:.45}
-.lc-disclaimer{
-  margin:6px auto 0;max-width:min(640px, 88vw);
-  font-size:11px;color:var(--grey);font-style:italic;
-  text-align:center;line-height:1.4;
-  padding:6px 10px;
-  background:rgba(255,255,255,.03);
-  border-radius:3px;
-  border-left:2px solid rgba(255,215,0,.35);
-}
-.lightbox-chart svg.lc-up    .lc-line,
-.lightbox-chart svg.lc-up    .lc-point{stroke:#4caf50}
-.lightbox-chart svg.lc-up    .lc-area,
-.lightbox-chart svg.lc-up    .lc-point{fill:#4caf50}
-.lightbox-chart svg.lc-down  .lc-line,
-.lightbox-chart svg.lc-down  .lc-point{stroke:#ff4444}
-.lightbox-chart svg.lc-down  .lc-area,
-.lightbox-chart svg.lc-down  .lc-point{fill:#ff4444}
-.lightbox-chart svg.lc-flat  .lc-line,
-.lightbox-chart svg.lc-flat  .lc-point{stroke:#aaa}
-.lightbox-chart svg.lc-flat  .lc-area,
-.lightbox-chart svg.lc-flat  .lc-point{fill:#aaa}
-.lc-annot{stroke-dasharray:2 4;opacity:.45}
-.lc-annot-max{stroke:#ff8a65}
-.lc-annot-min{stroke:#7fe6ff}
-.lc-annot-median{stroke:#ffd54f}
-.lc-annot-label{
-  font-size:9px;letter-spacing:.4px;text-transform:uppercase;
-  font-weight:700;font-family:'Bebas Neue', system-ui, sans-serif;
-}
-.lc-annot-label.lc-lab-max{fill:#ff8a65}
-.lc-annot-label.lc-lab-min{fill:#7fe6ff}
-.lc-annot-label.lc-lab-median{fill:#ffd54f}
+
 .lc-hit{fill:transparent;cursor:crosshair}
-.lc-guide{stroke:var(--accent-cyan);stroke-width:1;stroke-dasharray:3 3;opacity:0;pointer-events:none}
-.lc-guide.is-visible{opacity:.7}
-.lc-hover-point{
-  fill:var(--accent-cyan);stroke:rgba(13,13,21,.9);stroke-width:1.2;
-  opacity:0;pointer-events:none;
-}
-.lc-hover-point.is-visible{opacity:1}
 
 .lc-range{
   display:flex;gap:4px;justify-content:center;margin:0 0 8px;
@@ -3277,7 +3016,7 @@ tr.set-header:hover .set-badge,
   .lc-range button{padding:8px 12px;font-size:12px;min-height:36px}
   .lc-stat{padding:3px 8px;min-width:56px}
   .lc-stat .lc-stat-value{font-size:14px}
-  .lc-annot-label{display:none}
+  
 }
 
 /* ══ 2026-11 pass: sales chart v2, readable stat tiles, livelier logo,
@@ -3440,10 +3179,7 @@ table{min-width:920px}
     0%  {opacity:0;transform:translateY(-.55em) scale(1.3)}
     100%{opacity:1;transform:translateY(0) scale(1)}
   }
-  @keyframes heroLetterWave{
-    0%,14%,100%{translate:0 0}
-    7%         {translate:0 -.09em}
-  }
+  
   #hero p{animation:heroSubIn .7s ease-out .9s both}
   @keyframes heroSubIn{from{opacity:0;letter-spacing:6px}to{opacity:1;letter-spacing:2px}}
 }
@@ -3594,13 +3330,9 @@ table{min-width:920px}
    glint runs across the glass while the Z is round the back. ── */
 .db-letter-ball .db-ball-sweep .db-ball-frame{animation-delay:0s;animation-duration:2.7s;animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 .db-letter-ball .db-ball-sweep .db-p1{opacity:1;animation:none}
-.db-letter-ball .db-ball-sweep .db-p2{animation-name:dbSweep2}
-.db-letter-ball .db-ball-sweep .db-p3{animation-name:dbSweep3}
-.db-letter-ball .db-ball-sweep .db-p4{animation-name:dbSweep4}
+
 .db-letter-ball .db-ball-sweep .db-p5{animation-name:dbSweep5}
-@keyframes dbSweep2{0%,13.33%{opacity:0}21.48%,34.81%{opacity:1}34.85%,100%{opacity:0}}
-@keyframes dbSweep3{0%,26.67%{opacity:0}34.81%,48.15%{opacity:1}48.19%,100%{opacity:0}}
-@keyframes dbSweep4{0%,40.00%{opacity:0}48.15%,61.48%{opacity:1}61.52%,100%{opacity:0}}
+
 @keyframes dbSweep5{0%,53.33%{opacity:0}61.48%,87.41%{opacity:1}100%{opacity:0}}
 .db-ball-glint{
   position:absolute;inset:-20% -60%;pointer-events:none;opacity:0;
@@ -3623,7 +3355,7 @@ table{min-width:920px}
 }
 @media (prefers-reduced-motion: reduce){
   .db-letter-ball .db-ball-sweep .db-ball-frame{animation:none;opacity:0}
-  .db-letter-ball .db-ball-sweep .db-p3{opacity:1}
+  
 }
 
 /* ── Top 10: podium for #1-#3, picture cards for #4-#10 ── */
@@ -3634,10 +3366,7 @@ table{min-width:920px}
 #top10-body::before,#top10-body::after{content:none}
 #top10-body{background:linear-gradient(180deg,#14141d 0%,#0f0f17 100%)}
 .top10-list{display:block}
-.t10-podium-row{
-  display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:12px;align-items:end;
-  max-width:980px;margin:0 auto 14px;
-}
+
 .t10-rest{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .t10-rest .t10-card{flex:1 1 240px;max-width:calc(25% - 8px);min-width:230px}
 .t10-card{
@@ -3688,7 +3417,7 @@ table{min-width:920px}
 .t10-rank-3{order:3}
 .t10-rank-1 .t10-img{max-height:290px}
 @media(max-width:760px){
-  .t10-podium-row{grid-template-columns:1fr;gap:16px;align-items:stretch}
+  
   .t10-rank-1,.t10-rank-2,.t10-rank-3{order:0}
   .t10-podium{flex-direction:row;text-align:left;align-items:center;padding:16px 12px 12px}
   .t10-podium .t10-img{width:104px;height:104px;aspect-ratio:auto}
@@ -3830,15 +3559,6 @@ table{min-width:920px}
   background:linear-gradient(180deg,rgba(0,215,90,0) 0%,rgba(0,215,90,.34) 74%,rgba(0,190,75,.96) 92%,rgba(0,190,75,.96) 96%,rgba(0,215,90,0) 100%);
   transform:translateY(-110%);
 }
-@keyframes scouterScan{
-  0%  {opacity:0;transform:translateY(-110%)}
-  12% {opacity:1}
-  86% {opacity:1}
-  100%{opacity:0;transform:translateY(300%)}
-}
-@media (prefers-reduced-motion: no-preference){
-  /* thin scan line retired 2026-11-29: the scouter lock-on (.lockon) replaces it */
-}
 
 /* 2. Numbers that tick up: keep each digit the same width so the tile
       does not twitch while it counts */
@@ -3923,9 +3643,7 @@ table{min-width:920px}
   background:linear-gradient(180deg,rgba(0,215,90,0) 0%,rgba(0,215,90,.34) 74%,rgba(0,190,75,.96) 92%,rgba(0,190,75,.96) 96%,rgba(0,215,90,0) 100%);
   transform:translateY(-110%);
 }
-@media (prefers-reduced-motion: no-preference){
-  /* (scan line retired, see .lockon) */
-}
+
 @media(max-width:1000px){
   .top3-tile{gap:10px;padding:14px 12px 10px}
   .top3-pic{width:72px;height:72px}
@@ -4061,26 +3779,26 @@ table{min-width:920px}
 .ss-f{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .ss-f.on{opacity:1;animation:ssBlend .34s ease-in-out}
 .ss-f.on.slow{animation:ssBlend .8s ease-in-out}
-@keyframes ssSmear{0%{opacity:0;transform:scale(1.07);filter:blur(7px) brightness(1.5)}100%{opacity:1;transform:none;filter:none}}
+
 @keyframes ssBlend{0%{opacity:0}100%{opacity:1}}
 /* the camera never sits still */
-.p-balls .ss-cam{animation:ssCamBalls 1.7s ease-in both}
+
 .p-burst .ss-cam{animation:ssCamBurst .45s linear both}
 .p-rise  .ss-cam{animation:ssCamRise 1.85s ease-out both}
 .p-hold  .ss-cam{animation:ssCamHold 3.8s ease-in-out both}
 .p-lunge .ss-cam{animation:ssCamLunge 1.1s ease-in both}
-@keyframes ssCamBalls{0%{transform:scale(.92);filter:brightness(.5)}70%{filter:brightness(1.1)}100%{transform:scale(1.12);filter:brightness(1.9)}}
+
 @keyframes ssCamBurst{0%{transform:scale(1.16)}100%{transform:scale(1.14)}}
 @keyframes ssCamRise{0%{transform:scale(1.14)}100%{transform:scale(1.04)}}
 @keyframes ssCamHold{0%{transform:scale(1.04)}100%{transform:scale(1.13) translateY(-1.2%)}}
 @keyframes ssCamLunge{0%{transform:scale(1.13)}100%{transform:scale(1.45)}}
-@keyframes ssShake{0%,100%{translate:0 0}25%{translate:-7px 4px}50%{translate:6px -5px}75%{translate:-4px -3px}}
+
 /* light rays behind the balls and through the burst */
 .ss-rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;pointer-events:none;opacity:0;mix-blend-mode:screen;
   background:repeating-conic-gradient(from 0deg,rgba(255,225,140,0) 0 5deg,rgba(255,225,140,.42) 6.5deg 8deg,rgba(255,225,140,0) 10deg);
   -webkit-mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.5) 28%,transparent 58%);mask-image:radial-gradient(circle,#000 0%,rgba(0,0,0,.5) 28%,transparent 58%);
   animation:ssSpin 14s linear infinite}
-.p-balls .ss-rays{opacity:.9;transition:opacity 1.6s ease-in}
+
 .p-burst .ss-rays{opacity:.4;transition:opacity .9s;animation-duration:2.5s}
 .p-rise .ss-rays{opacity:.35;transition:opacity .8s}
 @keyframes ssSpin{to{transform:rotate(360deg)}}
@@ -4100,7 +3818,7 @@ table{min-width:920px}
 .ss-flash.go{animation:ssFlash .32s ease-out}
 .p-lunge .ss-flash{animation:none}
 @keyframes ssFlash{0%{opacity:.95}100%{opacity:0}}
-@keyframes ssWhiteOut{0%,45%{opacity:0}100%{opacity:1}}
+
 .ss-text{position:absolute;left:0;right:0;bottom:11vh;z-index:5;text-align:center;opacity:0;pointer-events:none;padding:0 16px}
 .ss-text b{display:block;font:400 clamp(44px,9vw,110px)/1 'Bebas Neue', Impact, sans-serif;letter-spacing:3px;color:#ffe14d;-webkit-text-stroke:2px #3a2a00;text-shadow:0 0 26px rgba(255,200,0,.85),0 4px 0 rgba(0,0,0,.7)}
 .ss-text span{display:block;margin-top:6px;font:800 clamp(14px,2.2vw,24px) 'Nunito', system-ui, sans-serif;color:#fff;text-shadow:0 2px 6px #000,0 0 14px rgba(0,0,0,.9)}
@@ -4324,16 +4042,9 @@ button.set-own-all:hover,button.set-own-all:focus-visible{border-color:#ffd21f;c
 #shenron-sky .sz-rise img{position:absolute;left:50%;bottom:0;width:max(62vw,70vh);translate:-50% 0;display:block;animation:szPan 8.6s cubic-bezier(.45,0,.3,1) both}
 #shenron-sky .sz-glow{position:absolute;left:50%;bottom:0;width:max(60vw,66vh);aspect-ratio:1;translate:-50% 44%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,150,.95) 0,rgba(255,200,60,.5) 30%,transparent 62%);mix-blend-mode:screen;animation:szGlow 8.6s linear both}
 #shenron-sky .sz-beam{position:absolute;left:50%;bottom:0;width:5%;height:0;translate:-50% 0;background:linear-gradient(90deg,transparent,#fff7b0 30%,#fff 50%,#fff7b0 70%,transparent);filter:drop-shadow(0 0 16px #ffd84a);opacity:0;animation:szBeam 8.6s linear both}
-#shenron-sky .sz-face{position:absolute;inset:0;opacity:0;background:#1d6b22;overflow:hidden;animation:szFace 8.6s linear both}
-#shenron-sky .sz-face-in{position:absolute;left:50%;top:50%;width:max(100vw,144.3vh);aspect-ratio:636/441;translate:-50% -50%;animation:szFaceZoom 8.6s linear both}
-#shenron-sky .sz-face-in img{position:absolute;inset:0;width:100%;height:100%;display:block}
-#shenron-sky .sz-eye{position:absolute;width:26%;aspect-ratio:1.9;border-radius:50%;background:radial-gradient(ellipse,rgba(255,60,40,.95) 0,rgba(255,0,0,.55) 40%,transparent 70%);mix-blend-mode:screen;opacity:0;animation:szEye 8.6s linear both}
-#shenron-sky .sz-eye.l{left:20%;top:20%;rotate:14deg}
-#shenron-sky .sz-eye.r{right:18%;top:20%;rotate:-14deg}
-#shenron-sky .sz-txt{position:absolute;left:0;right:0;bottom:9%;text-align:center;font:400 clamp(38px,9vw,130px)/1 'Bebas Neue',system-ui,sans-serif;letter-spacing:3px;color:#ffd21f;text-shadow:4px 4px 0 #c30,0 0 30px rgba(0,0,0,.9);opacity:0;animation:szTxt 8.6s cubic-bezier(.2,1.6,.4,1) both;padding:0 4vw}
-#shenron-sky .sz-txt small{display:block;font:800 clamp(13px,2.2vw,26px) 'Nunito',system-ui,sans-serif;letter-spacing:2px;color:#fff;text-shadow:0 2px 6px #000;margin-top:.5em}
+
 #shenron-sky .sz-bolt{position:absolute;inset:0;background:#dfe8ff;opacity:0;pointer-events:none;animation:szBolt 8.6s linear both}
-#shenron-sky .sz-white{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;animation:szWhite 8.6s linear both}
+
 #shenron-sky .sz-skip{position:absolute;right:16px;top:12px;font:800 11px 'Nunito',system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.6)}
 #shenron-sky.out{opacity:0;transition:opacity .3s}
 @keyframes szDark{0%{translate:0 -105%}13%,96%{translate:0 0;opacity:1}100%{translate:0 0;opacity:0}}
@@ -4343,12 +4054,6 @@ button.set-own-all:hover,button.set-own-all:focus-visible{border-color:#ffd21f;c
 @keyframes szRiseBox{0%,24%{opacity:0}32%,100%{opacity:1}}
 @keyframes szPan{0%,30%{translate:-50% 0;scale:1.04}60%,100%{translate:-50% calc(100% - 100vh);scale:1.12}}
 @keyframes szGlow{0%,30%{opacity:1;translate:-50% 44%}60%,100%{opacity:.2;translate:-50% 300%}}
-@keyframes szFace{0%,62%{opacity:0}63%,95%{opacity:1}97%,100%{opacity:0}}
-@keyframes szFaceZoom{0%,62%{scale:1.5;filter:brightness(2.4) blur(4px)}67%{scale:1.02;filter:none}95%,100%{scale:1.16}}
-@keyframes szEye{0%,68%{opacity:0;scale:.8}72%{opacity:1;scale:1.2}76%{opacity:.5;scale:1}80%{opacity:1;scale:1.25}86%{opacity:.6}92%{opacity:1;scale:1.7}100%{opacity:0}}
-@keyframes szTxt{0%,70%{opacity:0;scale:3}75%,93%{opacity:1;scale:1}96%,100%{opacity:0;scale:1}}
-@keyframes szWhite{0%,100%{opacity:0}}
-@keyframes szShake{0%,29%{translate:0 0}31%{translate:-2px 2px}34%{translate:2px -2px}37%{translate:-3px -1px}40%{translate:3px 2px}43%{translate:-2px 2px}46%{translate:2px -3px}49%{translate:-3px 1px}52%{translate:3px -1px}55%{translate:-2px 2px}58%{translate:2px -2px}61%,100%{translate:0 0}}
 
 /* ── Kid Goku on the Nimbus: back-to-top button (appears once you scroll down) ── */
 #nimbus-top{position:fixed !important;z-index:8990 !important;right:14px;bottom:16px;width:104px;padding:0;border:0;background:none;cursor:pointer;opacity:0;visibility:hidden;scale:.6;transition:opacity .25s,scale .25s cubic-bezier(.2,1.6,.4,1),visibility 0s .25s,bottom .2s;-webkit-tap-highlight-color:transparent}
@@ -4370,10 +4075,6 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 
 /* ── Manga-spine art beside the Collection Progress / Profile buttons ── */
 @media(min-width:601px){.cp-header-row{align-items:center}}
-/* It stretches to fill all the free width, so its height follows from the
-   picture's own shape (never cropped, never squashed), up to a cap. */
-.cp-spine{flex:1 1 0;min-width:0;width:auto;height:auto;aspect-ratio:2000/174;max-height:116px;object-fit:contain;object-position:center;filter:drop-shadow(0 3px 8px rgba(0,0,0,.45))}
-@media(max-width:700px){.cp-spine{flex:none;order:-1;width:100%;max-height:none}}
 
 /* ── Masthead tidy (2026-11-29): everything above the Top 10 bar ──
    Smaller title, one-colour readable tagline, no empty strip for the
@@ -4505,7 +4206,6 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 .sc-cost{font:700 12px 'Nunito',system-ui,sans-serif;color:#a9a9b8}
 .sc-cost b{color:#ffd21f}
 .sc-cost.is-done{color:#6dff9c}
-.sc-row.row-collapsed .sc-prog{display:none}
 
 /* ── More filters: the second filter row folds away (2026-11-29) ──
    Saga, Anime, Set type, the two price ranges, All and Reset sit behind
@@ -5049,9 +4749,9 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 #art-modal-inner{display:flex;flex-direction:column;gap:12px;max-width:min(600px,94vw);max-height:none;overflow:visible;margin:auto}
 #art-modal-header{order:0}
 #art-modal-stats{order:1;width:100%;max-width:none;padding:14px 16px;gap:10px;margin-top:0}
-#art-modal-gallery-title{order:2;align-self:stretch;margin:6px 0 0;text-align:left;font-family:'Bebas Neue', system-ui, sans-serif;font-size:15px;letter-spacing:1px;color:var(--orange)}
+
 #art-modal-img{order:3;align-self:center;width:auto;max-width:100%;max-height:300px;object-fit:contain;border-radius:8px}
-#art-modal-caption{order:4}
+
 #art-modal-close{top:-8px;right:-4px}
 .pl-box{
   text-align:center;padding:12px 12px 10px;border-radius:8px;
@@ -5086,7 +4786,7 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
 @media (prefers-reduced-motion: reduce){
   #compare-bar{transition:none}
   .cp-section .cp-chevron{transition:none}
-  .sc-row .sc-bar-fill{transition:none}
+  
 }
 
 /* ════════════════════════════════════════════════════════════════════════
