@@ -3583,7 +3583,8 @@ tr.set-header td.strip-on,.card-set-header.strip-on{
 }
 tr.set-header td.strip-on{height:118px}
 /* text stacks on the dark left side: name / type, date / buttons */
-tr.set-header td.strip-on{vertical-align:middle}
+tr.set-header td.strip-on{vertical-align:middle;padding-top:12px;padding-bottom:12px}
+tr.set-header td.strip-on .sh-name{font-size:clamp(22px,2.2vw,31px)}
 tr.set-header td.strip-on .sh-name{display:block;margin-bottom:6px}
 tr.set-header td.strip-on .set-badge{margin-left:0}
 tr.set-header td.strip-on .sh-meta{display:inline;margin-left:8px;margin-top:0}
