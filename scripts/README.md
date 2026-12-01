@@ -829,3 +829,36 @@ test server. New set pages get it from `setpages/build.py`.
   so sales volume stands in for "most owned".
 - **"Gohan" means Goku's son**: the character search and banner leave out
   Grandpa Gohan unless "grandpa" is typed (`characterMatches`).
+
+## Label audit and figure heights (2026-11-30)
+
+- **Saga names:** "Dragon Ball Saga" → **Emperor Pilaf Saga**, "Piccolo Daimao
+  Saga" → **King Piccolo Saga**, "23rd Tenkaichi Budokai" → **23rd Tenkaichi
+  Budokai Saga**. Old shared links (`?sg=`) are translated on load.
+- **Every figure checked** (prize, character, anime, saga, line) against
+  Bandai's official prize pages (1kuji.com, incl. the `am_db…` amusement-kuji
+  pages for SMSP / BWFC) and the figure pictures: 182 figures corrected.
+  Highlights: Cell-era figures moved from Android Saga to Cell Saga; Bardock
+  figures to Bardock Saga; Super: Broly / Super Hero figures to Dragon Ball
+  Super; "Kid Goku" for kid Goku; "Son" dropped from names (Goku, Gohan,
+  Goten); spelled-out forms (Ultra Instinct, Super Saiyan Blue, Limit Breaker,
+  Full Power, Evolved); the BWFC "Son Goku" statue is base-form Goku; the
+  2019 SMSP Gogeta is Super Saiyan Blue; the four BWFC sets' release months
+  fixed from Bandai's pages (June 2020, Jan 2021, July 2021, Oct 2021).
+  Working files: `.claude/pricing/labels/` (brief, proposals, decisions,
+  `apply.py`) in the private tools repo.
+- **Renames keep saved data:** 119 figure keys changed; `KEY_RENAMES` in
+  `site.js` moves visitors' Wishlist, Collection (with counts) and Compare,
+  and every data loader translates old keys too. When renaming a figure, run
+  `apply.py` (it renames keys in the price, shop and size files and adds the
+  `KEY_RENAMES` entries), then regenerate `tests/expected-prices.json`.
+- **`data/raw-sets.js` now loads with `?v=`** like `site.css` / `site.js`:
+  bump all three tags in `index.html` (and `sw.js` PRECACHE) when any of them
+  change, so the page and its catalogue always match.
+- **Heights:** `data/figure-sizes.json`, 392 of 408 figures, 391 from Bandai's
+  official pages and 1 from a retailer. Notes cover two-figure prizes (tallest
+  figure given), pieces with effect parts, and vehicles (Bandai's single size).
+  The 16 without a height: 12 ASSEMBLE D–G figures (Bandai gives only a range
+  per tier), the two GIGANT NAME logos (widths only), SMSP Son Goku "Lunar New
+  Year Ver." and "1.5 Brush II" (no source found). Set pages show the height
+  too.

@@ -42,7 +42,7 @@
  *
  * SAGAS list (display order):
  *   Dragon Ball Saga, 21st Tenkaichi Budokai Saga, Red Ribbon Army Saga,
- *   Fortuneteller Baba Saga, 22nd Tenkaichi Budokai Saga, Piccolo Daimao Saga,
+ *   Fortuneteller Baba Saga, 22nd Tenkaichi Budokai Saga, King Piccolo Saga,
  *   23rd Tenkaichi Budokai, Saiyan Saga, Namek Saga, Android Saga, Buu Saga,
  *   Beerus Saga, Resurrection F Saga, Universe 6 Saga, Future Saga,
  *   Tournament of Power Saga, Movies Saga, Daima Saga,
@@ -270,6 +270,164 @@ const COLLECTION_KEY = 'kuji.collection.v1';
     arr.forEach(e => { if(e && typeof e.key === 'string') merged.add(e.key); });
     localStorage.setItem(WATCHLIST_KEY, JSON.stringify([...merged]));
     localStorage.removeItem('kuji.watchlist.v2');
+  }catch(e){}
+})();
+
+// ── Figure renames ──
+// A figure's saved key is "set|prize|character". When a label is corrected
+// the key changes, so KEY_RENAMES maps old key → new key and everyone's
+// Wishlist, Collection (with copy counts) and Compare move to the new name the
+// next time they visit. Add entries; never remove them (a visitor may come back
+// a year later). Chains (a → b, b → c) are followed.
+const KEY_RENAMES = {
+// renames:begin
+"Saiyajin, Koko ni Kiwamareri|Prize A|UI Goku": "Saiyajin, Koko ni Kiwamareri|Prize A|Ultra Instinct Goku",
+"Saiyajin, Koko ni Kiwamareri|Prize E|Super Saiyan 'Rose' Goku Black": "Saiyajin, Koko ni Kiwamareri|Prize E|Super Saiyan Rose Goku Black",
+"Battle of World|Prize B|Super Saiyan / Super Saiyan 2 Gohan": "Battle of World|Prize B|Super Saiyan 2 Gohan",
+"Battle of World|Prize D|UI Goku": "Battle of World|Prize D|Ultra Instinct Goku",
+"The 20th Film|Prize A|Super Saiyan Broly": "The 20th Film|Prize A|Super Saiyan Broly (Full Power)",
+"The 20th Film|LOP|Super Saiyan Broly": "The 20th Film|LOP|Super Saiyan Broly (Full Power)",
+"Super Dragon Ball Heroes|Prize B|UI Goku": "Super Dragon Ball Heroes|Prize B|Ultra Instinct Goku",
+"The Greatest Saiyan|LOP|Golden Great Ape (Oozaru)": "The Greatest Saiyan|LOP|Golden Great Ape Goku",
+"Extreme Saiyan|Prize A|UI Goku": "Extreme Saiyan|Prize A|Ultra Instinct Goku",
+"Extreme Saiyan|LOP|UI \"Sign\" Goku": "Extreme Saiyan|LOP|Ultra Instinct Sign Goku",
+"History of Rivals|LOP|Yamcha with Puar": "History of Rivals|LOP|Yamcha & Puar",
+"Ultimate Variation|Prize B|UI Goku": "Ultimate Variation|Prize B|Ultra Instinct Goku",
+"Ultimate Variation|Prize C|Super Saiyan Broly": "Ultimate Variation|Prize C|Super Saiyan Broly (Full Power)",
+"Ultimate Variation|Prize E|UI \"Sign\" Goku": "Ultimate Variation|Prize E|Ultra Instinct Sign Goku",
+"Ultimate Variation|Prize F|Super Saiyan Blue Vegeta": "Ultimate Variation|Prize F|Super Saiyan Blue Evolved Vegeta",
+"Strong Chains!!|LOP|Krillin & Gohan": "Strong Chains!!|LOP|Krillin & Kid Gohan",
+"Dragon Ball VS Omnibus|Prize A|UI Goku": "Dragon Ball VS Omnibus|Prize A|Ultra Instinct Goku",
+"Super Dragon Ball Heroes Saga|Prize A|Super Saiyan 4 Broly": "Super Dragon Ball Heroes Saga|Prize A|Super Saiyan 4 Broly (Full Power)",
+"Super Dragon Ball Heroes Saga|Prize E|UI Goku": "Super Dragon Ball Heroes Saga|Prize E|Ultra Instinct Goku",
+"Dragon Ball vs Omnibus Z|Prize B|Super Saiyan Broly": "Dragon Ball vs Omnibus Z|Prize B|Super Saiyan Broly (Full Power)",
+"Dragon Ball vs Omnibus Z|Prize F|Dende": "Dragon Ball vs Omnibus Z|Prize F|Dende & Dragon Balls",
+"Back to the Film|Prize A|Super Saiyan Broly": "Back to the Film|Prize A|Super Saiyan Broly (Full Power)",
+"Back to the Film|LOP|Super Saiyan Broly": "Back to the Film|LOP|Super Saiyan Broly (Full Power)",
+"Super Dragon Ball Heroes: 3rd Mission|Prize B|Super Saiyan 4 Xeno Vegito": "Super Dragon Ball Heroes: 3rd Mission|Prize B|Super Full Power Saiyan 4 Limit Breaker Xeno Vegito",
+"Super Dragon Ball Heroes: 3rd Mission|Prize E|Super Saiyan 4 Xeno Goku": "Super Dragon Ball Heroes: 3rd Mission|Prize E|Super Full Power Saiyan 4 Limit Breaker Xeno Goku",
+"Super Dragon Ball Heroes: 3rd Mission|LOP|Super Saiyan 4 Broly": "Super Dragon Ball Heroes: 3rd Mission|LOP|Super Full Power Saiyan 4 Limit Breaker Broly",
+"Dragon Ball vs Omnibus Super|Prize A|Super Saiyan Blue Goku & Vegeta": "Dragon Ball vs Omnibus Super|Prize A|Super Saiyan Blue Goku & Super Saiyan Blue Vegeta",
+"EX: Mystical Adventure|Prize A|Goku": "EX: Mystical Adventure|Prize A|Kid Goku",
+"EX: Mystical Adventure|Prize B|Piccolo Daimao": "EX: Mystical Adventure|Prize B|King Piccolo",
+"EX: Fear of Androids|Prize A|Android #16": "EX: Fear of Androids|Prize A|Android 16",
+"EX: Fear of Androids|Prize B|Android #17": "EX: Fear of Androids|Prize B|Android 17",
+"EX: Fear of Androids|Prize C|Android #18": "EX: Fear of Androids|Prize C|Android 18",
+"EX: Fear of Androids|Prize D|Android #19": "EX: Fear of Androids|Prize D|Android 19",
+"EX: Fear of Androids|Prize E|Android #20": "EX: Fear of Androids|Prize E|Android 20",
+"EX: Fear of Androids|LOP|Android #16": "EX: Fear of Androids|LOP|Android 16",
+"History of the Film|Prize E|Janemba": "History of the Film|Prize E|Super Janemba",
+"History of the Film|LOP|Super Saiyan Broly": "History of the Film|LOP|Legendary Super Saiyan Broly",
+"Dragon Ball vs Omnibus Ultra|Prize B|Ultimate Piccolo": "Dragon Ball vs Omnibus Ultra|Prize B|Piccolo (Potential Unleashed)",
+"Super Dragon Ball Heroes: 4th Mission|Prize C|Super Saiyan 4 Xeno Goku": "Super Dragon Ball Heroes: 4th Mission|Prize C|Super Full Power Saiyan 4 Limit Breaker Xeno Goku",
+"Super Dragon Ball Heroes: 4th Mission|Prize D|Super Saiyan 4 Xeno Vegeta": "Super Dragon Ball Heroes: 4th Mission|Prize D|Super Full Power Saiyan 4 Limit Breaker Xeno Vegeta",
+"Super Dragon Ball Heroes: 4th Mission|LOP|Super Saiyan 4 Xeno Gogeta": "Super Dragon Ball Heroes: 4th Mission|LOP|Super Full Power Saiyan 4 Limit Breaker Xeno Gogeta",
+"Dragon Ball vs Omnibus Great|Prize B|Ultimate Piccolo": "Dragon Ball vs Omnibus Great|Prize B|Piccolo (Potential Unleashed)",
+"Dragon Ball vs Omnibus Great|Prize C|Super Goku": "Dragon Ball vs Omnibus Great|Prize C|Super Saiyan Goku (Ultra Super Saiyan)",
+"Dragon Ball vs Omnibus Great|LOP|Cell (Complete)": "Dragon Ball vs Omnibus Great|LOP|Perfect Cell",
+"EX: The Fierce Men of Turtle Hermit School|Prize A|Goku": "EX: The Fierce Men of Turtle Hermit School|Prize A|Kid Goku",
+"EX: The Fierce Men of Turtle Hermit School|LOP|Goku": "EX: The Fierce Men of Turtle Hermit School|LOP|Kid Goku",
+"EX: Fierce Fighting!! World Tournament|Prize C|Piccolo": "EX: Fierce Fighting!! World Tournament|Prize C|Piccolo Jr.",
+"Duel to the Future|Prize C|Future Super Saiyan Gohan": "Duel to the Future|Prize C|Super Saiyan Future Gohan",
+"Dragon Ball vs Omnibus Amazing|LOP|Semi-perfect Cell": "Dragon Ball vs Omnibus Amazing|LOP|Semi-Perfect Cell",
+"EX: Temple Above the Clouds|Prize A|Goku & Korin": "EX: Temple Above the Clouds|Prize A|Kid Goku & Korin",
+"Dragon Ball Daima|Prize A|Goku mini & Supreme Kai Shin": "Dragon Ball Daima|Prize A|Goku (Mini) & Supreme Kai (Mini)",
+"Dragon Ball Daima|LOP|Shenron": "Dragon Ball Daima|LOP|Shenron (Special Color Ver.)",
+"Dragon Ball vs Omnibus Ultimate|Prize A|Super Saiyan 3 Goku": "Dragon Ball vs Omnibus Ultimate|Prize A|Super Saiyan 3 Goku (GT)",
+"Dragon Ball vs Omnibus Ultimate|Prize D|Super Majin Buu": "Dragon Ball vs Omnibus Ultimate|Prize D|Super Buu (Gohan Absorbed)",
+"Dragon Ball vs Omnibus Ultimate|Prize F|Kakarot": "Dragon Ball vs Omnibus Ultimate|Prize F|Kakarot (Baby Goku in Saiyan Pod)",
+"Dragon Ball vs Omnibus Ultimate|LOP|Golden Oozaru Goku": "Dragon Ball vs Omnibus Ultimate|LOP|Golden Great Ape Goku",
+"EX: Goku Training Edition|Prize A|Goku & Krillin": "EX: Goku Training Edition|Prize A|Kid Goku & Krillin",
+"Dragon Ball Daima 2|Prize D|Gomah": "Dragon Ball Daima 2|Prize D|Giant Gomah",
+"Dragon Ball Daima 2|Prize E|Sky Seed Figure": "Dragon Ball Daima 2|Prize E|Goku (Mini), Supreme Kai (Mini) & Glorio — Sky Seed",
+"Dragon Ball vs Omnibus Cross|LOP|Cell Explosion": "Dragon Ball vs Omnibus Cross|LOP|Cell (Self-Destruct)",
+"Dragon Ball GT|Prize C|Son Goku GT": "Dragon Ball GT|Prize C|Kid Goku GT",
+"EX: Showdown! Red Ribbon Army|Prize A|Son Goku": "EX: Showdown! Red Ribbon Army|Prize A|Kid Goku",
+"EX: Showdown! Red Ribbon Army|Prize D|Son Goku, Bulma & Krillin Submarine": "EX: Showdown! Red Ribbon Army|Prize D|Kid Goku, Bulma & Krillin (Submarine)",
+"EX: Showdown! Red Ribbon Army|LOP|Android 8 & Son Goku": "EX: Showdown! Red Ribbon Army|LOP|Android 8 & Kid Goku",
+"Spectacle Battle|Prize A|Son Goku": "Spectacle Battle|Prize A|Goku",
+"Spectacle Battle|Prize B|Son Gohan": "Spectacle Battle|Prize B|Gohan",
+"Spectacle Battle|Prize E|Super Saiyan Son Goku & Super Saiyan 2 Son Gohan": "Spectacle Battle|Prize E|Super Saiyan Goku & Super Saiyan 2 Gohan",
+"Spectacle Battle|LOP|Super Saiyan Son Goku": "Spectacle Battle|LOP|Super Saiyan Goku",
+"Masterlise Outside|Prize A|Ultra Instinct Son Goku & Son Gohan Beast": "Masterlise Outside|Prize A|Ultra Instinct Goku & Beast Gohan",
+"Spirit of the Saiyan|Prize A|Son Goku": "Spirit of the Saiyan|Prize A|Goku",
+"Spirit of the Saiyan|Prize C|Son Goten": "Spirit of the Saiyan|Prize C|Goten",
+"Spirit of the Saiyan|LOP|Son Goku & Son Gohan": "Spirit of the Saiyan|LOP|Goku & Kid Gohan",
+"Dragonball Snap Collection|Prize A|Son Goku (Snap Figure)": "Dragonball Snap Collection|Prize A|Goku (Snap Figure)",
+"Dragonball Snap Collection|Prize B|Son Gohan (Snap Figure)": "Dragonball Snap Collection|Prize B|Gohan (Snap Figure)",
+"Dragonball Snap Collection|LOP|Gohan Childhood Ver. — Shounen Ki (Snap Figure)": "Dragonball Snap Collection|LOP|Kid Gohan (Snap Figure)",
+"Dragon Ball Fantastic Adventure|Prize A|Son Goku & Bulma on Bike": "Dragon Ball Fantastic Adventure|Prize A|Kid Goku & Bulma (Bike)",
+"Dragon Ball Fantastic Adventure|LOP|Son Goku": "Dragon Ball Fantastic Adventure|LOP|Kid Goku",
+"Dragon Ball Dragon History|Prize A|Revible Moment — Goku vs Piccolo (Ma Junior)": "Dragon Ball Dragon History|Prize A|Revible Moment — Goku vs Piccolo Jr.",
+"Dragon Ball Dragon History II|Prize A|Revible Moment — Son Goku": "Dragon Ball Dragon History II|Prize A|Revible Moment — Kid Goku",
+"Dragon Ball Dragon History II|Prize D|Super Saiyan Gotenks & Ghost Revible Moment": "Dragon Ball Dragon History II|Prize D|Revible Moment — Super Saiyan Gotenks & Ghosts",
+"Dragon Ball Fantastic Adventure 2|Prize A|Son Goku & Krillin (Milk Delivery)": "Dragon Ball Fantastic Adventure 2|Prize A|Kid Goku & Krillin (Milk Delivery)",
+"Dragon Ball Fantastic Adventure 2|LOP|Son Goku & Chi-Chi": "Dragon Ball Fantastic Adventure 2|LOP|Kid Goku & Chi-Chi",
+"Dragon Ball Fantastic Adventure 3|Prize A|Son Goku, Bulma & Oolong (Ox-King's Car)": "Dragon Ball Fantastic Adventure 3|Prize A|Kid Goku, Bulma & Oolong (Ox-King's Car)",
+"Dragon Ball Fantastic Adventure 3|LOP|Son Goku & Bulma": "Dragon Ball Fantastic Adventure 3|LOP|Kid Goku & Bulma",
+"Dragonball Snap Collection 2|Prize A|Son Goku & Chi-Chi (Snap Figure)": "Dragonball Snap Collection 2|Prize A|Goku & Chi-Chi (Snap Figure)",
+"Dragonball Snap Collection 2|Prize B|Son Goku (Snap Figure)": "Dragonball Snap Collection 2|Prize B|Kid Goku (Snap Figure)",
+"Dragonball Snap Collection 2|Prize D|Son Gohan (Snap Figure)": "Dragonball Snap Collection 2|Prize D|Kid Gohan (Snap Figure)",
+"Dragonball Snap Collection 2|LOP|Son Gohan & Videl (Snap Figure)": "Dragonball Snap Collection 2|LOP|Gohan & Videl (Snap Figure)",
+"Dragonball Snap Collection 3|Prize A|Bulma & Son Goku (Snap Figure)": "Dragonball Snap Collection 3|Prize A|Bulma & Kid Goku (Snap Figure)",
+"Dragonball Snap Collection 3|Prize B|Trunks, Bulma & Baby Trunks (Snap Figure)": "Dragonball Snap Collection 3|Prize B|Future Trunks, Bulma & Baby Trunks (Snap Figure)",
+"Dragonball Snap Collection 3|LOP|Son Goku & Bulma (Snap Figure)": "Dragonball Snap Collection 3|LOP|Kid Goku & Bulma (Snap Figure)",
+"Dragon Ball ASSEMBLE COLLECTION|Prize A|Son Goku (Red Gi)": "Dragon Ball ASSEMBLE COLLECTION|Prize A|Kid Goku (Turtle School Gi)",
+"Dragon Ball ASSEMBLE COLLECTION|Prize A|Son Goku (Blue Gi)": "Dragon Ball ASSEMBLE COLLECTION|Prize A|Kid Goku (Blue Gi)",
+"Dragon Ball ASSEMBLE COLLECTION|Prize C|Lunch (Blue Hair)": "Dragon Ball ASSEMBLE COLLECTION|Prize C|Launch (Blue Hair)",
+"Dragon Ball ASSEMBLE COLLECTION|Prize C|Lunch (Blonde Hair)": "Dragon Ball ASSEMBLE COLLECTION|Prize C|Launch (Blonde Hair)",
+"Dragon Ball ASSEMBLE COLLECTION|Prize D|Krillin (Red Gi)": "Dragon Ball ASSEMBLE COLLECTION|Prize D|Krillin (Turtle School Gi)",
+"Dragon Ball ASSEMBLE COLLECTION|Prize E|Tenshinhan": "Dragon Ball ASSEMBLE COLLECTION|Prize E|Tien",
+"Dragon Ball ASSEMBLE COLLECTION|Prize E|Chaozu": "Dragon Ball ASSEMBLE COLLECTION|Prize E|Chiaotzu",
+"Dragon Ball ASSEMBLE COLLECTION|Prize G|Karin": "Dragon Ball ASSEMBLE COLLECTION|Prize G|Korin",
+"Dragon Ball Genkidamatsuri|Vegeta SSJ|Vegeta SSJ": "Dragon Ball Genkidamatsuri|Vegeta SSJ|Super Saiyan Vegeta",
+"SMSP — The Vegeta|01 The Brush|Vegeta SSJ": "SMSP — The Vegeta|01 The Brush|Super Saiyan Vegeta",
+"SMSP — The Vegeta|02 The Original|Vegeta SSJ": "SMSP — The Vegeta|02 The Original|Super Saiyan Vegeta",
+"SMSP — The Vegeta|03 The Tones|Vegeta SSJ": "SMSP — The Vegeta|03 The Tones|Super Saiyan Vegeta",
+"SMSP — The Vegeta|04 Two Dimensions|Vegeta SSJ": "SMSP — The Vegeta|04 Two Dimensions|Super Saiyan Vegeta",
+"SMSP — The Gogeta (Broly Movie)|01 The Brush|Super Saiyan Gogeta": "SMSP — The Gogeta (Broly Movie)|01 The Brush|Super Saiyan Blue Gogeta",
+"SMSP — The Gogeta (Broly Movie)|03 The Tones|Super Saiyan Gogeta": "SMSP — The Gogeta (Broly Movie)|03 The Tones|Super Saiyan Blue Gogeta",
+"SMSP — The Gogeta (Broly Movie)|04 Two Dimensions|Super Saiyan Gogeta": "SMSP — The Gogeta (Broly Movie)|04 Two Dimensions|Super Saiyan Blue Gogeta",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|01 The Brush|Super Saiyan Goku": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|01 The Brush|Goku",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|02 The Original|Super Saiyan Goku": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|02 The Original|Goku",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|03 The Tones|Super Saiyan Goku": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|03 The Tones|Goku",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|04 Two Dimensions|Super Saiyan Goku": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|04 Two Dimensions|Goku",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|Daimatsuri Ver.|Super Saiyan Goku": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|Daimatsuri Ver.|Goku",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|01 The Brush|Gogeta SSGSS": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|01 The Brush|Super Saiyan Blue Gogeta",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|02 The Original|Gogeta SSGSS": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|02 The Original|Super Saiyan Blue Gogeta",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|03 The Tones|Gogeta SSGSS": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|03 The Tones|Super Saiyan Blue Gogeta",
+"BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|04 Two Dimensions|Gogeta SSGSS": "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|04 Two Dimensions|Super Saiyan Blue Gogeta",
+"Ichiban Kuji DRAGON BALL 40th — Part 1|Prize A|Volume 1 Comics Vignette (Goku as a kid)": "Ichiban Kuji DRAGON BALL 40th — Part 1|Prize A|Kid Goku & Shenron (Volume 1 Comics Vignette)",
+"Ichiban Kuji DRAGON BALL 40th — Part 1|Prize B|Son Goku & Majin Buu": "Ichiban Kuji DRAGON BALL 40th — Part 1|Prize B|Goku & Majin Buu (Volume 42 Comics Vignette)",
+"Ichiban Kuji DRAGON BALL 40th — Part 1|LOP|SSJ Goku Giga Manga Structure (Last One Ver.)": "Ichiban Kuji DRAGON BALL 40th — Part 1|LOP|Super Saiyan Goku Giga Manga Structure",
+// renames:end
+};
+function renamedKey(k){
+  let n = k, guard = 0;
+  while(typeof n === 'string' && KEY_RENAMES[n] && guard++ < 10) n = KEY_RENAMES[n];
+  return n;
+}
+(function _applyKeyRenames(){
+  if(!Object.keys(KEY_RENAMES).length) return;
+  const fixList = (store, key) => {
+    try{
+      const raw = store.getItem(key); if(!raw) return;
+      const arr = JSON.parse(raw); if(!Array.isArray(arr)) return;
+      let changed = false; const out = [];
+      arr.forEach(k => { const n = renamedKey(k); if(n !== k) changed = true; if(!out.includes(n)) out.push(n); });
+      if(changed) store.setItem(key, JSON.stringify(out));
+    }catch(e){}
+  };
+  fixList(localStorage, WATCHLIST_KEY);
+  fixList(localStorage, COLLECTION_KEY);
+  fixList(sessionStorage, 'kuji.compare.v1');
+  try{
+    const raw = localStorage.getItem('kuji.collection.counts.v1');
+    if(raw){
+      const obj = JSON.parse(raw); let changed = false; const out = {};
+      Object.keys(obj || {}).forEach(k => { const n = renamedKey(k); if(n !== k) changed = true; out[n] = Math.max(out[n] || 0, obj[k]); });
+      if(changed) localStorage.setItem('kuji.collection.counts.v1', JSON.stringify(out));
+    }
   }catch(e){}
 })();
 
@@ -541,6 +699,9 @@ const URL_FIELDS = [
 
 function readUrlState(){
   const params = new URLSearchParams(location.search);
+  // saga names renamed on 2026-11-30: old shared links still open the right saga
+  const SAGA_RENAMED = {"Dragon Ball Saga": "Emperor Pilaf Saga", "Piccolo Daimao Saga": "King Piccolo Saga", "23rd Tenkaichi Budokai": "23rd Tenkaichi Budokai Saga"};
+  if(SAGA_RENAMED[params.get('sg')]) params.set('sg', SAGA_RENAMED[params.get('sg')]);
   URL_FIELDS.forEach(([id, key])=>{
     const el = document.getElementById(id);
     if(!el) return;
@@ -2771,13 +2932,13 @@ function showRankUp(from, to, next, pa, pb, figs){
 // Each saga lists [file, caption]; files live in img/ as <file>.jpg.
 // Only pictures that really belong to that saga go here.
 const SAGA_ART = {
-  "Dragon Ball Saga": [["saga-dragon-ball-1","Goku meets Bulma"],["saga-dragon-ball-2","Master Roshi's Kamehameha"],["saga-dragon-ball-3","Yamcha vs. Goku"],["art-bulma-goku-drive","Art by Akira Toriyama"],["art-dragon-ball-promo","Art by Akira Toriyama"],["art-bulma-bike-color","Art by Akira Toriyama"]],
+  "Emperor Pilaf Saga": [["saga-dragon-ball-1","Goku meets Bulma"],["saga-dragon-ball-2","Master Roshi's Kamehameha"],["saga-dragon-ball-3","Yamcha vs. Goku"],["art-bulma-goku-drive","Art by Akira Toriyama"],["art-dragon-ball-promo","Art by Akira Toriyama"],["art-bulma-bike-color","Art by Akira Toriyama"]],
   "21st Tenkaichi Budokai Saga": [["saga-21st-budokai-1","Krillin and Jackie Chun"],["saga-21st-budokai-2","Milk delivery training"],["saga-21st-budokai-3","Jackie Chun's Sleepy Boy Technique"],["saga-21st-budokai-4","Goku vs. Giran"],["saga-21st-budokai-5","Giran's Merry-Go-Round Gum"]],
   "Red Ribbon Army Saga": [["saga-red-ribbon-1","The Red Ribbon Army flag"],["saga-red-ribbon-2","Goku kicks Colonel Silver"],["saga-red-ribbon-3","General Blue"],["saga-red-ribbon-4","Mercenary Tao attacks Goku"],["saga-red-ribbon-5","Goku vs. Mercenary Tao"],["saga-red-ribbon-6","Commander Red, Staff Officer Black and General Blue"],["saga-red-ribbon-7","Goku vs. Major Metallitron"]],
   "Fortuneteller Baba Saga": [["saga-baba-1b","Spike the Devil Man"],["saga-baba-2","Goku vs. Grandpa Gohan"],["saga-baba-3b","Goku reunites with Grandpa Gohan"],["saga-baba-4","Goku and Grandpa Gohan"],["saga-baba-5","Grandpa Gohan"],["saga-baba-6","The Pilaf Machine"]],
   "22nd Tenkaichi Budokai Saga": [["saga-22nd-budokai-1","Tien vs. Jackie Chun"],["saga-22nd-budokai-2","Tien's Tri-Beam"],["saga-22nd-budokai-3","Tien breaks Yamcha's leg"],["saga-22nd-budokai-4","Krillin vs. Chiaotzu"],["saga-22nd-budokai-5","Master Shen and his students"],["saga-22nd-budokai-6","Chiaotzu's telekinesis"]],
-  "Piccolo Daimao Saga": [["saga-piccolo-daimao-1","Goku confronts King Piccolo"],["saga-piccolo-daimao-2","King Piccolo on his throne"],["saga-piccolo-daimao-3","The Evil Containment Wave"],["art-toriyama-24","Art by Akira Toriyama"],["saga-piccolo-daimao-4","King Piccolo regains his youth"],["saga-piccolo-daimao-5","Goku finds Krillin"],["saga-piccolo-daimao-6","Cymbal vs. Yajirobe"]],
-  "23rd Tenkaichi Budokai": [["saga-23rd-budokai-1","Goku vs. Piccolo Jr."],["saga-23rd-budokai-2b","Goku arrives, all grown up"],["saga-23rd-budokai-3b","Piccolo Jr. reflects the Evil Containment Wave"],["saga-23rd-budokai-4","Tien vs. Cyborg Tao"],["saga-23rd-budokai-5","Hero's Exploding Wave"]],
+  "King Piccolo Saga": [["saga-piccolo-daimao-1","Goku confronts King Piccolo"],["saga-piccolo-daimao-2","King Piccolo on his throne"],["saga-piccolo-daimao-3","The Evil Containment Wave"],["art-toriyama-24","Art by Akira Toriyama"],["saga-piccolo-daimao-4","King Piccolo regains his youth"],["saga-piccolo-daimao-5","Goku finds Krillin"],["saga-piccolo-daimao-6","Cymbal vs. Yajirobe"]],
+  "23rd Tenkaichi Budokai Saga": [["saga-23rd-budokai-1","Goku vs. Piccolo Jr."],["saga-23rd-budokai-2b","Goku arrives, all grown up"],["saga-23rd-budokai-3b","Piccolo Jr. reflects the Evil Containment Wave"],["saga-23rd-budokai-4","Tien vs. Cyborg Tao"],["saga-23rd-budokai-5","Hero's Exploding Wave"]],
   "Saiyan Saga": [["saga-saiyan-1","Gohan's rage against Raditz"],["saga-saiyan-2","Beam struggle with Vegeta"],["saga-saiyan-3","It's over 9000!"],["saga-saiyan-4","Great Ape Gohan"],["saga-saiyan-5","The Special Beam Cannon"],["saga-saiyan-6","Nappa vs. Piccolo and Krillin"],["saga-saiyan-7","Vegeta and Nappa"]],
   "Namek Saga": [["saga-namek-1b","Goku turns Super Saiyan"],["saga-namek-2","Goku vs. Frieza"],["saga-namek-3","Porunga is summoned"],["saga-namek-4","Captain Ginyu's body change"],["art-img-6340","Art by Akira Toriyama"]],
   "Android Saga": [["saga-android-1b","Goku shows off Instant Transmission"],["saga-android-2","Future Trunks slices Frieza"],["saga-android-3b","Android 18 vs. Vegeta"],["saga-cell-1","Cell absorbs Android 17"],["saga-cell-2b","Super Saiyan 2 Gohan vs. Perfect Cell"],["art-trunks","Art by Akira Toriyama"],["art-cell","Art by Akira Toriyama"]],
@@ -4172,7 +4333,7 @@ fetch('data/figure-sizes.json', {cache: 'no-cache'})
   .then(sizes => {
     if(!sizes || typeof sizes !== 'object') return;
     const byKey = new Map(DATA.map(d => [d.key, d]));
-    Object.entries(sizes).forEach(([k, v]) => { const d = byKey.get(k); if(d && v && +v.cm > 0) d.size = v; });
+    Object.entries(sizes).forEach(([k, v]) => { const d = byKey.get(renamedKey(k)); if(d && v && +v.cm > 0) d.size = v; });
     const cm = document.getElementById('compare-modal');
     if(cm && cm.getAttribute('aria-hidden') === 'false' && typeof renderCompareModal === 'function') renderCompareModal();
   })
@@ -4875,9 +5036,9 @@ window.addEventListener('hashchange', () => setTimeout(updateCollectorPanelsVisi
    ════════════════════════════════════════════════════════════════════════ */
 
 const SAGAS = [
-  "Dragon Ball Saga","21st Tenkaichi Budokai Saga","Red Ribbon Army Saga",
-  "Fortuneteller Baba Saga","22nd Tenkaichi Budokai Saga","Piccolo Daimao Saga",
-  "23rd Tenkaichi Budokai","Saiyan Saga","Namek Saga","Android Saga","Cell Saga","Buu Saga",
+  "Emperor Pilaf Saga","21st Tenkaichi Budokai Saga","Red Ribbon Army Saga",
+  "Fortuneteller Baba Saga","22nd Tenkaichi Budokai Saga","King Piccolo Saga",
+  "23rd Tenkaichi Budokai Saga","Saiyan Saga","Namek Saga","Android Saga","Cell Saga","Buu Saga",
   "Beerus Saga","Resurrection F Saga","Universe 6 Saga","Future Saga",
   "Tournament of Power Saga","Movies Saga","Bardock Saga","Daima Saga",
   "Black Star Dragon Ball Saga","Baby Saga","Super 17 Saga","Shadow Dragon Saga",
@@ -4886,7 +5047,8 @@ const SAGAS = [
 
 const ANIMES = [
   "Dragon Ball","Dragon Ball Z","Dragon Ball GT",
-  "Super Dragon Ball Heroes","Dragon Ball Super","Dragon Ball Daima"
+  "Super Dragon Ball Heroes","Dragon Ball Super","Dragon Ball Daima",
+  "Dragon Ball Legends"  // game; one collab prize (Shallot)
 ];
 
 // MONTH_IDX, JPY_PER_USD, and figureValueUsd are defined elsewhere in this script.
@@ -5132,7 +5294,7 @@ fetch('data/ebay-prices.json', {cache: 'no-cache'})
     let merged = 0;
     Object.entries(prices).forEach(([key, payload]) => {
       if(!payload || typeof payload !== 'object') return;
-      const d = DATA.find(f => f.key === key);
+      const d = DATA.find(f => f.key === renamedKey(key));
       if(!d) return;
       if(Array.isArray(payload.ebayHistory)) d.ebayHistory = payload.ebayHistory;
       if(typeof payload.ebayUpdated === 'string') d.ebayUpdated = payload.ebayUpdated;
@@ -5172,7 +5334,7 @@ fetch('data/retail-prices.json?d=' + new Date().toISOString().slice(0, 10))
     if(!shops || typeof shops !== 'object') return;
     let merged = 0;
     Object.entries(shops).forEach(([key, v]) => {
-      const d = DATA.find(f => f.key === key);
+      const d = DATA.find(f => f.key === renamedKey(key));
       if(d && v && typeof v === 'object'){ d.retail = v; merged++; }
     });
     if(merged){
@@ -5193,7 +5355,7 @@ fetch('data/mercari-prices.json', {cache: 'no-cache'})
     let merged = 0;
     Object.entries(prices).forEach(([key, payload]) => {
       if(!payload || !Array.isArray(payload.mercariHistory) || !payload.mercariHistory.length) return;
-      const d = DATA.find(f => f.key === key);
+      const d = DATA.find(f => f.key === renamedKey(key));
       if(!d) return;
       const rows = payload.mercariHistory.map(r => ({date: r.date, price: r.price, condition: 'new'}));
       const tp = typicalNewPrice(rows, payload.mercariUpdated);
