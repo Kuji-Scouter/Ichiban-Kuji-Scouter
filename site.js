@@ -1755,10 +1755,34 @@ const FORM_SHORTHAND = [
   [/\b(ssj1|ssj|ss)\b/g, 'super saiyan'], [/\b(mui|ui)\b/g, 'ultra instinct'], [/\boozaru\b/g, 'great ape'],
   [/\brosé\b/g, 'rose'],
 ];
+// Other spellings collectors use (Japanese / European names) → the site's names.
+const NAME_ALIASES = [
+  [/\b(freeza|freezer)\b/g, 'frieza'], [/\bbills\b/g, 'beerus'], [/\bhercule\b/g, 'mr. satan'],
+  [/\bkuririn\b/g, 'krillin'], [/\btenshinhan\b/g, 'tien'], [/\bchaozu\b/g, 'chiaotzu'],
+  [/\b(shenlong|shenlon)\b/g, 'shenron'], [/\bboo\b/g, 'buu'], [/\bvegetto\b/g, 'vegito'],
+  [/\b(muten roshi|kame[- ]sennin|kamesennin)\b/g, 'master roshi'], [/\bmirai trunks\b/g, 'future trunks'],
+  [/\bpiccolo daimao\b/g, 'king piccolo'], [/\blunch\b/g, 'launch'], [/\bkarin\b/g, 'korin'],
+  [/(?:\bc-?|#)(1[6-9]|20)\b/g, 'android $1'], [/\bson (goku|gohan|goten)\b/g, '$1'],
+];
+// Words that pick a series, a kind of prize or a film arc rather than text.
+const SEARCH_SERIES = {'db': 'Dragon Ball', 'dbz': 'Dragon Ball Z', 'gt': 'Dragon Ball GT', 'dbgt': 'Dragon Ball GT',
+  'dbs': 'Dragon Ball Super', 'daima': 'Dragon Ball Daima', 'dbd': 'Dragon Ball Daima',
+  'sdbh': 'Super Dragon Ball Heroes', 'dbh': 'Super Dragon Ball Heroes', 'heroes': 'Super Dragon Ball Heroes'};
+const SEARCH_SAGA = {'bog': 'Beerus Saga', 'rof': 'Resurrection F Saga', 'resf': 'Resurrection F Saga'};
 function expandShorthand(q){
   let s = String(q || '').toLowerCase().trim();
   FORM_SHORTHAND.forEach(([re, to]) => { s = s.replace(re, to); });
+  NAME_ALIASES.forEach(([re, to]) => { s = s.replace(re, to); });
   return s.replace(/\s+/g, ' ');
+}
+// Order of the Character list: the top 10 of Dragon Ball's official worldwide
+// popularity poll (DRAGON BALL THE ONE, results 24 Jan 2026), then every other
+// character by how many figures the site has of them.
+const CHAR_POPULARITY = ['Goku', 'Vegeta', 'Gohan', 'Piccolo', 'Vegito', 'Trunks', 'Bardock', 'Android 18', 'Cell', 'Frieza'];
+function charOrder(a, b){   // a, b: [name, figureCount]
+  const ra = CHAR_POPULARITY.indexOf(a[0]), rb = CHAR_POPULARITY.indexOf(b[0]);
+  if(ra >= 0 || rb >= 0) return (ra < 0 ? 99 : ra) - (rb < 0 ? 99 : rb);
+  return (b[1] - a[1]) || a[0].localeCompare(b[0], undefined, {numeric: true});
 }
 let _charIndex = null;
 function characterIndex(){
@@ -1792,7 +1816,7 @@ function parseCharQuery(raw){
     const c = findChar(parts[0]), f = findForm(parts[1]);
     if(c && f) return {char: c, form: f};
   }
-  const c = findChar(low); if(c) return {char: c};
+  const c = findChar(low) || findChar(expandShorthand(low)); if(c) return {char: c};
   const f = findForm(low); if(f) return {form: f};
   return {text: expandShorthand(v), raw: low};
 }
@@ -1805,12 +1829,53 @@ function figureMatchesCharQuery(d, pq){
   return true;
 }
 
+// The main Search box: series words (DBZ, GT …), "LOP"/"Last One", "grail",
+// "BoG"/"RoF" become exact filters; everything else is matched as text, with
+// shorthand and other spellings spelled out ("ssj4 freeza" → super saiyan 4 frieza).
+function parseSearchQuery(raw){
+  let q = String(raw || '').toLowerCase().trim().replace(/\s+/g, ' ');
+  if(!q) return null;
+  const out = {series: [], saga: null, lop: false, grail: false, masterlise: false};
+  q = q.replace(/\blast one( prize)?\b/g, ' lop ').replace(/\bres f\b/g, ' resf ').replace(/\bmasterlise\b|\bml\b/g, ' masterlise ');
+  const keep = [];
+  q.split(' ').filter(Boolean).forEach(w => {
+    if(SEARCH_SERIES[w]) out.series.push(w);
+    else if(SEARCH_SAGA[w]) out.saga = SEARCH_SAGA[w];
+    else if(w === 'lop' || w === 'lo') out.lop = true;
+    else if(w === 'grail' || w === 'grails') out.grail = true;
+    else if(w === 'masterlise') out.masterlise = true;   // ML / Masterlise: that line only, not Non-Masterlise
+    else keep.push(w);
+  });
+  out.raw = keep.join(' ');
+  out.text = expandShorthand(out.raw);
+  return out;
+}
+function figureMatchesSearch(d, sq){
+  if(!sq) return true;
+  const name = String(d.character || '').toLowerCase() + ' ' + String(d.set || '').toLowerCase();
+  for(const w of sq.series){
+    // the series itself, or the word in the figure's own name ("Trunks GT")
+    if(d.anime !== SEARCH_SERIES[w] && !new RegExp('\\b' + w + '\\b').test(name)) return false;
+  }
+  if(sq.saga && d.saga !== sq.saga) return false;
+  if(sq.lop && !d.isLOP) return false;
+  if(sq.grail && !d.isGrail) return false;
+  if(sq.masterlise && !(typeof figureLineType === 'function' ? figureLineType(d) === 'masterlise' : d.type === 'masterlise')) return false;
+  if(sq.raw){
+    const hay = [d.character, d.set, d.prize, d.saga, d.anime, String(d.year), d.line, (typeof LINE_LABEL !== 'undefined' ? LINE_LABEL[d.type] : d.type)]
+      .filter(v => v != null && v !== '').join(' ').toLowerCase();
+    if(!hay.includes(sq.raw) && !hay.includes(sq.text)) return false;
+  }
+  return true;
+}
+const LINE_LABEL = {'masterlise': 'Masterlise', 'non-masterlise': 'Non-Masterlise', 'smsp': 'SMSP Super Master Stars Piece', '40th': '40th Anniversary'};
+
 // ── Filter & Sort ──────────────────────────────────────────────────────
 function getFiltered(){
   const q = document.getElementById('search-input').value.trim().toLowerCase();
   const cq = document.getElementById('character-input').value.trim().toLowerCase();
   const cpq = parseCharQuery(cq);
-  const qx = expandShorthand(q);
+  const sq = parseSearchQuery(q);
   const yr = document.getElementById('filter-year').value;
   const st = document.getElementById('filter-set').value;
   const tp = document.getElementById('filter-type').value;
@@ -1874,13 +1939,7 @@ function getFiltered(){
     // is accurate. d.prize is the full token ("Prize A" / "LOP" / "Collab
     // Prize" / etc.); searching against it as a string lets the user type
     // either "lop" or "prize a" and have it land.
-    if(q){
-      const hay = [d.character, d.set, d.prize, d.saga, d.anime, String(d.year)]
-        .filter(v => v != null && v !== '')
-        .join(' ')
-        .toLowerCase();
-      if(!hay.includes(q) && !hay.includes(qx)) return false;   // qx: SSJ3, UI … spelled out
-    }
+    if(sq && !figureMatchesSearch(d, sq)) return false;   // DBZ, LOP, SSJ3, Freeza … understood
     return true;
   });
 }
@@ -2604,7 +2663,7 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
   input.setAttribute('aria-autocomplete', 'list');
   input.setAttribute('aria-expanded', 'false');
   input.setAttribute('aria-controls', 'char-suggest');
-  input.placeholder = 'Type or pick a character…';
+  input.placeholder = 'Pick or type…';
   const box = document.createElement('div');
   box.id = 'char-suggest';
   box.setAttribute('role', 'listbox');
@@ -2635,8 +2694,8 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
     const picked = parseCharQuery(raw);
     if(!q || (picked && (picked.char || picked.form) && raw === (picked.char && picked.form ? picked.char + ' · ' + picked.form : (picked.char || picked.form)))){
       // empty box, or showing what is already picked: browse everything
-      h += '<div class="cs-sec">All characters · A–Z</div>';
-      charList.slice().sort((a, b) => a[0].localeCompare(b[0], undefined, {numeric: true})).forEach(([k, n]) => { h += opt(k, esc2(k), n); });
+      h += '<div class="cs-sec">Characters · most popular first</div>';
+      charList.slice().sort(charOrder).forEach(([k, n]) => { h += opt(k, esc2(k), n); });
       h += '<div class="cs-sec">Forms</div>';
       formList.forEach(([k, n]) => { h += opt(k, esc2(k), n, shortOf(k)); });
     } else {
@@ -2662,8 +2721,9 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
             if(n) h += '<div class="cs-sec">Best match</div>' + opt(ch + ' · ' + combo, esc2(ch), n, combo);
           }
         }
-        const starts = charList.filter(([k]) => k.toLowerCase().startsWith(q)).sort((a, b) => b[1] - a[1]);
-        const inside = charList.filter(([k]) => !k.toLowerCase().startsWith(q) && k.toLowerCase().includes(q)).sort((a, b) => b[1] - a[1]);
+        const hit = (k, f) => f(k.toLowerCase(), q) || (qx !== q && f(k.toLowerCase(), qx));   // "freeza" finds Frieza
+        const starts = charList.filter(([k]) => hit(k, (a, b) => a.startsWith(b))).sort(charOrder);
+        const inside = charList.filter(([k]) => !hit(k, (a, b) => a.startsWith(b)) && hit(k, (a, b) => a.includes(b))).sort(charOrder);
         const fms = formList.filter(([k]) => k.toLowerCase().includes(qx) || (shortOf(k) && shortOf(k).toLowerCase().startsWith(q)));
         if(starts.length || inside.length){
           h += '<div class="cs-sec">Characters</div>';
@@ -2722,6 +2782,122 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
   input.addEventListener('blur', () => setTimeout(() => { if(document.activeElement !== input) close(); }, 150));
   window.addEventListener('resize', () => { if(!box.hidden) place(); });
 })();
+// ── Filter lists (Year, Kuji set, Saga, Anime, Set type) ──
+// Tapping one of these capsules opens a list in the site's own style instead
+// of the browser's plain one: figure counts, grouped where it helps, and each
+// Kuji set with its banner. The <select> underneath still holds the value, so
+// shared links, Reset and keyboard use work as before.
+(function(){
+  const IDS = ['filter-year', 'filter-set', 'filter-saga', 'filter-anime', 'filter-type'];
+  const SERIES_SHORT = {'Dragon Ball': 'DB', 'Dragon Ball Z': 'DBZ', 'Dragon Ball Super': 'DBS', 'Dragon Ball GT': 'GT',
+    'Dragon Ball Daima': 'Daima', 'Super Dragon Ball Heroes': 'SDBH', 'Dragon Ball Legends': 'Legends'};
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const esc3 = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const count = fn => { const m = new Map(); DATA.forEach(d => { const k = fn(d); if(k != null && k !== '') m.set(String(k), (m.get(String(k)) || 0) + 1); }); return m; };
+  // Each builder returns groups: [{title, short, items: [{v, label, n, sub, img}]}]
+  const build = {
+    'filter-year': sel => { const c = count(d => d.year);
+      return [{items: [...sel.options].filter(o => o.value).map(o => o.value).sort((a, b) => b - a).map(v => ({v, label: v, n: c.get(v) || 0}))}]; },
+    'filter-anime': sel => { const c = count(d => d.anime);
+      return [{items: [...sel.options].filter(o => o.value).map(o => ({v: o.value, label: o.textContent, n: c.get(o.value) || 0, tag: SERIES_SHORT[o.value] && !o.value.includes(SERIES_SHORT[o.value]) ? SERIES_SHORT[o.value] : ''})).filter(x => x.n)}]; },
+    'filter-type': sel => { const c = count(d => figureLineType(d));
+      return [{items: [...sel.options].filter(o => o.value).map(o => ({v: o.value, label: o.textContent, n: c.get(o.value) || 0}))}]; },
+    'filter-saga': sel => {
+      const c = count(d => d.saga), groups = new Map();
+      [...sel.options].filter(o => o.value).forEach(o => {
+        let series;
+        if(/^Movies Saga$/.test(o.value)) series = 'Films';
+        else { const a = count(d => d.saga === o.value ? d.anime : null); series = [...a.entries()].sort((x, y) => y[1] - x[1])[0]; series = series ? series[0] : 'Other'; }
+        if(!groups.has(series)) groups.set(series, []);
+        groups.get(series).push({v: o.value, label: o.textContent, n: c.get(o.value) || 0});
+      });
+      const order = ['Dragon Ball', 'Dragon Ball Z', 'Dragon Ball Super', 'Films', 'Dragon Ball GT', 'Dragon Ball Daima', 'Super Dragon Ball Heroes', 'Dragon Ball Legends', 'Other'];
+      return [...groups.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
+        .map(([g, items]) => ({title: g === 'Films' ? 'Films (Z and Super)' : g, short: SERIES_SHORT[g] && !g.includes(SERIES_SHORT[g]) ? SERIES_SHORT[g] : '', items}));
+    },
+    'filter-set': () => {
+      const byYear = new Map();
+      RAW_SETS.forEach(s => {
+        const p = String(s.dateStr || '').split(' '), y = p[p.length - 1], m = MONTHS.indexOf(p[0]);
+        if(!byYear.has(y)) byYear.set(y, []);
+        byYear.get(y).push({v: s.set, label: s.set, n: s.prizes.length, sub: (m >= 0 ? MONTHS[m] : s.dateStr) + ' · ' + s.prizes.length + ' figure' + (s.prizes.length === 1 ? '' : 's'),
+          img: 'img/opt/sets/' + (SLUG_BY_SET[s.set] || slugifySetName(s.set)) + '.webp', m});
+      });
+      return [...byYear.entries()].sort((a, b) => b[0] - a[0]).map(([y, items]) => ({title: y, items: items.sort((a, b) => b.m - a.m)}));
+    },
+  };
+  const ALL = {'filter-year': 'All years', 'filter-set': 'All sets', 'filter-saga': 'All sagas', 'filter-anime': 'All anime', 'filter-type': 'All types'};
+  let open = null;   // {sel, panel}
+  function closeAll(){
+    if(!open) return;
+    open.panel.remove(); open.hit.setAttribute('aria-expanded', 'false'); open = null;
+  }
+  function render(sel, hit){
+    closeAll();
+    const host = sel.closest('.ctrl-group') || sel.parentElement;
+    const panel = document.createElement('div');
+    panel.className = 'flist' + (sel.id === 'filter-set' ? ' flist-sets' : '');
+    panel.setAttribute('role', 'listbox');
+    const cur = sel.value, vals = [];
+    const row = it => {
+      vals.push(it.v);
+      const on = String(it.v) === String(cur);
+      return '<div class="cs-opt' + (on ? ' on is-picked' : '') + (it.img ? ' fl-pic' : '') + '" role="option" aria-selected="' + on + '" data-i="' + (vals.length - 1) + '">'
+        + (it.img ? '<img src="' + esc3(it.img) + '" alt="" loading="lazy" decoding="async" width="64" height="40">' : '')
+        + '<span class="cs-name">' + esc3(it.label) + (it.tag ? ' <span class="cs-tag">· ' + esc3(it.tag) + '</span>' : '')
+        + (it.sub ? '<span class="fl-sub">' + esc3(it.sub) + '</span>' : '') + '</span>'
+        + (it.img ? '' : '<span class="cs-n">' + it.n + '</span>') + '</div>';
+    };
+    let h = row({v: '', label: ALL[sel.id], n: DATA.length});
+    build[sel.id](sel).forEach(g => {
+      if(g.title) h += '<div class="cs-sec">' + esc3(g.title) + (g.short ? ' <span class="fl-short">' + esc3(g.short) + '</span>' : '') + '</div>';
+      g.items.forEach(it => { h += row(it); });
+    });
+    panel.innerHTML = h;
+    host.appendChild(panel);
+    open = {sel, panel, hit, vals};
+    hit.setAttribute('aria-expanded', 'true');
+    // keep it on screen, and show the picked entry
+    panel.style.left = '0px';
+    const r = panel.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    if(r.right > vw - 8) panel.style.left = Math.min(0, vw - 8 - r.right) + 'px';
+    const picked = panel.querySelector('.is-picked');
+    if(picked) picked.scrollIntoView({block: 'nearest'});
+    panel.addEventListener('mousedown', e => e.preventDefault());
+    panel.addEventListener('click', e => {
+      const o = e.target.closest('.cs-opt'); if(!o) return;
+      const v = open.vals[+o.dataset.i];
+      sel.value = v;
+      sel.dispatchEvent(new Event('change', {bubbles: true}));
+      sel.dispatchEvent(new Event('input', {bubbles: true}));
+      closeAll();
+    });
+  }
+  function place(sel, hit){
+    hit.style.left = sel.offsetLeft + 'px'; hit.style.top = sel.offsetTop + 'px';
+    hit.style.width = sel.offsetWidth + 'px'; hit.style.height = sel.offsetHeight + 'px';
+  }
+  IDS.forEach(id => {
+    const sel = document.getElementById(id);
+    if(!sel) return;
+    const host = sel.closest('.ctrl-group') || sel.parentElement;
+    host.classList.add('has-flist');
+    // a see-through button over the capsule catches the tap, so the browser's
+    // own list (which can't be styled) never opens; the <select> keeps the value
+    const hit = document.createElement('button');
+    hit.type = 'button'; hit.className = 'flist-hit'; hit.tabIndex = -1;
+    hit.setAttribute('aria-haspopup', 'listbox'); hit.setAttribute('aria-expanded', 'false');
+    hit.setAttribute('aria-label', (host.querySelector('label') || {}).textContent || id);
+    host.appendChild(hit);
+    place(sel, hit);
+    if(window.ResizeObserver) new ResizeObserver(() => place(sel, hit)).observe(sel);
+    hit.addEventListener('click', () => { if(open && open.sel === sel) closeAll(); else { place(sel, hit); render(sel, hit); } });
+  });
+  document.addEventListener('pointerdown', e => { if(open && !open.panel.contains(e.target) && e.target !== open.hit) closeAll(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAll(); });
+  window.addEventListener('resize', closeAll);
+})();
+
 
 
 document.getElementById('lop-toggle').addEventListener('click',function(){

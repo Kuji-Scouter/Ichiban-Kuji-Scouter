@@ -3541,6 +3541,27 @@ table{min-width:920px}
 #char-suggest .cs-n{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:800;color:#111;background:var(--gold);border-radius:999px;padding:1px 8px}
 #char-suggest .cs-none{padding:10px 12px;font:600 13px 'Nunito',system-ui,sans-serif;color:#a0a0b0}
 #char-suggest .cs-foot{padding:8px 12px;font:600 11.5px 'Nunito',system-ui,sans-serif;color:#767684;border-top:1px solid #2a2a3a}
+/* Filter lists (Year, Kuji set, Saga, Anime, Set type): same look as the
+   Character list; Kuji sets show their banner. */
+.has-flist{position:relative}
+.flist-hit{position:absolute;z-index:3;margin:0;padding:0;border:0;background:transparent;cursor:pointer;border-radius:999px}
+.flist-hit:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.flist{
+  position:absolute;top:calc(100% + 6px);left:0;z-index:600;
+  width:max(100%, 290px);max-width:calc(100vw - 16px);max-height:min(440px, 62vh);overflow-y:auto;
+  background:#12121a;border:1px solid #2a2a3a;border-top:3px solid var(--orange);border-radius:10px;
+  box-shadow:0 14px 34px rgba(0,0,0,.65);text-align:left;overscroll-behavior:contain;
+}
+.flist.flist-sets{width:max(100%, 330px)}
+.flist .cs-sec{padding:8px 12px 4px;font:800 10.5px 'Nunito',system-ui,sans-serif;letter-spacing:1px;color:#8b8b98;text-transform:uppercase}
+.flist .fl-short{color:var(--orange);margin-left:3px}
+.flist .cs-opt{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;border-left:3px solid transparent;font:700 14px 'Nunito',system-ui,sans-serif;color:#fff}
+.flist .cs-opt:hover,.flist .cs-opt.on{background:#20202c;border-left-color:var(--orange)}
+.flist .cs-name{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+.flist .cs-tag{font-size:11px;color:#a0a0b0;font-weight:700}
+.flist .fl-sub{display:block;font-size:11px;color:#a0a0b0;font-weight:600;margin-top:1px}
+.flist .cs-n{margin-left:auto;flex:0 0 auto;font-size:12px;font-weight:800;color:#111;background:var(--gold);border-radius:999px;padding:1px 8px}
+.flist .fl-pic img{width:64px;height:40px;object-fit:cover;border-radius:5px;flex:0 0 auto;border:1px solid #2a2a3a;background:#1a1a24}
 /* Compare on phones: side by side instead of one figure under the other.
    Two columns fill the window; a third or fourth swipes in from the right. */
 @media(max-width:700px){

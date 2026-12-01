@@ -878,3 +878,27 @@ How figures are sorted into characters and forms: `CHARACTER_DEFS` and
 `FORM_DEFS` in `site.js` (one pattern per character / form, matched against
 the figure's name). **When adding a set, check every new figure lands on at
 least one character** (a new character needs a line in `CHARACTER_DEFS`).
+
+## Search words, filter lists, popularity order (2026-11-30)
+
+- **Search box words** (`parseSearchQuery` in `site.js`):
+  - series: DB, DBZ, GT / DBGT, DBS, Daima / DBD, SDBH / DBH / Heroes (the
+    figure's anime, or the word in its own name, e.g. "Trunks GT");
+  - kuji terms: LOP / LO / Last One (Last One Prizes), Grail, ML / Masterlise
+    (Masterlise line only), SMSP;
+  - films: BoG → Beerus Saga, RoF / Res F → Resurrection F Saga;
+  - other spellings (`NAME_ALIASES`, also used by the Character box): Freeza /
+    Freezer, Bills, Hercule, Kuririn, Tenshinhan, Chaozu, Shenlong, Boo,
+    Vegetto, Muten Roshi / Kame Sennin, Mirai Trunks, Piccolo Daimao, Lunch,
+    Karin, C17 / #17, "Son Goku";
+  - plus the Super Saiyan shorthand from before (SSJ3, SSB, UI …).
+  Words can be combined: "dbz lop", "ssj4 vegeta", "ml goku".
+- **Filter lists:** Year, Kuji set, Saga, Anime and Set type open a list in the
+  site's own style (counts; sagas grouped by series; Kuji sets grouped by year,
+  newest first, each with its banner from `img/opt/sets/<slug>.webp`, 128×80).
+  A see-through button over each capsule opens it; the `<select>` underneath
+  still holds the value. **New set: add its `img/opt/sets/` thumbnail.**
+- **Character list order:** the top 10 of Dragon Ball's official worldwide
+  popularity poll (DRAGON BALL THE ONE, results 24 Jan 2026: Goku, Vegeta,
+  Gohan, Piccolo, Vegito, Trunks, Bardock, Android 18, Cell, Frieza), then the
+  rest by number of figures (`CHAR_POPULARITY`).
