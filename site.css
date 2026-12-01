@@ -4903,3 +4903,40 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   font:800 11px 'Nunito',system-ui,sans-serif;letter-spacing:.2px;text-decoration:none;
   background:none;border:1px solid rgba(255,255,255,.45);color:#e6e6ee}
 #main-table td.col-mfc a:hover{background:#e6e6ee;color:#000;border-color:#e6e6ee}
+
+/* ── Milestone pop-up, redesigned (2026-12-01) ── a compact scouter readout */
+#achievement-toast{display:block;width:min(340px,calc(100vw - 24px));padding:0;overflow:hidden;align-items:initial;gap:0;
+  border-radius:12px;border:1.5px solid #3cc266;pointer-events:none;
+  background:linear-gradient(160deg,#16241a,#0d120e 60%,#0b0b12);
+  box-shadow:0 0 18px rgba(60,220,110,.3),0 12px 32px rgba(0,0,0,.6)}
+#achievement-toast.is-on{pointer-events:auto}
+#achievement-toast .at-hd{display:flex;align-items:center;justify-content:space-between;padding:3px 6px 3px 10px;
+  background:rgba(60,220,110,.12);border-bottom:1px solid rgba(60,220,110,.3);
+  font:800 10px 'Nunito',system-ui,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:#a9f5c0}
+#achievement-close{background:none;border:0;color:#e6e6ee;opacity:.7;font-size:13px;line-height:1;padding:2px 5px;cursor:pointer;border-radius:5px}
+#achievement-close:hover{opacity:1;background:rgba(255,255,255,.08)}
+#achievement-toast .at-bd{display:flex;gap:10px;padding:8px 10px;align-items:center}
+#achievement-toast .at-pic{flex:0 0 64px;height:64px;border-radius:8px;overflow:hidden;background:#12121a;border:1px solid rgba(255,214,0,.35)}
+#achievement-toast .at-pic[hidden]{display:none}
+#achievement-art{width:100%;height:100%;border:0;border-radius:0;object-fit:cover;object-position:50% 30%}
+#achievement-title{font:400 20px/1.05 'Bebas Neue',system-ui,sans-serif;letter-spacing:.6px;color:#FFD700;white-space:normal}
+#achievement-sub{font:700 12px/1.3 'Nunito',system-ui,sans-serif;color:#e6e6ee;margin-top:2px;display:block;-webkit-line-clamp:unset;overflow:visible}
+#achievement-sub b{color:#fff}
+#achievement-next{font:800 11px/1.25 'Nunito',system-ui,sans-serif;color:#a9f5c0;margin-top:3px}
+#achievement-next[hidden]{display:none}
+#achievement-toast .at-bar{height:3px;background:rgba(60,220,110,.22)}
+#achievement-toast .at-bar[hidden]{display:none}
+#achievement-bar{display:block;height:100%;width:0;background:#3cc266;transition:width .8s .3s ease-out}
+@media(max-width:600px){
+  #achievement-toast{left:12px;right:12px;bottom:12px;width:auto}
+}
+/* Profile: milestones list */
+.ms-list{list-style:none;margin:0 0 6px;padding:0}
+.ms-list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #22222e}
+.ms-list li:first-child{border-top:0}
+.ms-list em{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:#2a2a3a;color:#8a8a98;font:800 12px 'Nunito',system-ui,sans-serif}
+.ms-list li.is-got em{background:#FFD700;color:#111}
+.ms-list span{flex:1;font:700 13.5px 'Nunito',system-ui,sans-serif;color:#7a7a88}
+.ms-list li.is-got span{color:#fff}
+.ms-list small{color:#a9a9b8;font:600 12px 'Nunito',system-ui,sans-serif;white-space:nowrap}

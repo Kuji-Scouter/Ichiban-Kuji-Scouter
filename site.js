@@ -473,6 +473,7 @@ function setOwnedCount(key, n) {
     collection.delete(key);
     collectionCounts.delete(key);
   } else {
+    if(!wasOwned) _lastOwnedFig = DATA.find(d => d.key === key) || null;
     collection.add(key);
     if (n > 1) collectionCounts.set(key, n);
     else collectionCounts.delete(key);
@@ -807,6 +808,7 @@ function toggleOwn(id){
     collectionCounts.delete(k);
   } else {
     collection.add(k);
+    _lastOwnedFig = DATA.find(d => d.key === k) || null;
   }
   saveFigureSet(COLLECTION_KEY, collection);
   saveCollectionCounts();
@@ -955,10 +957,13 @@ function queueTakeover(play){
 }
 function fxIdle(){ return (window._fxChain || Promise.resolve()).then(() => {}, () => {}); }
 function celebrateSetComplete(setName){
+  const done = Object.values(DATA.reduce((m, d) => { const s = m[d.set] || (m[d.set] = {o: 0, t: 0}); s.t++; if(collection.has(d.key)) s.o++; return m; }, {})).filter(s => s.o === s.t).length;
   const toast = () => window.showAchievement && window.showAchievement({
+    label: 'Set complete',
     title: 'Set complete!',
-    sub: setName + ' — every figure collected',
-    art: 'img/art-goku-f1-victory.jpg',
+    what: 'Every figure in <b>' + esc(setName) + '</b> collected.',
+    next: done > 1 ? done + ' sets complete in all.' : 'Your first complete set.',
+    art: 'img/empty-wishlist-shenron.jpg', progress: 1,   // all seven gathered: Shenron
   });
   if(_shenronSeenThisVisit){ toast(); return; }
   _shenronSeenThisVisit = true;
@@ -978,10 +983,13 @@ function _ownedInSet(setName){
 function _checkSetTriggers(setName, prev, now, total){
   if(total < 2) return; // single-figure sets can't have a one-away state
   if(prev === total - 2 && now === total - 1){
+    const miss = DATA.find(d => d.set === setName && !collection.has(d.key));
     window.showAchievement && window.showAchievement({
-      title: 'Almost there!',
-      sub: `1 figure to complete ${setName}`,
-      art: 'img/art-reaching-for-grail.jpg',
+      label: 'Almost there',
+      title: '1 figure to go',
+      what: now + ' of ' + total + ' owned in <b>' + esc(setName) + '</b>.',
+      next: miss ? 'Missing: ' + esc(prizeName(miss)) + ' · ' + esc(miss.character) : '',
+      art: 'img/art-reaching-for-grail.jpg', progress: now / total,   // Goku reaching for the last ball
     });
   } else if(prev === total - 1 && now === total){
     celebrateSetComplete(setName);
@@ -1000,21 +1008,34 @@ function _checkSetTriggers(setName, prev, now, total){
 
 const ACHIEVEMENTS_KEY = 'kuji.achievements.fired.v1';
 const FIG_MILESTONES = [
-  // Each tier gets its own art (no longer shares a single image).
-  // Drawn from the existing achievement-art bucket as a temporary
-  // placeholder until purpose-made art is provided.
-  { n: 10,  title: '10 figures collected!',  sub: "You're on your way.",       art: 'img/art-bulma-nimbus.jpg' },
-  { n: 25,  title: '25 figures collected!',  sub: 'A real shelf now.',          art: 'img/art-z-trio-sunburst.jpg' },
-  { n: 50,  title: '50 figures!',            sub: 'Halfway to a hundred.',      art: 'img/art-reaching-for-grail.jpg' },
-  { n: 100, title: '100 figures!',           sub: 'Genuine collector territory.', art: 'img/art-dragon-ride.jpg' },
+  // Each milestone has its own scene, chosen for what it means (2026-12-01):
+  { n: 10,  art: 'img/empty-collection-capsules.jpg' }, // Bulma's capsule case: a collection begins
+  { n: 25,  art: 'img/empty-search-radar.jpg' },        // the Dragon Radar: on the hunt for more
+  { n: 50,  art: 'img/art-z-fighters-lineup.jpg' },     // a whole line-up of fighters
+  { n: 100, art: 'img/art-toriyama-59.jpg' },           // the entire cast together
 ];
 const WORTH_MILESTONES = [
-  { n: 500,   title: '$500 collection!',    sub: 'Real value on the shelf.' },
-  { n: 1000,  title: '$1,000 collection!',  sub: "You're stacking grails." },
-  { n: 5000,  title: '$5,000 collection!',  sub: 'Serious dragon-ball hunter.' },
-  { n: 10000, title: '$10,000 collection!', sub: 'Eternal Dragon territory.', art: 'img/art-dragon-ride.jpg' },
+  // Value = power level, so each is a scouter reading from the Saiyan saga (2026-12-01):
+  { n: 500,   art: 'img/scouter-bg-piccolo.jpg' },  // Raditz scans Piccolo (322, then 408)
+  { n: 1000,  art: 'img/scouter-bg-kid-goku.jpg' }, // Gohan's hidden power: the scouter reads 1,307
+  { n: 5000,  art: 'img/scouter-nappa-9000.jpg' }, // Nappa: "What!? 9000!?" (Dragon Ball Wiki screenshot)
+  { n: 10000, art: 'img/scouter-bg-vegeta.jpg' },   // Vegeta: "It's over 9000!" 
 ];
 
+// Profile list of milestones: reached ones with their date, the rest with how far to go.
+function _milestoneListHtml(figs, worthUsd){
+  const fired = _loadFiredMilestones();
+  const day = iso => { try{ return new Date(iso).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); }catch(e){ return ''; } };
+  const rows = [
+    ...FIG_MILESTONES.map(m => ({id: 'figs-' + m.n, name: m.n + ' figures collected', mark: String(m.n), left: m.n - figs, unit: n => n + ' to go'})),
+    ...WORTH_MILESTONES.map(m => ({id: 'worth-' + m.n, name: 'Collection worth ' + _usd0(m.n), mark: '$', left: m.n - worthUsd, unit: n => _usd0(n) + ' to go'})),
+  ];
+  return '<div class="ams-title">Milestones</div><ul class="ms-list">' + rows.map(r => {
+    const got = !!fired[r.id] || r.left <= 0;
+    return '<li class="' + (got ? 'is-got' : '') + '"><em>' + (got ? '✓' : esc(r.mark)) + '</em><span>' + esc(r.name) + '</span><small>'
+      + (got ? (fired[r.id] ? esc(day(fired[r.id])) : 'Reached') : esc(r.unit(r.left))) + '</small></li>';
+  }).join('') + '</ul>';
+}
 function _loadFiredMilestones(){
   try{
     return JSON.parse(localStorage.getItem(ACHIEVEMENTS_KEY) || '{}') || {};
@@ -1038,37 +1059,44 @@ function _globalCollectionStats(){
   }
   return { figs, worthUsd };
 }
+// The figure that triggered a pop-up, named in its text (2026-12-01).
+let _lastOwnedFig = null;
+function _usd0(n){ return '$' + Math.round(n).toLocaleString('en-US'); }
 function _checkMilestoneTriggers(prev, now){
   if(!window.showAchievement) return;
   const fired = _loadFiredMilestones();
-  // Figure-count milestones — fire when threshold first crossed
-  // (prev < n && now >= n) and not previously marked.
-  for(const m of FIG_MILESTONES){
+  // Figure-count milestones: fire when a threshold is first crossed.
+  FIG_MILESTONES.forEach((m, i) => {
     const id = `figs-${m.n}`;
     if(prev.figs < m.n && now.figs >= m.n && !fired[id]){
       _markMilestoneFired(id);
+      const f = _lastOwnedFig, nx = FIG_MILESTONES[i + 1];
       window.showAchievement({
-        title: m.title, sub: m.sub,
-        // Honour per-entry art override (same pattern as WORTH below);
-        // fall back to the original shared bulma-nimbus if a tier
-        // forgets to set its own.
-        art: m.art || 'img/art-bulma-nimbus.jpg',
+        label: 'Milestone reached',
+        title: m.n + ' figures collected',
+        what: 'You now own ' + now.figs + ' figures.' + (f ? ' Latest: <b>' + esc(f.character) + '</b>, ' + esc(f.set) + '.' : ''),
+        next: nx ? 'Next milestone: ' + nx.n + ' figures (' + (nx.n - now.figs) + ' to go)' : 'Top figure milestone reached.',
+        art: m.art,
+        progress: nx ? now.figs / nx.n : 1,
       });
     }
-  }
-  // Worth milestones — same pattern, USD canonical. Each entry may
-  // carry its own `art` override; falls back to the shared sunburst
-  // art for the original tiers.
-  for(const m of WORTH_MILESTONES){
+  });
+  // Value milestones, in US dollars (the power level), so switching currency never re-fires them.
+  WORTH_MILESTONES.forEach((m, i) => {
     const id = `worth-${m.n}`;
     if(prev.worthUsd < m.n && now.worthUsd >= m.n && !fired[id]){
       _markMilestoneFired(id);
+      const nx = WORTH_MILESTONES[i + 1];
       window.showAchievement({
-        title: m.title, sub: m.sub,
-        art: m.art || 'img/art-z-trio-sunburst.jpg',
+        label: 'Power level milestone',
+        title: 'Collection worth ' + _usd0(m.n),
+        what: 'Your figures are now worth over <b>' + _usd0(m.n) + '</b> (power level ' + Math.round(now.worthUsd).toLocaleString('en-US') + ').',
+        next: nx ? 'Next: ' + _usd0(nx.n) + ' (' + _usd0(nx.n - now.worthUsd) + ' to go)' : 'Top value milestone reached.',
+        art: m.art,
+        progress: nx ? now.worthUsd / nx.n : 1,
       });
     }
-  }
+  });
 }
 
 // Delegated handler for the multi-copy +/- buttons. Lives at body
@@ -3313,6 +3341,7 @@ function ownAllInSet(setName){
   if(!figs.length) return;
   const beforeSet = _ownedInSet(setName), beforeStats = _globalCollectionStats(), prevLit = _setBallsLit(setName).lit;
   figs.forEach(d => collection.add(d.key));
+  _lastOwnedFig = figs[figs.length - 1] || null;
   saveFigureSet(COLLECTION_KEY, collection);
   saveCollectionCounts();
   updateViewCounts();
@@ -4000,6 +4029,7 @@ window.addEventListener('resize', () => {
             + '<span class="pf-text">' + esc(d.character) + '<small>' + esc(d.set) + ' · ' + esc(prizeName(d)) + '</small></span>'
             + '<span class="pf-val">' + (source === 'mercari' ? '~' : '') + esc(money(usd, 'USD')) + '</span></li>';
         }).join('') + '</ol>' : '<div class="pf-none">None of your figures has a price on file yet.</div>')
+      + _milestoneListHtml(figs, worthUsd)
       + '<div class="ams-title">Closest to finishing</div>'
       + (closest.length ? '<ul class="pf-list">' + closest.map(s => {
           const left = s.total - s.owned;
@@ -4195,73 +4225,67 @@ window.addEventListener('resize', () => {
 })();
 
 (function setupAchievementToast(){
+  // Milestone pop-up (redesigned 2026-12-01): a scouter readout in the
+  // bottom-right corner that says what you reached, shows the figure / set /
+  // rank it is about and what comes next. 7 seconds on screen, held while the
+  // pointer is over it, ✕ to close; several queue up one after another.
   const toast = document.getElementById('achievement-toast');
   if(!toast) return;
-  const artEl   = document.getElementById('achievement-art');
-  const titleEl = document.getElementById('achievement-title');
-  const subEl   = document.getElementById('achievement-sub');
+  const artEl = document.getElementById('achievement-art'), picEl = toast.querySelector('.at-pic');
+  const labelEl = document.getElementById('achievement-label'), titleEl = document.getElementById('achievement-title');
+  const subEl = document.getElementById('achievement-sub'), nextEl = document.getElementById('achievement-next');
+  const barEl = document.getElementById('achievement-bar'), closeEl = document.getElementById('achievement-close');
+  const SHOW_MS = 7000;
   const queue = [];
-  let active = false;
-  let lastTitle = null;
-  let currentAnim = null;
-
-  const reducedMotion = () =>
-    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+  let active = false, lastTitle = null, currentAnim = null, timer = null, left = SHOW_MS, started = 0;
+  const reducedMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function animate(frames, duration){
     if(currentAnim) currentAnim.cancel();
-    currentAnim = toast.animate(frames, {
-      duration: reducedMotion() ? 200 : duration,
-      easing: 'ease-out',
-      fill: 'forwards',
-    });
+    currentAnim = toast.animate(frames, {duration: reducedMotion() ? 200 : duration, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards'});
     return currentAnim;
   }
-
-  function show(payload){
-    artEl.src   = payload.art || '';
-    artEl.alt   = payload.title || '';
-    titleEl.textContent = payload.title || '';
-    subEl.textContent   = payload.sub   || '';
-    toast.setAttribute('aria-hidden', 'false');
-    // Web Animations API — sidesteps CSS-transition cascade weirdness.
-    // Slides up + fades in over 350ms.
-    animate([
-      { opacity: 0, transform: 'translateY(20px) scale(0.96)' },
-      { opacity: 1, transform: 'translateY(0) scale(1)'      },
-    ], 350);
-    lastTitle = payload.title + '|' + (payload.sub || '');
-    setTimeout(hide, 3500);
+  function arm(ms){ clearTimeout(timer); left = ms; started = Date.now(); timer = setTimeout(hide, ms); }
+  function show(p){
+    labelEl.textContent = p.label || 'Achievement';
+    titleEl.textContent = p.title || '';
+    subEl.innerHTML = p.what || esc(p.sub || '');
+    nextEl.innerHTML = p.next || ''; nextEl.hidden = !p.next;
+    artEl.src = p.art || ''; artEl.alt = '';
+    picEl.hidden = !p.art;
+    const pr = p.progress == null ? null : Math.max(0, Math.min(1, p.progress));
+    barEl.parentNode.hidden = pr == null; if(pr != null) barEl.style.width = (pr * 100).toFixed(1) + '%';
+    toast.setAttribute('aria-hidden', 'false'); toast.classList.add('is-on');
+    animate([{opacity: 0, transform: 'translateY(24px) scale(.95)'}, {opacity: 1, transform: 'none'}], 420);
+    lastTitle = p.title + '|' + (p.what || p.sub || '');
+    arm(SHOW_MS);
   }
   function hide(){
-    // Fade-out animation (350ms) then teardown.
-    animate([
-      { opacity: 1, transform: 'translateY(0) scale(1)'      },
-      { opacity: 0, transform: 'translateY(10px) scale(0.98)' },
-    ], 350);
+    clearTimeout(timer);
+    animate([{opacity: 1, transform: 'none'}, {opacity: 0, transform: 'translateY(14px) scale(.98)'}], 300);
     setTimeout(() => {
-      toast.setAttribute('aria-hidden', 'true');
-      artEl.src = ''; // free the bitmap
+      toast.setAttribute('aria-hidden', 'true'); toast.classList.remove('is-on');
+      artEl.src = '';
       active = false;
-      // 800ms breather before showing the next queued toast — gives
-      // the user a moment to register one milestone before the next.
-      if(queue.length){
-        const next = queue.shift();
-        setTimeout(() => { active = true; show(next); }, 800);
-        active = true;
-      }
-    }, 380); // matches the 350ms hide animation + small buffer
+      if(queue.length){ const next = queue.shift(); active = true; setTimeout(() => show(next), 500); }
+    }, 320);
   }
-  window.showAchievement = function(payload){
+  // hold while the pointer is over it; carry on afterwards
+  toast.addEventListener('mouseenter', () => { if(!active) return; clearTimeout(timer); left = Math.max(1500, left - (Date.now() - started)); });
+  toast.addEventListener('mouseleave', () => { if(active) arm(left); });
+  if(closeEl) closeEl.addEventListener('click', () => { if(active) hide(); });
+  window.showAchievement = function(payload, _later){
     if(!payload || !payload.title) return;
+    // A rank-up or Shenron caused by the same click is queued a moment AFTER
+    // the pop-up is asked for, so wait one tick before deciding; otherwise the
+    // pop-up played hidden underneath the full-screen moment (2026-12-01).
+    if(!_later){ setTimeout(() => window.showAchievement(payload, true), 0); return; }
     // Never pop up over the Shenron summon or the rank-up screen: wait
     // until they have finished, then show in the usual order.
     if(typeof _fxQueued !== 'undefined' && _fxQueued > 0){
-      fxIdle().then(() => window.showAchievement(payload));
+      fxIdle().then(() => window.showAchievement(payload, true));
       return;
     }
-    // Dedupe consecutive identical fires.
-    if(payload.title + '|' + (payload.sub || '') === lastTitle && active) return;
+    if(payload.title + '|' + (payload.what || payload.sub || '') === lastTitle && active) return;
     if(active){ queue.push(payload); return; }
     active = true;
     show(payload);
