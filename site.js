@@ -56,6 +56,19 @@
 
  
 const MONTH_IDX = {January:0,February:1,March:2,April:3,May:4,June:5,July:6,August:7,September:8,October:9,November:10,December:11};
+// A figure whose set has not come out yet has no sales to show; say so plainly
+// instead of an empty price with an "average" caption.
+const MON_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function isUnreleased(d){
+  if(!d || !d.year) return false;
+  const now = new Date();
+  return d.year > now.getFullYear() || (d.year === now.getFullYear() && (d.monthIdx || 0) > now.getMonth());
+}
+function noPriceNoteHtml(d){
+  return isUnreleased(d)
+    ? '<span class="price-none" title="This set has not come out yet, so there are no sales to price it from">Out ' + MON_SHORT[d.monthIdx || 0] + ' ' + d.year + '</span>'
+    : '<span class="price-none" title="No confirmed brand-new sales found on this marketplace yet">No sales yet</span>';
+}
 
 // ── Chunk 1 helpers — grail glyph + saga→slug for set-header data attr ─
 // The grail glyph (DBZ "Z" logo) marks every grail figure in the table /
@@ -2103,8 +2116,8 @@ function buildFigureCard(d, hideSet){
       <div class="fc-grid">
         <div><div class="k">MSRP</div><div class="v">${msrpDisp}</div></div>
         <div><div class="k">Year</div><div class="v">${d.year}</div></div>
-        <div><div class="k">Mercari ${mTrend==='up'?'▲':mTrend==='down'?'▼':''}</div><div class="v ${mTrend==='up'?'up':mTrend==='down'?'down':''}">${mDisp}${salesSparkSvg(d, 'mercari', d.id)}${cardStatsNoteHtml(d.mercariStats)}</div></div>
-        <div><div class="k">eBay ${eTrend==='up'?'▲':eTrend==='down'?'▼':''}</div><div class="v ${eTrend==='up'?'up':eTrend==='down'?'down':''}">${eDisp}${salesSparkSvg(d, 'ebay', d.id)}${cardStatsNoteHtml(d.ebayStats)}</div></div>
+        <div><div class="k">Mercari ${mTrend==='up'?'▲':mTrend==='down'?'▼':''}</div><div class="v ${mTrend==='up'?'up':mTrend==='down'?'down':''}">${mDisp}${salesSparkSvg(d, 'mercari', d.id)}${mNative ? cardStatsNoteHtml(d.mercariStats) : noPriceNoteHtml(d)}</div></div>
+        <div><div class="k">eBay ${eTrend==='up'?'▲':eTrend==='down'?'▼':''}</div><div class="v ${eTrend==='up'?'up':eTrend==='down'?'down':''}">${eDisp}${salesSparkSvg(d, 'ebay', d.id)}${eNative ? cardStatsNoteHtml(d.ebayStats) : noPriceNoteHtml(d)}</div></div>
       </div>
       <div class="fc-actions">
         <button class="fc-more" type="button" aria-expanded="false" aria-label="Show shop and search links">Links ▾</button>
@@ -2249,15 +2262,16 @@ function renderTable(){
     const mercariColorClass = mercariTrend === 'up' ? 'price-text-up'
                             : mercariTrend === 'down' ? 'price-text-down'
                             : 'price-text-neutral';
-    const mercariPlaceholder = CURRENCY_SYMBOL_AFTER[displayCurrency]
-      ? `— ${CURRENCY_SYMBOLS[displayCurrency]}` : `${CURRENCY_SYMBOLS[displayCurrency]} —`;
+    const mercariPlaceholder = '—';
     const mercariDisplay = mercariConverted != null
       ? `<span class="price-display has-value ${mercariColorClass}" data-id="${d.id}" data-field="mercari">${esc(formatCurrency(mercariConverted, displayCurrency))}</span>`
       : `<span class="price-display placeholder" data-id="${d.id}" data-field="mercari">${esc(mercariPlaceholder)}</span>`;
     const mercariNativeNote = mercariNative != null && displayCurrency !== 'JPY'
       ? `<span class="price-avg-note" style="opacity:.7">≈ ¥${mercariNative.toLocaleString()}</span>` : '';
     const mercariSearchBtn = `<a class="price-search-btn" title="Search Mercari Japan (sold listings)" href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search Mercari Japan for ${esc(d.character)}">🔍</a>`;
-    const mercariCell = `<span class="price-main">${mercariArrow}${mercariDisplay}${mercariSearchBtn}</span>${salesSparkSvg(d, 'mercari', d.id)}${mercariStatsNoteHtml(d)}${mercariNativeNote}${updatedNoteHtml(d.mercariUpdated)}`;
+    const mercariCell = mercariConverted != null
+      ? `<span class="price-main">${mercariArrow}${mercariDisplay}${mercariSearchBtn}</span>${salesSparkSvg(d, 'mercari', d.id)}${mercariStatsNoteHtml(d)}${mercariNativeNote}${updatedNoteHtml(d.mercariUpdated)}`
+      : `<span class="price-main">${mercariDisplay}${mercariSearchBtn}</span>${noPriceNoteHtml(d)}`;
 
     // eBay — directional arrow + avg price + 🔍 search button + per-site refresh timestamp.
     // 2.6: same currency-conversion treatment as Mercari above.
@@ -2270,8 +2284,7 @@ function renderTable(){
     const ebayColorClass = ebayTrend === 'up' ? 'price-text-up'
                          : ebayTrend === 'down' ? 'price-text-down'
                          : 'price-text-neutral';
-    const ebayPlaceholder = CURRENCY_SYMBOL_AFTER[displayCurrency]
-      ? `— ${CURRENCY_SYMBOLS[displayCurrency]}` : `${CURRENCY_SYMBOLS[displayCurrency]} —`;
+    const ebayPlaceholder = '—';
     const ebayDisplay = ebayConverted != null
       ? `<span class="price-display has-value ${ebayColorClass}" data-id="${d.id}" data-field="ebay">${esc(formatCurrency(ebayConverted, displayCurrency))}</span>`
       : `<span class="price-display placeholder" data-id="${d.id}" data-field="ebay">${esc(ebayPlaceholder)}</span>`;
@@ -2280,7 +2293,9 @@ function renderTable(){
     // Chunk 2: sales sparkline. salesSparkSvg() returns '' when
     // there are fewer than 2 in-window points so rows with no history
     // don't sprout an empty box.
-    const ebayCell = `<span class="price-main">${ebayArrow}${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${salesSparkSvg(d, 'ebay', d.id)}${ebayStatsNoteHtml(d)}${ebayNativeNote}${updatedNoteHtml(d.ebayUpdated)}`;
+    const ebayCell = ebayConverted == null
+      ? `<span class="price-main">${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${noPriceNoteHtml(d)}`
+      : `<span class="price-main">${ebayArrow}${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${salesSparkSvg(d, 'ebay', d.id)}${ebayStatsNoteHtml(d)}${ebayNativeNote}${updatedNoteHtml(d.ebayUpdated)}`;
 
     // 2.1/2.9 actions cell — star + own toggle. Pressing either one
     // updates the in-memory Set, persists to localStorage, and re-renders
@@ -2837,13 +2852,88 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
   input.addEventListener('blur', () => setTimeout(() => { if(document.activeElement !== input) close(); }, 150));
   window.addEventListener('resize', () => { if(!box.hidden) place(); });
 })();
+// ── Search box suggestions ──
+// Same list style as the Character box. Typing suggests matching characters,
+// Kuji sets (with banner) and sagas; picking one sets that filter. With an
+// empty box it shows the shortcuts the search understands. Pressing Enter (or
+// not picking anything) keeps searching the typed text as before.
+(function(){
+  const input = document.getElementById('search-input');
+  if(!input) return;
+  const host = input.closest('.ctrl-group') || input.parentElement;
+  host.classList.add('has-char-suggest');
+  input.setAttribute('autocomplete', 'off');
+  const box = document.createElement('div');
+  box.className = 'flist flist-search';
+  box.setAttribute('role', 'listbox');
+  box.hidden = true;
+  host.appendChild(box);
+  const esc4 = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const SHORTCUTS = [['dbz lop', 'Last One Prizes from Dragon Ball Z'], ['ssj4', 'every Super Saiyan 4 figure'], ['grail', 'rare-value figures'],
+    ['ml goku', 'Masterlise Goku figures'], ['gt', 'Dragon Ball GT'], ['freeza', 'other spellings work too']];
+  let acts = [];
+  function setFilter(id, value){
+    const el = document.getElementById(id); if(!el) return;
+    el.value = value;
+    el.dispatchEvent(new Event('change', {bubbles: true}));
+    el.dispatchEvent(new Event('input', {bubbles: true}));
+  }
+  function row(label, sub, n, img, act){
+    acts.push(act);
+    return '<div class="cs-opt' + (img ? ' fl-pic' : '') + '" role="option" data-i="' + (acts.length - 1) + '">'
+      + (img ? '<img src="' + esc4(img) + '" alt="" loading="lazy" decoding="async" width="64" height="40">' : '')
+      + '<span class="cs-name">' + label + (sub ? '<span class="fl-sub">' + esc4(sub) + '</span>' : '') + '</span>'
+      + (n != null ? '<span class="cs-n">' + n + '</span>' : '') + '</div>';
+  }
+  function render(){
+    const raw = input.value.trim(), q = raw.toLowerCase(), qx = expandShorthand(q);
+    acts = [];
+    let h = '';
+    if(!q){
+      h += '<div class="cs-sec">Try a shortcut</div>';
+      SHORTCUTS.forEach(([t, what]) => { h += row('<b>' + esc4(t) + '</b>', what, null, '', () => { input.value = t; input.dispatchEvent(new Event('input', {bubbles: true})); }); });
+    } else {
+      const idx = characterIndex();
+      const chars = [...idx.chars.entries()].map(([k, v]) => [k, v.size])
+        .filter(([k]) => k.toLowerCase().includes(q) || (qx !== q && k.toLowerCase().includes(qx))).sort(charOrder).slice(0, 4);
+      const sets = RAW_SETS.filter(s => s.set.toLowerCase().includes(q) || (s.setNameJP || '').toLowerCase().includes(q)).slice(0, 4);
+      const sagas = [...new Set(DATA.map(d => d.saga).filter(Boolean))].filter(sg => sg.toLowerCase().includes(q)).slice(0, 3);
+      const sq = parseSearchQuery(q), n = DATA.filter(d => figureMatchesSearch(d, sq)).length;
+      h += row('Search for “' + esc4(raw) + '”', n ? n + ' figure' + (n === 1 ? '' : 's') : 'no figures match', null, '', null);
+      if(chars.length){ h += '<div class="cs-sec">Characters</div>'; chars.forEach(([k, c]) => { h += row(esc4(k), '', c, '', () => { input.value = ''; setFilter('character-input', k); }); }); }
+      if(sets.length){ h += '<div class="cs-sec">Kuji sets</div>'; sets.forEach(s => { h += row(esc4(s.set), s.dateStr + ' · ' + s.prizes.length + ' figures', null, 'img/opt/sets/' + (SLUG_BY_SET[s.set] || slugifySetName(s.set)) + '.webp', () => { input.value = ''; setFilter('filter-set', s.set); }); }); }
+      if(sagas.length){ h += '<div class="cs-sec">Sagas</div>'; sagas.forEach(sg => { const c = DATA.filter(d => d.saga === sg).length; h += row(esc4(sg), '', c, '', () => { input.value = ''; setFilter('filter-saga', sg); }); }); }
+    }
+    box.innerHTML = h;
+    box.hidden = false;
+    box.style.left = '0px';
+    const r = box.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+    if(r.right > vw - 8) box.style.left = Math.min(0, vw - 8 - r.right) + 'px';
+  }
+  function close(){ box.hidden = true; }
+  function choose(i){
+    const a = acts[i];
+    close();
+    if(a) a();
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    if(a) input.blur();
+  }
+  input.addEventListener('focus', render);
+  input.addEventListener('input', e => { if(e.isTrusted) render(); });
+  input.addEventListener('keydown', e => { if(e.key === 'Escape' || e.key === 'Enter') close(); });
+  box.addEventListener('mousedown', e => e.preventDefault());
+  box.addEventListener('click', e => { const o = e.target.closest('.cs-opt'); if(o) choose(+o.dataset.i); });
+  document.addEventListener('pointerdown', e => { if(!box.hidden && !host.contains(e.target)) close(); });
+  input.addEventListener('blur', () => setTimeout(() => { if(document.activeElement !== input) close(); }, 150));
+})();
+
 // ── Filter lists (Year, Kuji set, Saga, Anime, Set type) ──
 // Tapping one of these capsules opens a list in the site's own style instead
 // of the browser's plain one: figure counts, grouped where it helps, and each
 // Kuji set with its banner. The <select> underneath still holds the value, so
 // shared links, Reset and keyboard use work as before.
 (function(){
-  const IDS = ['filter-year', 'filter-set', 'filter-saga', 'filter-anime', 'filter-type'];
+  const IDS = ['filter-year', 'filter-set', 'filter-saga', 'filter-anime', 'filter-type', 'currency-select'];
   const SERIES_SHORT = {'Dragon Ball': 'DB', 'Dragon Ball Z': 'DBZ', 'Dragon Ball Super': 'DBS', 'Dragon Ball GT': 'GT',
     'Dragon Ball Daima': 'Daima', 'Super Dragon Ball Heroes': 'SDBH', 'Dragon Ball Legends': 'Legends'};
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -2870,6 +2960,7 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
       return [...groups.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]))
         .map(([g, items]) => ({title: g === 'Films' ? 'Films (Z and Super)' : g, short: SERIES_SHORT[g] && !g.includes(SERIES_SHORT[g]) ? SERIES_SHORT[g] : '', items}));
     },
+    'currency-select': sel => [{title: 'Show prices in', items: [...sel.options].map(o => ({v: o.value, label: o.textContent, n: null}))}],
     'filter-set': () => {
       const byYear = new Map();
       RAW_SETS.forEach(s => {
@@ -2891,7 +2982,7 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
     closeAll();
     const host = sel.closest('.ctrl-group') || sel.parentElement;
     const panel = document.createElement('div');
-    panel.className = 'flist' + (sel.id === 'filter-set' ? ' flist-sets' : '');
+    panel.className = 'flist' + (sel.id === 'filter-set' ? ' flist-sets' : '') + (sel.id === 'currency-select' ? ' flist-currency' : '');
     panel.setAttribute('role', 'listbox');
     const cur = sel.value, vals = [];
     const row = it => {
@@ -2901,9 +2992,9 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
         + (it.img ? '<img src="' + esc3(it.img) + '" alt="" loading="lazy" decoding="async" width="64" height="40">' : '')
         + '<span class="cs-name">' + esc3(it.label) + (it.tag ? ' <span class="cs-tag">· ' + esc3(it.tag) + '</span>' : '')
         + (it.sub ? '<span class="fl-sub">' + esc3(it.sub) + '</span>' : '') + '</span>'
-        + (it.img ? '' : '<span class="cs-n">' + it.n + '</span>') + '</div>';
+        + (it.img || it.n == null ? '' : '<span class="cs-n">' + it.n + '</span>') + '</div>';
     };
-    let h = row({v: '', label: ALL[sel.id], n: DATA.length});
+    let h = ALL[sel.id] ? row({v: '', label: ALL[sel.id], n: DATA.length}) : '';
     build[sel.id](sel).forEach(g => {
       if(g.title) h += '<div class="cs-sec">' + esc3(g.title) + (g.short ? ' <span class="fl-short">' + esc3(g.short) + '</span>' : '') + '</div>';
       g.items.forEach(it => { h += row(it); });
@@ -2913,9 +3004,16 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
     open = {sel, panel, hit, vals};
     hit.setAttribute('aria-expanded', 'true');
     // keep it on screen, and show the picked entry
-    panel.style.left = '0px';
-    const r = panel.getBoundingClientRect(), vw = document.documentElement.clientWidth;
-    if(r.right > vw - 8) panel.style.left = Math.min(0, vw - 8 - r.right) + 'px';
+    if(sel.id === 'currency-select'){
+      // a small list right under the currency capsule, lined up with its right edge
+      panel.style.width = '190px';
+      panel.style.top = (sel.offsetTop + sel.offsetHeight + 6) + 'px';
+      panel.style.left = Math.max(0, sel.offsetLeft + sel.offsetWidth - 190) + 'px';
+    } else {
+      panel.style.left = '0px';
+      const r = panel.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+      if(r.right > vw - 8) panel.style.left = Math.min(0, vw - 8 - r.right) + 'px';
+    }
     const picked = panel.querySelector('.is-picked');
     if(picked) picked.scrollIntoView({block: 'nearest'});
     panel.addEventListener('mousedown', e => e.preventDefault());
@@ -2942,7 +3040,7 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
     const hit = document.createElement('button');
     hit.type = 'button'; hit.className = 'flist-hit'; hit.tabIndex = -1;
     hit.setAttribute('aria-haspopup', 'listbox'); hit.setAttribute('aria-expanded', 'false');
-    hit.setAttribute('aria-label', (host.querySelector('label') || {}).textContent || id);
+    hit.setAttribute('aria-label', sel.getAttribute('aria-label') || (host.querySelector('label') || {}).textContent || id);
     host.appendChild(hit);
     place(sel, hit);
     if(window.ResizeObserver) new ResizeObserver(() => place(sel, hit)).observe(sel);

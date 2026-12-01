@@ -1176,6 +1176,7 @@ tr.data-row.lop-row td:first-child{border-left:3px solid var(--gold)}
   border:1px solid #4a3a00;
 }
 .price-display.placeholder{color:#444}
+.price-none{display:block;font-size:11px;line-height:1.35;color:#8b8b98;margin-top:2px;white-space:normal}
 .price-search-btn{
   display:inline-flex;align-items:center;justify-content:center;
   width:clamp(24px,1.4vw + 16px,30px);height:clamp(24px,1.4vw + 16px,30px);
@@ -3553,6 +3554,10 @@ table{min-width:920px}
   box-shadow:0 14px 34px rgba(0,0,0,.65);text-align:left;overscroll-behavior:contain;
 }
 .flist.flist-sets{width:max(100%, 330px)}
+.flist.flist-currency{width:190px}
+.flist.flist-search{width:max(100%, 320px)}
+.flist[hidden]{display:none}
+.flist .cs-name b{color:var(--gold)}
 .flist .cs-sec{padding:8px 12px 4px;font:800 10.5px 'Nunito',system-ui,sans-serif;letter-spacing:1px;color:#8b8b98;text-transform:uppercase}
 .flist .fl-short{color:var(--orange);margin-left:3px}
 .flist .cs-opt{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;border-left:3px solid transparent;font:700 14px 'Nunito',system-ui,sans-serif;color:#fff}

@@ -913,3 +913,15 @@ appears: the Top 3 tiles on load, the Top 10 the first time it is opened, and
 a figure's pop-up prices the first time that figure is opened (not the Height
 tile). Hovering a picture still shows the green lock-on over the picture, but
 no price ever changes on hover. Skipped for visitors who ask for less motion.
+
+## Consistency pass (2026-11-30)
+
+- **Search box** now opens the same kind of list as the Character box: with
+  an empty box it shows example shortcuts (dbz lop, ssj4, grail, ml goku, gt,
+  freeza); while typing it offers "Search for …" with the number of matches,
+  then matching characters, Kuji sets (with banner) and sagas. Picking one sets
+  that filter.
+- **Currency picker** (top right) uses the same list style.
+- **Figures with no price** no longer show "$ —" with a "Last 3-mo avg"
+  caption: unreleased sets say "Out Mar 2027", released figures with nothing
+  found say "No sales yet" (`noPriceNoteHtml`), in the table and on phone cards.
