@@ -1,4 +1,4 @@
-const VERSION = 'kuji-v6';
+const VERSION = 'kuji-v7';
 const SHELL = `${VERSION}-shell`;
 
 const PRECACHE = [
@@ -16,7 +16,9 @@ const PRECACHE = [
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(SHELL)
-      .then((c) => c.addAll(PRECACHE))
+      // cache: 'reload' skips the browser's own HTTP cache, so a new version
+      // never stores a stale copy of a file it just replaced.
+      .then((c) => c.addAll(PRECACHE.map((u) => new Request(u, {cache: 'reload'}))))
       .then(() => self.skipWaiting())
   );
 });
@@ -68,6 +70,7 @@ self.addEventListener('fetch', (e) => {
   const isFreshAsset =
     req.mode === 'navigate' ||
     url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/manifest.webmanifest') ||
     url.pathname.endsWith('/data/raw-sets.js') ||
     url.pathname.endsWith('/data/ebay-prices.json') ||
     url.pathname.endsWith('/data/mercari-prices.json') ||
