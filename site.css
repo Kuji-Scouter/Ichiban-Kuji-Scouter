@@ -4570,19 +4570,9 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
    the capsules themselves (script "Buttons the size of the capsules"), so
    they stay matched at every window size. */
 @media(min-width:901px){
-  .cp-header-row.cap-sized{gap:var(--cap-gap,34px)}
-  .cp-header-row.cap-sized .dev-btn{width:var(--cap-w,211px);box-sizing:border-box;justify-content:center}
   /* "Collection Progress" is the longer label, so it takes a bit more of the
      shared width and Profile a bit less; together they still span exactly
      the Search and Character capsules. */
-  .cp-header-row.cap-sized #sc-toggle{width:calc(var(--cap-w,211px) * 1.16)}
-  .cp-header-row.cap-sized #scouter-profile-btn{width:calc(var(--cap-w,211px) * .84)}
-  .cp-header-row.cap-sized .dev-screen{flex:1 1 auto;min-width:0}
-  .cp-header-row.cap-tight .dev-btn{padding:0 6px 0 4px;gap:4px}
-  .cp-header-row.cap-tight .dev-ico{width:22px;height:22px}
-  .cp-header-row.cap-tight .dev-scouter .dev-ico{width:34px}
-  .cp-header-row.cap-tight .dev-screen{padding:0 6px;gap:4px;font-size:12.5px;letter-spacing:.2px}
-  .cp-header-row.cap-tight .dev-blip{display:none}
 }
 #sc-toggle[aria-expanded="false"] .cp-chevron{transform:rotate(-90deg)}
 #sc-toggle[aria-expanded="true"] .cp-chevron{transform:none}
@@ -4869,4 +4859,32 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   tr.set-header td{padding-left:14px}
   tr.set-header .sh-row .sh-card{order:-1;margin-left:0;margin-right:6px}
   tr.set-header .sh-row .set-collapse-btn{top:50%;right:18px;transform:translateY(-50%)}
+}
+
+/* ── Top area, 2026-11-30 (Cole approved) ──
+   Collection Progress on the left and Profile on the right, the same size,
+   with the counts line between them (wide screens put all three on one line;
+   narrower ones give the buttons their own slim row). Same order on phones,
+   where the two sit side by side and Collection Progress reads "Collection". */
+@media(min-width:701px){
+  .cp-header-row{justify-content:space-between;width:auto;pointer-events:none}
+  .cp-header-row .dev-btn{pointer-events:auto;width:clamp(180px,15vw,215px);box-sizing:border-box;justify-content:center}
+  .cp-header-row .dev-screen{flex:1 1 auto;min-width:0}
+}
+@media(min-width:1400px){
+  .cp-header-row{width:auto}
+}
+/* below 1400px the buttons are narrower: "Collection Progress" reads "Collection" */
+@media(max-width:1399px){ .sc-title-more{display:none} }
+@media(max-width:700px){
+  .cp-header-row{flex-direction:row;align-items:center;justify-content:center;gap:10px;flex-wrap:nowrap}
+  .cp-header-row .dev-btn{flex:1 1 0;width:auto;min-width:0;justify-content:center;align-self:center}
+  .cp-header-row #scouter-profile-btn{order:0}
+  .cp-header-row .dev-screen{min-width:0;padding:0 8px;font-size:14px;letter-spacing:.5px}
+  .sc-title-more{display:none}
+}
+/* Top 10 (#4 to #10) open: smaller pictures so the list takes less height;
+   every card keeps its price and where the price comes from. */
+@media(min-width:1100px){
+  .t10-rest .t10-img{width:120px;height:120px;margin:0 auto}
 }

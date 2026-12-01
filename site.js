@@ -3465,36 +3465,6 @@ function showRankUp(from, to, next, pa, pb, figs){
   });
 })();
 
-// ── Buttons the size of the capsules ─────────────────────────────────
-// Collection Progress and Profile take their width from the Search and
-// Character capsules below them, and the space between them from the gap
-// between those two capsules, so the buttons line up over the capsules.
-(function(){
-  const row = document.querySelector('.cp-header-row');
-  const a = document.getElementById('search-input'), b = document.getElementById('character-input');
-  if(!row || !a || !b) return;
-  function sync(){
-    const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
-    if(!ra.width || !rb.width) return;                    // filters hidden (set page): keep the last size
-    const sameRow = Math.abs(ra.top - rb.top) < 4 && rb.left > ra.right;
-    if(!sameRow || window.innerWidth < 901){ row.classList.remove('cap-sized'); return; }
-    row.style.setProperty('--cap-w', ra.width.toFixed(1) + 'px');
-    row.style.setProperty('--cap-gap', (rb.left - ra.right).toFixed(1) + 'px');
-    row.classList.remove('cap-tight');
-    row.classList.add('cap-sized');
-    // On narrower laptops the capsules are shorter than the words "Collection
-    // Progress" need: first try tighter lettering, and if the words still do
-    // not fit, give the buttons back their own natural width.
-    const cut = () => [...row.querySelectorAll('.dev-screen')].some(el => el.scrollWidth > el.clientWidth + 1);
-    if(cut()){ row.classList.add('cap-tight'); if(cut()) row.classList.remove('cap-sized', 'cap-tight'); }
-  }
-  sync();
-  window.addEventListener('resize', sync);
-  window.addEventListener('load', sync);
-  if('ResizeObserver' in window){ try{ new ResizeObserver(sync).observe(document.getElementById('controls')); }catch(e){} }
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(sync);
-})();
-
 // ── Saga pictures, saga banner, gallery shelf ─────────────────────────
 // Each saga lists [file, caption]; files live in img/ as <file>.jpg.
 // Only pictures that really belong to that saga go here.

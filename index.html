@@ -171,7 +171,7 @@
 })();
 </script>
 
-<link rel="stylesheet" href="site.css?v=2026-12-01j"/>
+<link rel="stylesheet" href="site.css?v=2026-12-01k"/>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e375de55ee6e424fbefd021fc57412a9"}'></script>
 </head>
 <body>
@@ -297,63 +297,6 @@
   <p class="top3-line"><b id="stat-sets">—</b> sets <i>·</i> <b id="stat-figs">—</b> figures <i>·</i> <b id="stat-grails">—</b> grails<span id="stat-checked-wrap" hidden> <i>·</i> prices checked <b id="stat-checked"></b></span></p>
 </section>
 
-<script>
-  // Stat-card image cycler — on every page load, shuffles a pool of
-  // 7 images (4 original character cutouts + 3 scouter POV screencaps)
-  // and assigns one to each of the 4 stat cards. Picks are unique per
-  // card so no two cards show the same image at once. Char-pngs render
-  // as the existing <img class="stat-char"> watermark (transparent
-  // cutouts at .32 opacity); scouter-jpgs render as a full-bleed CSS
-  // background with a dark-green tint overlay — each image type uses
-  // its best-suited rendering mode. (The 4th scouter cap, Namekians,
-  // is reserved for the Profile button only.) Runs inline pre-paint
-  // so there's no flash of un-cycled state.
-  (function pickStatBgs(){
-    var POOL = [
-      // Original character cutouts (Krillin & Roshi dropped — replaced
-      // by the scouter-view versions of those characters below).
-      'img/char-goku-gohan.png',
-      'img/char-piccolo.png',
-      // Scouter POV screencaps — full-bleed, render via CSS background.
-      'img/scouter-bg-piccolo.jpg',           // Piccolo, bandaged turban
-      'img/scouter-bg-piccolo-arrival.jpg',   // Piccolo silhouette + sun
-      'img/scouter-bg-kid-goku.jpg',
-      'img/scouter-bg-fog-group.jpg',
-      'img/scouter-bg-reticle.jpg',
-      'img/scouter-bg-roshi.jpg',             // Roshi w/ "FIGHT" overlay
-      'img/scouter-bg-krillin.jpg',           // Krillin w/ "FIGHT -87"
-      'img/scouter-bg-vegeta.jpg',            // Vegeta, target-locked
-      // Purple-background scouter caps — newer set, different palette.
-      'img/scouter-bg-purple-gohan.jpg',      // Kid Gohan w/ bandana
-      'img/scouter-bg-purple-piccolo.jpg',    // Piccolo, purple bg
-      'img/scouter-bg-purple-krillin.jpg',    // Krillin, purple bg
-    ];
-    // Fisher-Yates shuffle in place, then take first 4.
-    var s = POOL.slice();
-    for(var i = s.length - 1; i > 0; i--){
-      var j = Math.floor(Math.random() * (i + 1));
-      var t = s[i]; s[i] = s[j]; s[j] = t;
-    }
-    var picks = s.slice(0, 4);
-
-    var bar = document.getElementById('stats-bar');
-    if(!bar) return;
-    var cards = bar.querySelectorAll('.stat-card');
-    cards.forEach(function(card, idx){
-      var url = picks[idx];
-      var img = card.querySelector('.stat-char');
-      if(/\.png$/i.test(url)){
-        // Character cutout — use the <img> watermark path
-        if(img){ img.src = url; img.style.display = ''; }
-        card.style.removeProperty('--stat-scouter-bg');
-      } else {
-        // Scouter screencap — use CSS background path, hide the img
-        if(img) img.style.display = 'none';
-        card.style.setProperty('--stat-scouter-bg', "url('" + url + "')");
-      }
-    });
-  })();
-</script>
 
 <!-- ── Chunk 2: Collector panel (set-completion) ──
      Sits ABOVE the Top 10 section on the main view per user request;
@@ -363,7 +306,7 @@
     <div class="cp-header-row">
       <button type="button" class="cp-header dev-btn dev-radar" id="sc-toggle" aria-expanded="false" aria-controls="sc-body">
         <img class="dev-ico" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"/>
-        <span class="dev-screen"><i class="dev-blip" aria-hidden="true"></i><span id="sc-title">Collection Progress</span><span class="cp-chevron" aria-hidden="true">▼</span></span>
+        <span class="dev-screen"><i class="dev-blip" aria-hidden="true"></i><span id="sc-title">Collection<span class="sc-title-more"> Progress</span></span><span class="cp-chevron" aria-hidden="true">▼</span></span>
       </button>
       <button type="button" id="scouter-profile-btn" class="scouter-btn dev-btn dev-scouter" aria-haspopup="dialog" aria-controls="art-modal" aria-label="Open profile">
         <img class="dev-ico" src="img/opt/logo-320.webp" alt="" onerror="this.style.display='none'"/>
@@ -781,9 +724,9 @@
 
 <!-- RAW_SETS dataset (extracted from index.html). Loaded before the main
      script so window.RAW_SETS is defined by the time the app runs. -->
-<script src="data/raw-sets.js?v=2026-12-01j"></script>
+<script src="data/raw-sets.js?v=2026-12-01k"></script>
 
-<script src="site.js?v=2026-12-01j"></script>
+<script src="site.js?v=2026-12-01k"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

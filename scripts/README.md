@@ -1039,3 +1039,14 @@ small banners in `img/sets/` are unchanged.
 - **Row 2 lines up with row 1** (2026-11-30): Sort moved under Anime, the Price Min/Max pair is now the size of LOP/Grail and sits under it (was stretched over two columns), and "More filters" fills the spot under Wishlist/Collection when open.
 - **Set card on the left** (2026-11-30, Cole): on desktop (961px and up) the whole-banner card sits left of the set name, lined up with the figure pictures below; the fold arrow is back at the right edge, centred. Phones keep the card bottom-right.
 - **Sort back to the right of Price** (2026-11-30, Cole): row 2 is Year, Saga, Set Type, Price (pair the size of LOP/Grail, starting under Anime), then Sort (a normal capsule), then "More filters" at the end when open. Sizes use container units (`#controls{container-type:inline-size}`) worked out from the grid columns.
+- **Top area tidied** (2026-11-30, Cole approved the mock-up):
+  - Collection Progress on the left, Profile on the right, the same size, with
+    the counts line between them (from 1400px wide all on one line). The old
+    "buttons the size of the capsules" script is gone (the new filter grid had
+    broken its alignment). Below 1400px and on phones the button reads
+    "Collection" (`.sc-title-more` hidden) so it never gets cut off.
+  - Phones: the two buttons side by side, Collection first (same order as desktop).
+  - Top 10 (#4–#10) open: 120px pictures on desktop (list 365px tall instead of 417px);
+    every card keeps its price and price source.
+  - Removed the dead "stat-card image cycler" script from index.html (the four stat
+    cards it decorated no longer exist).
