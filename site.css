@@ -4996,3 +4996,7 @@ tr.set-header .sh-row .set-collapse-btn:hover,
    over Toriyama's Goku vs. Frieza face-off (2026-12-01). */
 .cm-slot-empty{background:linear-gradient(rgba(10,10,15,.86),rgba(10,10,15,.92)),url(img/art-tori-goku-vs-frieza.jpg) center/cover no-repeat}
 .cm-slot-empty:hover{background:linear-gradient(rgba(10,10,15,.62),rgba(10,10,15,.78)),url(img/art-tori-goku-vs-frieza.jpg) center/cover no-repeat}
+
+/* Sort capsule sized to its words on desktop (2026-12-02): it read bigger than
+   it needed to next to the Price pair. */
+@media(min-width:701px){ #controls .ctrl-sort{width:128px} }

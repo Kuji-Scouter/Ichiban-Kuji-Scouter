@@ -3172,12 +3172,14 @@ const FILTER_FIELDS = ['search-input','character-input','filter-year','filter-se
 function anyFilterOn(){
   return lopOnly || grailOnly || FILTER_FIELDS.some(id => { const el = document.getElementById(id); return el && el.value; });
 }
+function sortChanged(){ return !!sortCol || setOrderMode !== 'newest'; }
 function updateClearLink(shown){
   const btn = document.getElementById('clear-filters');
   if(!btn) return;
-  const inList = viewMode === 'watchlist' || viewMode === 'collection';
-  btn.hidden = !(inList || anyFilterOn());
-  btn.textContent = inList ? 'Show all figures ×' : 'Clear filters ×';
+  const inList = viewMode === 'watchlist' || viewMode === 'collection', filt = anyFilterOn();
+  btn.hidden = !(inList || filt || sortChanged());
+  // a changed sort alone: "Back to newest first"; otherwise Clear filters also resets the sort
+  btn.textContent = inList ? 'Show all figures ×' : filt ? 'Clear filters ×' : 'Back to newest first ×';
 }
 document.getElementById('clear-filters').addEventListener('click',()=>{
   FILTER_FIELDS.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
@@ -3189,6 +3191,8 @@ document.getElementById('clear-filters').addEventListener('click',()=>{
   document.getElementById('grail-toggle').setAttribute('aria-pressed','false');
   viewMode = 'all';
   setActiveTab('all');
+  sortCol = null; sortDir = 'asc'; setOrderMode = 'newest';
+  document.querySelectorAll('thead th.sortable').forEach(t => t.classList.remove('sort-asc', 'sort-desc'));
   // let the capsule labels, badges and "More filters" count catch up
   FILTER_FIELDS.forEach(id => { const el = document.getElementById(id); if(el) el.dispatchEvent(new Event('change', {bubbles: true})); });
   renderTable();
@@ -3830,7 +3834,9 @@ function _bannerPool(sub){
   // so the figures people collect most are the ones that fit in the banner.
   const val = d => (figureValueUsd(d) || {}).usd || 0;
   const byPopularity = sub.rows.slice().sort((x, y) => (figurePopularity(y) - figurePopularity(x)) || (val(y) - val(x)));
-  const cq = parseCharQuery(sub.title), art = (cq && cq.char && !cq.form && CHAR_ART[cq.char]) || [];
+  // Art only joins the figures when a character has just 1-2 of them (Cole,
+  // 2026-12-02): characters with plenty of figures show figures only.
+  const cq = parseCharQuery(sub.title), art = (sub.rows.length <= 2 && cq && cq.char && !cq.form && CHAR_ART[cq.char]) || [];
   return art.map(f => [f, 'Akira Toriyama art']).concat(figs(byPopularity));
 }
 // Toriyama portraits shown first in a character's banner.
