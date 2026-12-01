@@ -23,3 +23,5 @@ jobs:
           node-version: '20'
       - name: Price tests (site maths vs the price tools)
         run: node scripts/test_prices.js
+      - name: Every figure belongs to a character
+        run: node scripts/test_characters.js
