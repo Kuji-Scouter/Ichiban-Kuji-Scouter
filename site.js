@@ -86,36 +86,6 @@ const GRAIL_MARK_HTML =
   + '<img src="img/dbz-z.png" alt="" onerror="this.style.display=\'none\'">'
   + '</span>';
 
-// Returns the data-saga slug used by per-saga set-header tint rules in
-// the <style> block. Strips the trailing "?" (uncertain-mapping marker)
-// and maps the canonical saga name to a short slug. Unknown / early-DB
-// sagas return an empty string so the set-header keeps the existing
-// type-based colour (orange for plain Masterlise, etc).
-function sagaSlug(saga){
-  if(!saga) return '';
-  const s = String(saga).replace(/\?+$/,'').trim();
-  // Order matters only for the most-specific match; sagas below are all
-  // exact-string compared.
-  if(s === 'Namek Saga') return 'namek';
-  if(s === 'Android Saga') return 'android';
-  if(s === 'Buu Saga') return 'buu';
-  if(s === 'Saiyan Saga') return 'saiyan';
-  if(s === 'Tournament of Power Saga') return 'top';
-  if(s === 'Galactic Patrol Saga') return 'galactic';
-  if(s === 'Beerus Saga') return 'beerus';
-  if(s === 'Resurrection F Saga') return 'resf';
-  if(s === 'Universe 6 Saga') return 'u6';
-  if(s === 'Future Saga') return 'future';
-  if(s === 'Movies Saga') return 'movies';
-  if(s === 'Shadow Dragon Saga') return 'shadow';
-  if(s === 'Super 17 Saga') return 'super17';
-  if(s === 'Baby Saga') return 'baby';
-  if(s === 'Black Star Dragon Ball Saga' || s === 'Blackstar Dragon Ball Saga') return 'blackstar';
-  if(s === 'Daima Saga') return 'daima';
-  if(s === 'Super Dragon Ball Heroes Saga') return 'sdbh';
-  if(s === 'Dragon Ball Legends Saga') return 'dbl';
-  return '';
-}
 
 // Fixed JPY -> USD conversion rate used only for ranking-by-value calculations.
 // The on-page price columns still display each marketplace in its native
@@ -2370,18 +2340,12 @@ function renderTable(){
       // rules in the stylesheet ("tr.set-header.nm-row .sh-name", etc)
       // apply to it normally. We do NOT add an inline style here — that
       // would beat the class selector and force the link grey/blue.
-      // Chunk 1: data-saga attr drives per-saga tint via CSS — see the
-      // tr.set-header[data-saga="…"] rules in the <style> block. Only
-      // emitted for plain "masterlise" set-types since NM / SMSP / 40th
-      // keep their product-line colour. Falls back to empty (orange).
-      const sagaAttr = (setType === 'masterlise') ? sagaSlug(items[0].saga) : '';
-      const sagaAttrHtml = sagaAttr ? ` data-saga="${sagaAttr}"` : '';
       const isCollapsed = collapsedSets.has(sn);
       const collapsedClass = isCollapsed ? ' collapsed' : '';
       const dataSetAttr = ` data-set-name="${esc(sn)}"`;
-      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${sagaAttrHtml}${dataSetAttr}><td colspan="10"${setStripAttr(sn)}><div class="sh-row">
+      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${dataSetAttr}><td colspan="10"${setStripAttr(sn)}><div class="sh-row">
         <span class="sh-name">${esc(sn)}</span>
-        <span class="set-badge ${bd.cls}">${bd.label}</span>
+        ${setType === 'masterlise' ? '' : `<span class="set-badge ${bd.cls}">${bd.label}</span>`}
         ${isUnreleased(items[0]) ? '<span class="sh-soon">Next time…</span>' : ''}
         <span class="sh-meta">${esc(dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
         <span class="set-balls-slot">${setBallsHtml(sn)}</span>
@@ -2446,9 +2410,6 @@ function renderMobileCards(filtered){
                     : setType==='40th'?'fortieth-header'
                     : '';
     const setSlug = SLUG_BY_SET[sn] || slugifySetName(sn);
-    // Mirror the table's saga-tint behaviour for the mobile card header.
-    const sagaAttr = (setType === 'masterlise') ? sagaSlug(items[0].saga) : '';
-    const sagaAttrHtml = sagaAttr ? ` data-saga="${sagaAttr}"` : '';
     const isCollapsed = collapsedSets.has(sn);
     const collapsedClass = isCollapsed ? ' collapsed' : '';
     // Each figure card gets data-set-name so the collapse handler can
@@ -2459,7 +2420,7 @@ function renderMobileCards(filtered){
       return html.replace(/^<article/, '<article data-set-name="' + esc(sn) + '"' + hiddenAttr);
     }).join('');
     return `
-      <div class="card-set-header ${headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${sagaAttrHtml} data-set-name="${esc(sn)}"${setStripAttr(sn)}>
+      <div class="card-set-header ${headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}" data-set-name="${esc(sn)}"${setStripAttr(sn)}>
         <h3>${esc(sn)}</h3>
         <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}${isUnreleased(items[0]) ? ' <span class="sh-soon">Next time…</span>' : ''}</div>
         <div class="set-balls-slot">${setBallsHtml(sn)}</div>
@@ -3340,11 +3301,19 @@ const _DB_STAR = (cx, cy, r) => { let p = ''; for(let i = 0; i < 10; i++){ const
 const _DB_RING = (n, R) => Array.from({length: n}, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [50 + R * Math.cos(a), 52 + R * Math.sin(a)]; });
 const _DB_LAYOUT = {1: [[50, 52]], 2: [[40, 58], [60, 46]], 3: _DB_RING(3, 15), 4: _DB_RING(4, 17), 5: _DB_RING(5, 18), 6: [[50, 52], ..._DB_RING(5, 20)], 7: [[50, 52], ..._DB_RING(6, 21)]};
 const _DB_SIZE = {1: 15, 2: 12, 3: 11, 4: 10, 5: 9.2, 6: 8.6, 7: 8};
+// Each ball gets its own gradient id. With one shared id per ball number,
+// phones (where the hidden desktop table holds the first copy) painted the
+// lit balls almost black, because a gradient inside a hidden element can't
+// be used by the visible ones.
 const _DB_SVG = {};
+let _dbSeq = 0;
 function dragonBallSvg(n){
+  return _dragonBallSvgTpl(n).replace(/@ID@/g, 'dbg' + n + '_' + (++_dbSeq));
+}
+function _dragonBallSvgTpl(n){
   if(_DB_SVG[n]) return _DB_SVG[n];
-  return (_DB_SVG[n] = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="dbg' + n + '" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".3" stop-color="#ffb63a"/><stop offset=".68" stop-color="#f08a0a"/><stop offset="1" stop-color="#b95400"/></radialGradient></defs>'
-    + '<circle cx="50" cy="50" r="48" fill="url(#dbg' + n + ')" stroke="#8a3d00" stroke-width="2"/>' + _DB_LAYOUT[n].map(q => _DB_STAR(q[0], q[1], _DB_SIZE[n])).join('')
+  return (_DB_SVG[n] = '<svg viewBox="0 0 100 100" aria-hidden="true"><defs><radialGradient id="@ID@" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".3" stop-color="#ffb63a"/><stop offset=".68" stop-color="#f08a0a"/><stop offset="1" stop-color="#b95400"/></radialGradient></defs>'
+    + '<circle cx="50" cy="50" r="48" fill="url(#@ID@)" stroke="#8a3d00" stroke-width="2"/>' + _DB_LAYOUT[n].map(q => _DB_STAR(q[0], q[1], _DB_SIZE[n])).join('')
     + '<ellipse cx="33" cy="24" rx="15" ry="8" fill="#fff" opacity=".55" transform="rotate(-32 33 24)"/></svg>');
 }
 // Seven balls stand for the whole set, whatever its size: all seven only

@@ -989,3 +989,17 @@ small banners in `img/sets/` are unchanged.
   to 701px (no room), 42px in the bottom-right corner on phones. Every heading
   is now the same height before and after its banner loads (96px desktop,
   105px phones), so nothing jumps while scrolling.
+- **Heading colours, tags and Dragon Balls** (2026-11-30, Cole's picks):
+  - Colour means the product line only: Masterlise orange, Non-Masterlise
+    purple, SMSP cyan, 40th green (name and left edge). The old per-saga tint
+    on Masterlise sets was removed (it made purple/green mean two things and
+    clashed with the tag), along with `sagaSlug()` and the `--saga-*` colours.
+  - No "Masterlise" tag on headings (51 of 71 sets; orange already says it).
+    Non-Masterlise, SMSP and 40th keep theirs, a little smaller.
+  - "Not yet" Own/Watch buttons and the uncollected set balls are light
+    "stone" Dragon Balls (like after a wish) instead of near-black.
+  - Set balls are smaller (14–16px) so names stay on one line once a set is
+    started.
+  - Bug fixed: on phones, collected set balls showed dark brown/black. All balls
+    shared one gradient id per ball number and the first copy sat in the
+    hidden desktop table; each ball now gets its own id (`dragonBallSvg()`).

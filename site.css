@@ -1974,13 +1974,14 @@ button.footer-link{font-size:12px;font-weight:600;line-height:inherit}
   width:21.91px;height:21.91px;
 }
 /* Inactive (not watching / not owned): greyscale + dimmed */
+/* Not yet watched / owned: light "stone" Dragon Ball / Radar, like the balls
+   after a wish, so they read as Dragon Balls waiting to be collected rather
+   than black, switched-off buttons. */
 .watch-btn:not(.is-watching) .btn-icon,
-.lb-watch:not(.is-on) .btn-icon{
-  filter:grayscale(1) brightness(.7);opacity:.55;
-}
+.lb-watch:not(.is-on) .btn-icon,
 .own-btn:not(.is-owned) .btn-icon,
 .lb-own:not(.is-on) .btn-icon{
-  filter:grayscale(1) brightness(.7);opacity:.55;
+  filter:grayscale(1) sepia(.3) brightness(1.3) contrast(.8);opacity:.95;
 }
 /* When watching / owned, give the icon a subtle pop on hover */
 .watch-btn:hover .btn-icon,
@@ -2217,93 +2218,8 @@ button.footer-link{font-size:12px;font-weight:600;line-height:inherit}
   --accent-cyan-soft:rgba(127,230,255,.22);
   --accent-yellow:var(--gold);
 
-  /* Saga-keyed palette. Each saga gets a (hex, soft-rgba) pair used by
-     the set-header tinting rules below. Strip the trailing "?" off
-     uncertain sagas before lookup so "Saiyan Saga?" inherits the same
-     colour as "Saiyan Saga". Default = orange (current behaviour). */
-  --saga-namek:        #6fd49a;  --saga-namek-rgb:        111,212,154; /* Frieza/Namek green */
-  --saga-android:      #b487ff;  --saga-android-rgb:      180,135,255; /* Cell-arc purple    */
-  --saga-buu:          #ff6fc4;  --saga-buu-rgb:          255,111,196; /* Majin pink         */
-  --saga-saiyan:       #ff5a4d;  --saga-saiyan-rgb:       255, 90, 77; /* Saiyan armour red  */
-  --saga-top:          #f5c542;  --saga-top-rgb:          245,197, 66; /* Tournament gold    */
-  --saga-galactic:     #6fa8ff;  --saga-galactic-rgb:     111,168,255; /* Galactic blue      */
-  --saga-beerus:       #6fa8ff;  --saga-beerus-rgb:       111,168,255; /* Super-era blue     */
-  --saga-resf:         #6fa8ff;  --saga-resf-rgb:         111,168,255; /* Super-era blue     */
-  --saga-u6:           #6fa8ff;  --saga-u6-rgb:           111,168,255; /* Super-era blue     */
-  --saga-future:       #6fa8ff;  --saga-future-rgb:       111,168,255; /* Trunks blue        */
-  --saga-movies:       #ff6fe3;  --saga-movies-rgb:       255,111,227; /* Movies magenta     */
-  --saga-shadow:       #4cd0c0;  --saga-shadow-rgb:        76,208,192; /* GT teal            */
-  --saga-super17:      #4cd0c0;  --saga-super17-rgb:       76,208,192; /* GT teal            */
-  --saga-baby:         #4cd0c0;  --saga-baby-rgb:          76,208,192; /* GT teal            */
-  --saga-blackstar:    #4cd0c0;  --saga-blackstar-rgb:     76,208,192; /* GT teal            */
-  --saga-daima:        #a8f0c8;  --saga-daima-rgb:        168,240,200; /* Daima mint         */
-  --saga-sdbh:         #ffb547;  --saga-sdbh-rgb:         255,181, 71; /* SDBH amber         */
-  --saga-dbl:          #ffb547;  --saga-dbl-rgb:          255,181, 71; /* DBL amber          */
-  /* All early DB / Tenkaichi / Red-Ribbon / Piccolo Daimao sagas inherit
-     the default orange — they don't need an override. */
 }
 
-/* ── Set-header saga tint ──
-   Anchored on data-saga, applied in renderTable when emitting a set-
-   header row. Wins over the per-set-type colour for sets where saga
-   is known. SMSP / 40th / Non-Masterlise still keep their set-type
-   palette since those identify the product line, not the arc. Only
-   plain "masterlise" set-headers (the bulk of the catalogue) accept
-   the saga tint. The fallback is the existing orange.
-
-   The two-token approach (hex var + rgb triplet) is so the soft glow
-   can be reconstructed at any alpha without rebuilding the colour. */
-tr.set-header[data-saga]:not(.nm-row):not(.smsp-row):not(.fortieth-row) td{
-  border-left-color:var(--saga-color,var(--orange));
-}
-tr.set-header[data-saga]:not(.nm-row):not(.smsp-row):not(.fortieth-row) .sh-name{
-  color:var(--saga-color,var(--orange));
-  text-shadow:0 0 18px rgba(var(--saga-rgb,255,107,0),.20);
-}
-tr.set-header[data-saga="namek"]      { --saga-color:var(--saga-namek);     --saga-rgb:var(--saga-namek-rgb); }
-tr.set-header[data-saga="android"]    { --saga-color:var(--saga-android);   --saga-rgb:var(--saga-android-rgb); }
-tr.set-header[data-saga="buu"]        { --saga-color:var(--saga-buu);       --saga-rgb:var(--saga-buu-rgb); }
-tr.set-header[data-saga="saiyan"]     { --saga-color:var(--saga-saiyan);    --saga-rgb:var(--saga-saiyan-rgb); }
-tr.set-header[data-saga="top"]        { --saga-color:var(--saga-top);       --saga-rgb:var(--saga-top-rgb); }
-tr.set-header[data-saga="galactic"]   { --saga-color:var(--saga-galactic);  --saga-rgb:var(--saga-galactic-rgb); }
-tr.set-header[data-saga="beerus"]     { --saga-color:var(--saga-beerus);    --saga-rgb:var(--saga-beerus-rgb); }
-tr.set-header[data-saga="resf"]       { --saga-color:var(--saga-resf);      --saga-rgb:var(--saga-resf-rgb); }
-tr.set-header[data-saga="u6"]         { --saga-color:var(--saga-u6);        --saga-rgb:var(--saga-u6-rgb); }
-tr.set-header[data-saga="future"]     { --saga-color:var(--saga-future);    --saga-rgb:var(--saga-future-rgb); }
-tr.set-header[data-saga="movies"]     { --saga-color:var(--saga-movies);    --saga-rgb:var(--saga-movies-rgb); }
-tr.set-header[data-saga="shadow"]     { --saga-color:var(--saga-shadow);    --saga-rgb:var(--saga-shadow-rgb); }
-tr.set-header[data-saga="super17"]    { --saga-color:var(--saga-super17);   --saga-rgb:var(--saga-super17-rgb); }
-tr.set-header[data-saga="baby"]       { --saga-color:var(--saga-baby);      --saga-rgb:var(--saga-baby-rgb); }
-tr.set-header[data-saga="blackstar"]  { --saga-color:var(--saga-blackstar); --saga-rgb:var(--saga-blackstar-rgb); }
-tr.set-header[data-saga="daima"]      { --saga-color:var(--saga-daima);     --saga-rgb:var(--saga-daima-rgb); }
-tr.set-header[data-saga="sdbh"]       { --saga-color:var(--saga-sdbh);      --saga-rgb:var(--saga-sdbh-rgb); }
-tr.set-header[data-saga="dbl"]        { --saga-color:var(--saga-dbl);       --saga-rgb:var(--saga-dbl-rgb); }
-
-/* Mirror the same tinting onto the mobile card-list set-header. */
-.card-set-header[data-saga]:not(.nm-header):not(.smsp-header):not(.fortieth-header){
-  border-left-color:var(--saga-color,var(--orange));
-}
-.card-set-header[data-saga]:not(.nm-header):not(.smsp-header):not(.fortieth-header) h3{
-  color:var(--saga-color,var(--orange));
-}
-.card-set-header[data-saga="namek"]      { --saga-color:var(--saga-namek); }
-.card-set-header[data-saga="android"]    { --saga-color:var(--saga-android); }
-.card-set-header[data-saga="buu"]        { --saga-color:var(--saga-buu); }
-.card-set-header[data-saga="saiyan"]     { --saga-color:var(--saga-saiyan); }
-.card-set-header[data-saga="top"]        { --saga-color:var(--saga-top); }
-.card-set-header[data-saga="galactic"]   { --saga-color:var(--saga-galactic); }
-.card-set-header[data-saga="beerus"]     { --saga-color:var(--saga-beerus); }
-.card-set-header[data-saga="resf"]       { --saga-color:var(--saga-resf); }
-.card-set-header[data-saga="u6"]         { --saga-color:var(--saga-u6); }
-.card-set-header[data-saga="future"]     { --saga-color:var(--saga-future); }
-.card-set-header[data-saga="movies"]     { --saga-color:var(--saga-movies); }
-.card-set-header[data-saga="shadow"]     { --saga-color:var(--saga-shadow); }
-.card-set-header[data-saga="super17"]    { --saga-color:var(--saga-super17); }
-.card-set-header[data-saga="baby"]       { --saga-color:var(--saga-baby); }
-.card-set-header[data-saga="blackstar"]  { --saga-color:var(--saga-blackstar); }
-.card-set-header[data-saga="daima"]      { --saga-color:var(--saga-daima); }
-.card-set-header[data-saga="sdbh"]       { --saga-color:var(--saga-sdbh); }
-.card-set-header[data-saga="dbl"]        { --saga-color:var(--saga-dbl); }
 
 /* ── Scouter readout — stat cards (#stats-bar .stat-card) ──
    Full DBZ scouter HUD treatment per user reference photos:
@@ -4033,9 +3949,9 @@ button.set-own-all:hover,button.set-own-all:focus-visible{border-color:#ffd21f;c
 /* ── Seven-ball set progress on each set heading you have started ── */
 .set-balls-slot{display:inline-flex;vertical-align:middle;margin-left:12px}
 .set-balls-slot:empty{display:none}
-.set-balls{display:inline-flex;gap:3px;align-items:center}
-.set-balls i{display:block;width:clamp(19px,1.6vw,23px);aspect-ratio:1;border-radius:50%}
-.set-balls svg{display:block;width:100%;height:100%;filter:grayscale(1) brightness(.6)}
+.set-balls{display:inline-flex;gap:2px;align-items:center}
+.set-balls i{display:block;width:clamp(14px,1.05vw,16px);aspect-ratio:1;border-radius:50%}
+.set-balls svg{display:block;width:100%;height:100%;filter:grayscale(1) sepia(.3) brightness(1.2) contrast(.8)}
 .set-balls i.on svg{filter:none}
 .set-balls i.on{box-shadow:0 0 6px rgba(255,170,0,.7)}
 .card-set-header .set-balls-slot{display:flex;margin:7px 0 0}
@@ -4893,14 +4809,15 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
    whole banner also sits uncropped on the right as a framed card ("A + A2").
    Contents sit on one flex line with even gaps, vertically centred. */
 tr.set-header td{padding-top:8px;padding-bottom:8px}
-.sh-row{display:flex;align-items:center;gap:12px;min-height:76px}
+.sh-row{display:flex;align-items:center;gap:9px;min-height:76px}
+tr.set-header .sh-row .set-badge{font-size:10.5px;letter-spacing:.6px;padding:3px 7px}
 tr.set-header .sh-row > *{margin-left:0;margin-right:0;flex:0 0 auto}
 tr.set-header .sh-row .sh-name{flex:0 1 auto;min-width:0}
 .sh-row .set-badge,.sh-row .sh-meta,.sh-row .sh-soon{white-space:nowrap}
 .sh-row .set-own-slot{display:inline-flex}
 tr.set-header .sh-row .sh-details{margin-left:-4px}
 .sh-row .set-collapse-btn{float:none}
-.sh-card{display:block;width:auto;height:72px;border:2px solid rgba(255,255,255,.9);border-radius:6px;
+.sh-card{display:block;width:auto;height:70px;border:2px solid rgba(255,255,255,.9);border-radius:6px;
   box-shadow:0 6px 18px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6);background:#12121a}
 tr.set-header .sh-row .sh-card{margin-left:auto}
 .sh-card:not([src]){display:none}
