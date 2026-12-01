@@ -4991,3 +4991,8 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   #cal-pop .cal-t{white-space:normal}
 }
 #cal-chip .cc-ico{flex:none;color:#FFD700;margin-right:-2px}
+
+/* Compare window: the empty "Add a figure" slot waits for an opponent,
+   over Toriyama's Goku vs. Frieza face-off (2026-12-01). */
+.cm-slot-empty{background:linear-gradient(rgba(10,10,15,.86),rgba(10,10,15,.92)),url(img/art-tori-goku-vs-frieza.jpg) center/cover no-repeat}
+.cm-slot-empty:hover{background:linear-gradient(rgba(10,10,15,.62),rgba(10,10,15,.78)),url(img/art-tori-goku-vs-frieza.jpg) center/cover no-repeat}
