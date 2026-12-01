@@ -1034,3 +1034,4 @@ small banners in `img/sets/` are unchanged.
     right edge.
 - **Capsule colours** (2026-11-30): Grail is now green, Wishlist orange and Collection cyan (Cole's picks). Before, all three were near-identical orange.
 - **Sort on desktop too** (2026-11-30): the Sort capsule (indigo, `#sort-select`, styled list like the other capsules) also sits at the end of the second filter row on desktop, the size of one Wishlist capsule and lined up under it. Options: Newest first, Highest price, Lowest price; it shows "By column" while a column heading sorts the table.
+- **Sort orders the sets too** (2026-11-30): Sort now has Newest first, Oldest first, Set name A–Z (all still grouped under set headings; `setOrderMode`, saved in the link as `?order=oldest|az`), plus Highest/Lowest price (one flat list). Phones use the same grouping helper (`getSortedGrouped()`).

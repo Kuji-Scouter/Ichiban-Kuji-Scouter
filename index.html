@@ -171,7 +171,7 @@
 })();
 </script>
 
-<link rel="stylesheet" href="site.css?v=2026-12-01e"/>
+<link rel="stylesheet" href="site.css?v=2026-12-01f"/>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e375de55ee6e424fbefd021fc57412a9"}'></script>
 </head>
 <body>
@@ -423,6 +423,8 @@
     <label class="ctrl-label" for="sort-select">Sort</label>
     <select id="sort-select">
       <option value="">Newest first</option>
+      <option value="set|oldest">Oldest first</option>
+      <option value="set|az">Set name A–Z</option>
       <option value="price|desc">Highest price</option>
       <option value="price|asc">Lowest price</option>
       <option value="_col" hidden>By column</option>
@@ -779,9 +781,9 @@
 
 <!-- RAW_SETS dataset (extracted from index.html). Loaded before the main
      script so window.RAW_SETS is defined by the time the app runs. -->
-<script src="data/raw-sets.js?v=2026-12-01e"></script>
+<script src="data/raw-sets.js?v=2026-12-01f"></script>
 
-<script src="site.js?v=2026-12-01e"></script>
+<script src="site.js?v=2026-12-01f"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

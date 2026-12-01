@@ -188,6 +188,8 @@ function slugifySetName(name){
 // ── State ──────────────────────────────────────────────────────────────
 let sortCol = null;
 let sortDir = 'asc';
+// Order of the Kuji sets when the list is grouped (Sort capsule): 'newest' | 'oldest' | 'az'
+let setOrderMode = 'newest';
 let lopOnly = false;
 let grailOnly = false;
 // Per-set collapse state. Each entry is a set name (matches d.set on a
@@ -704,6 +706,7 @@ function readUrlState(){
     document.getElementById('grail-toggle')?.classList.add('active');
     document.getElementById('grail-toggle')?.setAttribute('aria-pressed','true');
   }
+  if(params.get('order') === 'oldest' || params.get('order') === 'az') setOrderMode = params.get('order');
   if(params.get('sort')){
     sortCol = params.get('sort');
     sortDir = params.get('dir') === 'desc' ? 'desc' : 'asc';
@@ -737,6 +740,7 @@ function writeUrlState(){
   if(lopOnly) params.set('lop','1');
   if(grailOnly) params.set('grail','1');
   if(sortCol){ params.set('sort', sortCol); params.set('dir', sortDir); }
+  else if(setOrderMode !== 'newest') params.set('order', setOrderMode);
   if(displayCurrency && displayCurrency !== 'USD') params.set('cur', displayCurrency);
   if(viewMode === 'watchlist' || viewMode === 'collection') params.set('view', viewMode);
   const qs = params.toString();
@@ -1852,6 +1856,9 @@ function getSortedGrouped(filtered){
     if(!setMap[d.set]){setMap[d.set]=[];setOrder.push(d.set);}
     setMap[d.set].push(d);
   });
+  // Sort capsule: oldest sets first, or sets A–Z (newest first is the data's own order)
+  if(setOrderMode === 'oldest') setOrder.reverse();
+  else if(setOrderMode === 'az') setOrder.sort((a, b) => a.localeCompare(b, 'en', {sensitivity: 'base'}));
   return {setOrder, setMap};
 }
  
@@ -2258,7 +2265,8 @@ function renderTable(){
     // from RAW_SETS. This is the original/default behaviour.
     const {setOrder, setMap} = getSortedGrouped(filtered);
     const totalSets = setOrder.length;
-    info.textContent=figureCountText(filtered.length, totalSets);
+    info.textContent=figureCountText(filtered.length, totalSets)
+      + (setOrderMode === 'oldest' ? ' · oldest sets first' : setOrderMode === 'az' ? ' · sets A–Z' : '');
  
     setOrder.forEach(sn=>{
       const items = setMap[sn];
@@ -2312,7 +2320,7 @@ function renderTable(){
   updateClearLink();
   const sortSel = document.getElementById('sort-select');
   // keep the Sort capsule in step with the column headings ("By column" when a heading sorts)
-  if(sortSel){ const v = sortCol ? sortCol + '|' + sortDir : ''; sortSel.value = [...sortSel.options].some(o => o.value === v && !o.hidden) ? v : '_col'; }
+  if(sortSel){ const v = sortCol ? sortCol + '|' + sortDir : (setOrderMode === 'newest' ? '' : 'set|' + setOrderMode); sortSel.value = [...sortSel.options].some(o => o.value === v && !o.hidden) ? v : '_col'; }
 
   // Lightbox listeners
   tbody.querySelectorAll('.thumb-box').forEach(el=>{
@@ -2342,12 +2350,7 @@ function renderMobileCards(filtered){
     return;
   }
   // Group by set, in the same order as the table view.
-  const setOrder = [];
-  const setMap = {};
-  filtered.forEach(d=>{
-    if(!setMap[d.set]){ setMap[d.set] = []; setOrder.push(d.set); }
-    setMap[d.set].push(d);
-  });
+  const {setOrder, setMap} = getSortedGrouped(filtered);
   const html = setOrder.map(sn => {
     const items = setMap[sn];
     const setType = items[0].type;
@@ -2609,7 +2612,8 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
 document.getElementById('sort-select').addEventListener('change', e => {
   if(e.target.value === '_col') return;
   const [col, dir] = (e.target.value || '').split('|');
-  sortCol = col || null; sortDir = dir || 'asc';
+  if(col === 'set'){ sortCol = null; setOrderMode = dir; }        // Oldest first / Set name A–Z: still grouped by set
+  else { sortCol = col || null; sortDir = dir || 'asc'; if(!col) setOrderMode = 'newest'; }
   document.querySelectorAll('thead th.sortable').forEach(t => t.classList.remove('sort-asc','sort-desc'));
   renderTable();
 });
