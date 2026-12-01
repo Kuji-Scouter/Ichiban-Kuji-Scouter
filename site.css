@@ -3569,28 +3569,24 @@ table{min-width:920px}
 .flist .fl-pic img{width:64px;height:40px;object-fit:cover;border-radius:5px;flex:0 0 auto;border:1px solid #2a2a3a;background:#1a1a24}
 /* Compare: pictures stay a sensible size when only two figures share the width */
 .cm-col-thumb{max-width:240px;margin-left:auto;margin-right:auto}
-/* Set headings ("anime slash"): the set's banner sits in an angled panel on
-   the right, cut diagonally like a Dragon Ball eyecatch, with two speed lines
-   at the cut in the set's colour. Headings keep their original height. */
-tr.set-header td.strip-on,.card-set-header.strip-on{position:relative;z-index:0;--slash-c:var(--saga-color,var(--orange))}
-tr.set-header.nm-row td.strip-on,.card-set-header.nm-header.strip-on{--slash-c:var(--purple)}
-tr.set-header.smsp-row td.strip-on,.card-set-header.smsp-header.strip-on{--slash-c:var(--cyan)}
-tr.set-header.fortieth-row td.strip-on,.card-set-header.fortieth-header.strip-on{--slash-c:var(--green)}
-tr.set-header td.strip-on::before,.card-set-header.strip-on::before{
-  content:"";position:absolute;top:0;bottom:0;right:0;width:56%;z-index:-1;pointer-events:none;
-  background:
-    linear-gradient(90deg,rgba(18,18,26,.8) 0%,rgba(18,18,26,.3) 16%,rgba(18,18,26,0) 34%),
-    var(--strip) right var(--strip-y,25%)/100% auto no-repeat;
-  clip-path:polygon(7% 0,100% 0,100% 100%,0 100%);
+/* Set headings ("cinematic"): the set's banner fills three quarters of the
+   row and fades into the heading from the left and the bottom. */
+tr.set-header td.strip-on,.card-set-header.strip-on{
+  background-color:#12121a;
+  background-image:
+    linear-gradient(90deg,rgba(18,18,26,1) 0%,rgba(18,18,26,1) 24%,rgba(18,18,26,.75) 40%,rgba(18,18,26,.15) 62%,rgba(18,18,26,0) 80%),
+    linear-gradient(0deg,rgba(18,18,26,.55),rgba(18,18,26,0) 45%),
+    var(--strip);
+  background-size:100% 100%,100% 100%,74% auto;
+  background-position:0 0,0 0,right var(--strip-y,25%);
+  background-repeat:no-repeat;
 }
-tr.set-header td.strip-on::after,.card-set-header.strip-on::after{
-  content:"";position:absolute;top:0;bottom:0;right:calc(56% - 30px);width:46px;z-index:-1;pointer-events:none;
-  background:linear-gradient(100deg,transparent 0 38%,var(--slash-c) 38% 46%,transparent 46% 58%,rgba(255,255,255,.55) 58% 62%,transparent 62%);
-}
-tr.set-header.is-soon td.strip-on::before,.card-set-header.is-soon.strip-on::before{filter:saturate(.75)}
+/* a little taller than the original rows (81px → about 100px on desktop,
+   93px → about 105px on phones) so more of each banner shows */
+tr.set-header td.strip-on{height:96px}
+tr.set-header.is-soon td.strip-on,.card-set-header.is-soon.strip-on{filter:saturate(.75)}
 @media(max-width:700px){
-  .card-set-header.strip-on::before{width:46%}
-  .card-set-header.strip-on::after{right:calc(46% - 30px)}
+  .card-set-header.strip-on{background-size:100% 100%,100% 100%,82% auto;min-height:105px}
 }
 tr.set-header .sh-name,.card-set-header h3{text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
 tr.set-header .sh-meta,.card-set-header .csh-meta{text-shadow:0 1px 2px #000}
