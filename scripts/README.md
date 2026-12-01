@@ -967,6 +967,7 @@ small banners in `img/sets/` are unchanged.
   details or the dragon balls). The set name is no longer a link; the set page
   (all prizes, value per ticket, shareable link) is behind a "Set details ›"
   button on the heading.
-- **LOP rows are no longer tinted yellow**; the Prize column (and the phone
-  cards) show the site's red "LAST ONE" badge, the same one as the LOP filter
-  button (`LOP_BADGE_HTML`).
+- **LOP rows are no longer tinted yellow**, and the prize is written the way
+  Bandai writes it: "Last One Prize" (ラストワン賞), in the same plain style as
+  "Prize A" (`prizeName()`; the data keeps the code "LOP", and the LOP filter
+  button keeps its badge).

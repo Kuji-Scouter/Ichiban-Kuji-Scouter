@@ -3594,8 +3594,6 @@ tr.data-row.lop-row td:first-child{border-left:0}
 .lop-row .line-tag{color:inherit}
 .figure-card.lop-card{background:var(--surface,#12121a)}
 .prize-lop{color:inherit}
-.lop-badge{width:28px;height:28px;vertical-align:middle;display:inline-block}
-.fc-prize .lop-badge{width:18px;height:18px;margin-top:-2px}
 .figure-card .fc-prize.lop{color:inherit}
 /* "Next time…" tag (like the anime's episode previews) on sets not out yet */
 .sh-soon{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:3px;background:var(--gold);color:#111;font:900 10.5px 'Nunito',system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;vertical-align:middle;transform:skew(-10deg);text-shadow:none}

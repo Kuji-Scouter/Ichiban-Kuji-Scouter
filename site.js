@@ -59,7 +59,10 @@ const MONTH_IDX = {January:0,February:1,March:2,April:3,May:4,June:5,July:6,Augu
 // A figure whose set has not come out yet has no sales to show; say so plainly
 // instead of an empty price with an "average" caption.
 // The Last One Prize mark: the same red "LAST ONE" badge as the LOP filter button.
-const LOP_BADGE_HTML = '<img class="lop-badge" src="img/opt/last-one-128.webp" alt="LOP" title="Last One Prize" width="28" height="28">';
+// Prize names as Bandai prints them: "Prize A" … and the last ticket's prize
+// as "Last One Prize" (ラストワン賞), in the same plain style. (The data keeps
+// the short code "LOP".)
+const prizeName = d => d && d.prize === 'LOP' ? 'Last One Prize' : (d ? d.prize : '');
 const MON_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function isUnreleased(d){
   if(!d || !d.year) return false;
@@ -1460,7 +1463,7 @@ function renderTop3Tiles(ranked){
         + '<span class="top3-text">'
         +   '<span class="top3-label">' + LABELS[i] + '</span>'
         +   '<span class="top3-name">' + (d.isGrail ? GRAIL_MARK_HTML : '') + esc(d.character) + '</span>'
-        +   '<span class="top3-meta">' + esc(d.set) + ' · ' + esc(d.prize) + '</span>'
+        +   '<span class="top3-meta">' + esc(d.set) + ' · ' + esc(prizeName(d)) + '</span>'
         +   '<span class="top3-price"></span>'
         +   '<span class="top3-basis"></span>'
         + '</span></button>';
@@ -1574,7 +1577,7 @@ function renderTop10(){
       <span class="t10-img">${img ? `<img loading="lazy" decoding="async" src="${esc(img)}" alt="" onerror="this.style.display='none'"/>` : ''}</span>
       <span class="t10-body">
         <span class="t10-name">${item.isGrail?GRAIL_MARK_HTML:''}${esc(item.character)}</span>
-        <span class="t10-meta">${esc(item.set)} · ${esc(item.prize)}</span>
+        <span class="t10-meta">${esc(item.set)} · ${esc(prizeName(item))}</span>
         <span class="t10-price">${esc(display)}</span>
         <span class="t10-basis">${esc(basis)}</span>
       </span>
@@ -1869,7 +1872,7 @@ function figureMatchesSearch(d, sq){
   if(sq.grail && !d.isGrail) return false;
   if(sq.masterlise && !(typeof figureLineType === 'function' ? figureLineType(d) === 'masterlise' : d.type === 'masterlise')) return false;
   if(sq.raw){
-    const hay = [d.character, d.set, d.prize, d.saga, d.anime, String(d.year), d.line, (typeof LINE_LABEL !== 'undefined' ? LINE_LABEL[d.type] : d.type)]
+    const hay = [d.character, d.set, d.prize, prizeName(d), d.saga, d.anime, String(d.year), d.line, (typeof LINE_LABEL !== 'undefined' ? LINE_LABEL[d.type] : d.type)]
       .filter(v => v != null && v !== '').join(' ').toLowerCase();
     if(!hay.includes(sq.raw) && !hay.includes(sq.text)) return false;
   }
@@ -2052,7 +2055,7 @@ function buildFigureCard(d, hideSet){
     <div class="fc-body">
       ${setRow}
       <div class="fc-character">${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.character)}${lineTagHtml(d)}</div>
-      <div class="fc-prize ${d.isLOP?'lop':''}">${d.isLOP ? LOP_BADGE_HTML : esc(d.prize)} · ${esc(d.saga||'? Saga')}</div>
+      <div class="fc-prize ${d.isLOP?'lop':''}">${esc(prizeName(d))} · ${esc(d.saga||'? Saga')}</div>
       <div class="fc-grid">
         <div><div class="k">MSRP</div><div class="v">${msrpDisp}</div></div>
         <div><div class="k">Year</div><div class="v">${d.year}</div></div>
@@ -2307,7 +2310,7 @@ function renderTable(){
       <td class="col-set">${sortCol === null ? '' : setLinkedHtml + ' <span style="color:#444;font-size:10px">(' + esc(dateStr) + ')</span>'}${typeTag}
         <div class="col-meta-line">${sagaTag}${animeTag}</div>
       </td>
-      <td class="col-prize"><span class="${prizeClass}">${d.isGrail?GRAIL_MARK_HTML:''}${d.isLOP ? LOP_BADGE_HTML : esc(d.prize)}</span></td>
+      <td class="col-prize"><span class="${prizeClass}">${d.isGrail?GRAIL_MARK_HTML:''}${esc(prizeName(d))}</span></td>
       <td class="col-char">${esc(d.character)}${lineTagHtml(d)}</td>
       <td class="col-mfc"><a class="${mfcClass}" href="${mfcHref}" target="_blank" rel="noopener">${mfcLabel}</a></td>
       <td class="col-year">${d.year}</td>
@@ -2546,7 +2549,7 @@ function openLightbox(e){
   }
   cap.textContent = d.character;
   const setSlug = SLUG_BY_SET[d.set] || slugifySetName(d.set);
-  sub.innerHTML = `<a href="#/sets/${setSlug}" style="color:var(--orange);text-decoration:none">${esc(d.set)}</a> · <strong>${d.isGrail?GRAIL_MARK_HTML:''}${esc(d.prize)}</strong> · ${esc(d.dateStr)}<br><em style="color:#888">${esc(d.saga||'? Saga')} · ${esc(d.anime||'? Anime')}${d.line && !/no line name/i.test(d.line) ? ' · ' + esc(d.line) : ''}</em>`;
+  sub.innerHTML = `<a href="#/sets/${setSlug}" style="color:var(--orange);text-decoration:none">${esc(d.set)}</a> · <strong>${d.isGrail?GRAIL_MARK_HTML:''}${esc(prizeName(d))}</strong> · ${esc(d.dateStr)}<br><em style="color:#888">${esc(d.saga||'? Saga')} · ${esc(d.anime||'? Anime')}${d.line && !/no line name/i.test(d.line) ? ' · ' + esc(d.line) : ''}</em>`;
 
   // Stat tiles
   const ed = userEdits[id] || {};
@@ -3730,7 +3733,7 @@ function _bannerSubject(){
 // The pictures each kind of banner draws from. Entries are [name, caption]
 // for gallery art, or ['fig:<id>', caption, photo] for a figure's own photo.
 function _bannerPool(sub){
-  const figPic = d => ['fig:' + d.id, (d.prize ? d.prize + ' · ' : '') + d.character, d.dbKujiImg];
+  const figPic = d => ['fig:' + d.id, (d.prize ? prizeName(d) + ' · ' : '') + d.character, d.dbKujiImg];
   const figs = rows => rows.filter(d => d.dbKujiImg).map(figPic);
   if(sub.kind === 'saga') return SAGA_ART[sub.title].slice();
   if(sub.kind === 'set') return figs(sub.rows);
@@ -3984,7 +3987,7 @@ window.addEventListener('resize', () => {
       + (top.length ? '<ol class="pf-list">' + top.map(({d, usd, source}) => {
           const img = d.dbKujiImg || d.setImg || null;
           return '<li>' + (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt=""/>' : '')
-            + '<span class="pf-text">' + esc(d.character) + '<small>' + esc(d.set) + ' · ' + esc(d.prize) + '</small></span>'
+            + '<span class="pf-text">' + esc(d.character) + '<small>' + esc(d.set) + ' · ' + esc(prizeName(d)) + '</small></span>'
             + '<span class="pf-val">' + (source === 'mercari' ? '~' : '') + esc(money(usd, 'USD')) + '</span></li>';
         }).join('') + '</ol>' : '<div class="pf-none">None of your figures has a price on file yet.</div>')
       + '<div class="ams-title">Closest to finishing</div>'
@@ -4979,7 +4982,7 @@ function renderCompareModal(){
       + '<button type="button" class="cm-remove" data-key="' + esc(d.key) + '" aria-label="Remove ' + esc(d.character) + ' from compare">✕ Remove</button>'
       + thumb
       + '<div class="cm-col-name">' + (d.isGrail ? GRAIL_MARK_HTML : '') + esc(d.character) + '</div>'
-      + '<div class="cm-col-meta">' + esc(d.prize) + ' · ' + esc(d.set) + (d.year != null ? ' · ' + d.year : '') + '</div>'
+      + '<div class="cm-col-meta">' + esc(prizeName(d)) + ' · ' + esc(d.set) + (d.year != null ? ' · ' + d.year : '') + '</div>'
       + '<div class="cm-msrp">MSRP ' + esc(msrpDisp) + times + '</div>'
       + '<div class="cm-size" title="' + esc(figureHeightTitle(d)) + '">Height: ' + esc(figureHeightText(d)) + '</div>'
       + cmpMarketHtml(d, 'mercari')
@@ -5004,7 +5007,7 @@ function renderCompareModal(){
   if(count) count.textContent = figs.length + ' of ' + COMPARE_MAX + ' figures' + (full ? ' · remove one to add another' : '');
 }
 // ── Compare: the verdict, the row-by-row match-up, more of this character ──
-function _cmShort(d){ return d.set + ' · ' + d.prize; }
+function _cmShort(d){ return d.set + ' · ' + prizeName(d); }
 function _cmSales(d){
   let n = 0, any = false;
   [d.ebayStats, d.mercariStats].forEach(st => { if(st && st.n){ n += st.n; any = true; } });
@@ -5104,7 +5107,7 @@ function renderCompareSearch(){
     const price = usd === null ? '' : (source === 'mercari' ? '~' : '') + formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency);
     return '<li><button type="button" data-fig-id="' + d.id + '">'
       + (img ? '<img loading="lazy" decoding="async" src="' + esc(img) + '" alt=""/>' : '')
-      + '<span class="cm-r-text">' + esc(d.character) + '<span class="cm-r-sub">' + esc(d.set) + ' · ' + esc(d.prize) + '</span></span>'
+      + '<span class="cm-r-text">' + esc(d.character) + '<span class="cm-r-sub">' + esc(d.set) + ' · ' + esc(prizeName(d)) + '</span></span>'
       + '<span class="cm-r-price">' + esc(price) + '</span></button></li>';
   }).join('') : '<li class="cm-r-none">No figures match that search.</li>';
   list.hidden = false;
