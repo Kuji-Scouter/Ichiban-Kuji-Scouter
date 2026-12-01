@@ -1050,3 +1050,4 @@ small banners in `img/sets/` are unchanged.
     every card keeps its price and price source.
   - Removed the dead "stat-card image cycler" script from index.html (the four stat
     cards it decorated no longer exist).
+- **New set: Dragon Omnibus: To the Decisive Battle** (一番くじ ドラゴンボール DRAGON OMNIBUS～決戦の地へ～, announced 2026-12-01, out early May 2027, 1kuji.com/products/db_do2). English name is our translation until Bandai publishes one. Prizes from the official page: A Goku, B Kid Gohan, C Piccolo, D Frieza (Third Form), E Perfect Cell, Last One Prize Super Saiyan Goku & Super Saiyan Gohan (Masterlise Plus); F–I not revealed yet. Added: `data/raw-sets.js` entry (no MFC ids or prices yet), figure pictures `img/figures-2027/`, set picture `img/sets/`, thumbnail `img/opt/sets/`, banner `img/opt/set-strips/` + `SET_STRIP_FOCUS` 22, official heights in `data/figure-sizes.json`, its set page + sitemap (build.py, as-of 2026-11-30 since prices are unchanged).

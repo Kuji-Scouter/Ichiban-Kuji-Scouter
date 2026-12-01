@@ -4,7 +4,7 @@
 Live site: **https://kuji-scouter.github.io/Ichiban-Kuji-Scouter/**
 
 What every Dragon Ball Ichiban Kuji figure actually sells for, in one place:
-408 figures across 71 sets, from 2016 to the newest releases. No account, no ads.
+414 figures across 72 sets, from 2016 to the newest releases. No account, no ads.
 
 ![Ichiban Kuji Scouter](logo.png)
 
