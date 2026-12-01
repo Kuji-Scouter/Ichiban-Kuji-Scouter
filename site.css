@@ -4828,8 +4828,14 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   #controls .ctrl-set-type{grid-area:2/3}
   /* Row 2 lines up with row 1: Sort under Anime (a normal capsule), the Price
      pair under the LOP/Grail pair (same size), "More filters" under Wishlist/Collection. */
-  #controls .ctrl-sort{grid-area:2/4}
-  #controls .range-group{grid-area:2/5}
+  /* Price (the same size as the LOP/Grail pair) starts under Anime, and Sort
+     (a normal capsule) follows right after it; "More filters" sits at the end.
+     Sizes come from the grid's own column maths (7.5 fr shared by the width
+     left after the five 40px gaps), via container units. */
+  #controls{container-type:inline-size}
+  #controls .range-group{grid-area:2/4/3/7;justify-self:start;width:calc((100cqw - 200px) / 7.5 * 1.45)}
+  #controls .ctrl-sort{grid-area:2/4/3/7;justify-self:start;width:calc((100cqw - 200px) / 7.5);
+    margin-left:calc((100cqw - 200px) / 7.5 * 1.45 + 40px)}
   #controls .prize-filter-buttons,#controls .view-tab-buttons{gap:32px}
   #controls .range-group .price-range{gap:32px}
   /* a little more room for the longest labels */
