@@ -4792,11 +4792,11 @@ tr.set-header td{position:relative;padding-right:13px}
 tr.set-header .sh-row .set-collapse-btn,
 .card-set-header .set-collapse-btn{
   position:absolute;top:16px;right:17px;margin:0;float:none;
-  width:26px;height:26px;padding:0;border:1.5px solid rgba(255,255,255,.55);border-radius:50%;
-  background:rgba(10,10,15,.78);color:#fff;font-size:12px;line-height:23px;text-align:center;opacity:1;z-index:2;
-  box-shadow:0 2px 6px rgba(0,0,0,.5);
+  width:26px;height:26px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:50%;
+  background:rgba(10,10,15,.28);color:#fff;font-size:12px;line-height:24px;text-align:center;opacity:1;z-index:2;
+  text-shadow:0 0 3px #000,0 0 6px rgba(0,0,0,.8);
 }
 tr.set-header .sh-row .set-collapse-btn:hover,
-.card-set-header .set-collapse-btn:hover{opacity:1;color:var(--orange);background:rgba(0,0,0,.75)}
+.card-set-header .set-collapse-btn:hover{opacity:1;color:var(--orange);background:rgba(0,0,0,.5)}
 .card-set-header .set-collapse-btn{top:8px;right:8px}
 @media(max-width:960px){ tr.set-header .sh-row .set-collapse-btn{top:50%;transform:translateY(-50%)} }
