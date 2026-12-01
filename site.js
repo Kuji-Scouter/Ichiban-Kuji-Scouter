@@ -2081,7 +2081,8 @@ function buildFigureCard(d, hideSet){
 // the left so the name stays readable), loaded only when the heading comes
 // near the screen. SET_STRIP_FOCUS moves the visible band up or down for a
 // banner whose best part isn't in the middle (0% = top, 100% = bottom).
-const SET_STRIP_FOCUS = {};
+// picked by eye for each banner: the band with the figures' faces, not logos or sky
+const SET_STRIP_FOCUS = {"BWFC 10th — Tenkaichi Budokai 3 SMSP: Bardock": 18, "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS": 18, "BWFC 10th — Tenkaichi Budokai 3 SMSP: SS4 Goku": 18, "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku": 15, "Back to the Film": 31, "Battle of World": 25, "Battle of the Super Saiyan": 24, "Battle on Planet Namek": 20, "Crash! Battle for the Universe": 24, "Dragon Ball ASSEMBLE COLLECTION": 32, "Dragon Ball Daima": 56, "Dragon Ball Daima 2": 26, "Dragon Ball Dragon History": 32, "Dragon Ball Dragon History II": 38, "Dragon Ball Fantastic Adventure": 38, "Dragon Ball Fantastic Adventure 2": 44, "Dragon Ball Fantastic Adventure 3": 20, "Dragon Ball GT": 32, "Dragon Ball Memories": 18, "Dragon Ball Super: Super Hero": 25, "Dragon Ball VS Omnibus": 27, "Dragon Ball vs Omnibus Amazing": 14, "Dragon Ball vs Omnibus Beast": 26, "Dragon Ball vs Omnibus Brave": 26, "Dragon Ball vs Omnibus Cross": 32, "Dragon Ball vs Omnibus Great": 24, "Dragon Ball vs Omnibus Super": 15, "Dragon Ball vs Omnibus Ultimate": 38, "Dragon Ball vs Omnibus Ultra": 17, "Dragon Ball vs Omnibus Z": 22, "Dragon Omnibus: Battle of Gods": 32, "Dragonball Snap Collection": 26, "Dragonball Snap Collection 2": 26, "Dragonball Snap Collection 3": 20, "Duel to the Future": 24, "EX: Fear of Androids": 17, "EX: Fear!! Frieza Army": 24, "EX: Fierce Fighting!! World Tournament": 20, "EX: Goku Training Edition": 32, "EX: Mystical Adventure": 22, "EX: Showdown! Red Ribbon Army": 26, "EX: Super Decisive Battle of the World": 18, "EX: Temple Above the Clouds": 32, "EX: The Fierce Men of Turtle Hermit School": 29, "EX: Warriors Who Protect the Earth": 18, "Extreme Saiyan": 27, "History of Rivals": 27, "History of Son Goku": 44, "History of the Film": 26, "Ichiban Kuji DRAGON BALL 40th — Part 1": 20, "Ichiban Kuji DRAGON BALL 40th — Part 2": 14, "SMSP — The Gogeta (Broly Movie)": 15, "SMSP — The Son Goku": 27, "SMSP — The Super Saiyan 4 Son Gokou (GT)": 22, "SMSP — The Vegeta": 15, "Saiyajin, Koko ni Kiwamareri": 27, "Spectacle Battle": 32, "Spirit of the Saiyan": 26, "Strong Chains!!": 15, "Super Dragon Ball Heroes": 31, "Super Dragon Ball Heroes Saga": 35, "Super Dragon Ball Heroes: 3rd Mission": 15, "Super Dragon Ball Heroes: 4th Mission": 17, "Super Dragon Ball Heroes: 5th Mission": 36, "The 20th Film": 22, "The Chronicle of Goku": 26, "The Ginyu Force!! Invasion": 24, "The Greatest Saiyan": 25, "Ultimate Variation": 35};
 const SET_NO_STRIP = new Set(['Masterlise Outside', 'Dragon Ball Genkidamatsuri']);
 function setStripAttr(sn){
   const s = RAW_SETS.find(x => x.set === sn);
@@ -2090,7 +2091,7 @@ function setStripAttr(sn){
   let img = (s && !SET_NO_STRIP.has(sn)) ? 'img/opt/set-strips/' + (SLUG_BY_SET[sn] || slugifySetName(sn)) + '.webp' : (s && s.setImg);
   if(!img){ const d = DATA.find(x => x.set === sn && x.dbKujiImg); img = d ? d.dbKujiImg : ''; }
   if(!img) return '';
-  return ' data-strip="' + esc(img) + '" style="--strip-y:' + (SET_STRIP_FOCUS[sn] != null ? SET_STRIP_FOCUS[sn] : 35) + '%"';
+  return ' data-strip="' + esc(img) + '" style="--strip-y:' + (SET_STRIP_FOCUS[sn] != null ? SET_STRIP_FOCUS[sn] : 25) + '%"';
 }
 let _stripIO = null;
 function loadSetStrips(root){
@@ -2368,12 +2369,13 @@ function renderTable(){
       const collapsedClass = isCollapsed ? ' collapsed' : '';
       const dataSetAttr = ` data-set-name="${esc(sn)}"`;
       rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${sagaAttrHtml}${dataSetAttr}><td colspan="10"${setStripAttr(sn)}>
-        <a class="sh-name set-detail-link" href="#/sets/${setSlug}">${esc(sn)}</a>
+        <span class="sh-name">${esc(sn)}</span>
         <span class="set-badge ${bd.cls}">${bd.label}</span>
         ${isUnreleased(items[0]) ? '<span class="sh-soon">Next time…</span>' : ''}
         <span class="sh-meta">${esc(dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
         <span class="set-balls-slot">${setBallsHtml(sn)}</span>
         <span class="set-own-slot">${ownAllBtnHtml(sn)}</span>
+        <a class="sh-details" href="#/sets/${setSlug}" title="All prizes, value per ticket and a shareable link">Set details ›</a>
         <button type="button" class="set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
       </td></tr>`);
 
@@ -2446,10 +2448,10 @@ function renderMobileCards(filtered){
     }).join('');
     return `
       <div class="card-set-header ${headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${sagaAttrHtml} data-set-name="${esc(sn)}"${setStripAttr(sn)}>
-        <h3><a href="#/sets/${setSlug}" style="color:inherit;text-decoration:none">${esc(sn)}</a></h3>
+        <h3>${esc(sn)}</h3>
         <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}${isUnreleased(items[0]) ? ' <span class="sh-soon">Next time…</span>' : ''}</div>
         <div class="set-balls-slot">${setBallsHtml(sn)}</div>
-        <div class="set-own-slot">${ownAllBtnHtml(sn)}</div>
+        <div class="set-own-slot">${ownAllBtnHtml(sn)}<a class="sh-details" href="#/sets/${setSlug}">Set details ›</a></div>
         <button type="button" class="set-collapse-btn card-set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
       </div>
       ${figureCards}
@@ -3090,7 +3092,14 @@ document.getElementById('reset-btn').addEventListener('click',()=>{
 // .data-row / .figure-card with the matching data-set-name. State is
 // session-only — page reloads reset everything to expanded.
 document.body.addEventListener('click', e => {
-  const btn = e.target.closest && e.target.closest('.set-collapse-btn');
+  let btn = e.target.closest && e.target.closest('.set-collapse-btn');
+  if(!btn){
+    // a tap anywhere on a set heading opens / folds it (but not on its
+    // own buttons and links: Own all, Set details, the dragon balls)
+    const head = e.target.closest && e.target.closest('tr.set-header, .card-set-header');
+    if(!head || e.target.closest('a, button, input, .set-balls-slot')) return;
+    btn = head.querySelector('.set-collapse-btn');
+  }
   if(!btn) return;
   e.preventDefault();
   e.stopPropagation();

@@ -3581,6 +3581,19 @@ tr.set-header.is-soon td.strip-on,.card-set-header.is-soon.strip-on{
 }
 tr.set-header .sh-name,.card-set-header h3{text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
 tr.set-header .sh-meta,.card-set-header .csh-meta{text-shadow:0 1px 2px #000}
+tr.set-header td,.card-set-header{cursor:pointer}
+tr.set-header:hover td{filter:brightness(1.12)}
+.sh-details{display:inline-block;margin-left:8px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#d6d6e0;font:800 12px 'Nunito',system-ui,sans-serif;text-decoration:none;white-space:nowrap;vertical-align:middle;text-shadow:none}
+.sh-details:hover{border-color:var(--orange);color:#fff}
+.card-set-header .sh-details{margin-left:8px}
+/* LOP: no yellow row; a small gold LOP label in the Prize column is enough */
+tr.data-row.lop-row td{background:transparent}
+tr.data-row.lop-row:hover td{background:rgba(255,255,255,.03)}
+tr.data-row.lop-row td:first-child{border-left:0}
+.lop-row .col-char{color:inherit}
+.lop-row .line-tag{color:inherit}
+.figure-card.lop-card{background:var(--surface,#12121a)}
+.prize-lop{display:inline-block;color:#111 !important;background:var(--gold);border-radius:4px;padding:1px 7px;font-weight:800;font-size:.85em;letter-spacing:.5px}
 /* "Next time…" tag (like the anime's episode previews) on sets not out yet */
 .sh-soon{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:3px;background:var(--gold);color:#111;font:900 10.5px 'Nunito',system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;vertical-align:middle;transform:skew(-10deg);text-shadow:none}
 /* Compare on phones: side by side instead of one figure under the other.

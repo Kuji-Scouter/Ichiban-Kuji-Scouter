@@ -960,3 +960,12 @@ Genkidamatsuri) have none and use their own picture (`SET_NO_STRIP`).
 `SET_STRIP_FOCUS` can move the visible band of a banner up or down.
 **New set: download its top banner and add its set-strip.** The original
 small banners in `img/sets/` are unchanged.
+- **Banner band picked per set** (`SET_STRIP_FOCUS`): each of the 69 banners
+  was looked at and the band with the figures' faces chosen (contact sheets
+  in the tools repo, `banner-sheets/`). New set: pick its value the same way.
+- **Tap anywhere on a set heading** to open or fold it (not on Own all, Set
+  details or the dragon balls). The set name is no longer a link; the set page
+  (all prizes, value per ticket, shareable link) is behind a "Set details ›"
+  button on the heading.
+- **LOP rows are no longer tinted yellow**; the Prize column shows a small
+  gold "LOP" label instead.
