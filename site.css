@@ -4888,3 +4888,10 @@ tr.set-header .sh-row .set-collapse-btn:hover,
 @media(min-width:1100px){
   .t10-rest .t10-img{width:120px;height:120px;margin:0 auto}
 }
+
+/* Profile: "Share my Scouter card" (2026-12-01) */
+.pl-share{display:block;margin:14px auto 2px;padding:9px 18px;border-radius:999px;border:2px solid #0e4a22;cursor:pointer;
+  background:linear-gradient(180deg,#5fe08a,#1c8a40);color:#06200f;font:800 14px 'Nunito',system-ui,sans-serif;letter-spacing:.3px;
+  box-shadow:0 0 14px rgba(60,220,110,.35)}
+.pl-share:hover{filter:brightness(1.08)}
+.pl-share:disabled{opacity:.7;cursor:wait}

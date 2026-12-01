@@ -1320,6 +1320,89 @@ function mercariStatsNoteHtml(d){
 // moves, the rest stays put. Calling it again with the same text does
 // nothing, so re-renders never restart the count; a new value counts on
 // from whatever is showing. Reduced-motion visitors get the value at once.
+// ── Scouter card (2026-12-01): a picture of your Profile to post on Discord ──
+// 1080×1350, drawn on a canvas from the same numbers the Profile shows. Phones
+// open the share menu; computers download the picture.
+function _cardImg(src){
+  return new Promise(res => { if(!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
+}
+function _rr(x, X, Y, W, H, R){ x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + W, Y, X + W, Y + H, R); x.arcTo(X + W, Y + H, X, Y + H, R); x.arcTo(X, Y + H, X, Y, R); x.arcTo(X, Y, X + W, Y, R); x.closePath(); }
+async function makeScouterCard(c){
+  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d');
+  try{ await Promise.all(['400 150px "Bebas Neue"', '800 22px Nunito', '400 54px "Saiyan Sans"'].map(f => document.fonts.load(f))); }catch(e){}
+  const [art, ...figs] = await Promise.all([_cardImg(c.rankImg), ...c.top.map(t => _cardImg(t.img))]);
+  // background + scouter scan lines
+  let g = x.createRadialGradient(W / 2, 0, 0, W / 2, 0, H); g.addColorStop(0, '#1f2a1f'); g.addColorStop(.55, '#0b0f0b'); g.addColorStop(1, '#07070b');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = 'rgba(60,220,110,.05)'; for(let y = 0; y < H; y += 6) x.fillRect(0, y, W, 1);
+  // title
+  x.textBaseline = 'alphabetic'; x.font = '400 54px "Saiyan Sans", "Bebas Neue"';
+  x.fillStyle = '#b8320a'; x.fillText('ICHIBAN KUJI', 56, 104); x.fillStyle = '#ffd21f'; x.fillText('ICHIBAN KUJI', 56, 100);
+  const tw = x.measureText('ICHIBAN KUJI ').width;
+  x.fillStyle = '#7a1a05'; x.fillText('SCOUTER', 56 + tw, 104); x.fillStyle = '#ff5a1f'; x.fillText('SCOUTER', 56 + tw, 100);
+  x.font = '800 22px Nunito'; x.fillStyle = '#a9f5c0'; x.textAlign = 'right'; x.fillText('SCOUTER READING', W - 56, 92); x.textAlign = 'left';
+  // rank art
+  const AX = 56, AY = 134, AW = W - 112, AH = 470;
+  x.save(); x.shadowColor = 'rgba(60,220,110,.45)'; x.shadowBlur = 40; _rr(x, AX, AY, AW, AH, 22); x.fillStyle = '#0b0f0b'; x.fill(); x.restore();
+  if(art){ x.save(); _rr(x, AX, AY, AW, AH, 22); x.clip();
+    const s = Math.max(AW / art.width, AH / art.height), dw = art.width * s, dh = art.height * s;
+    x.drawImage(art, AX + (AW - dw) / 2, AY + (AH - dh) * .25, dw, dh); x.restore(); }
+  _rr(x, AX, AY, AW, AH, 22); x.lineWidth = 4; x.strokeStyle = '#3cc266'; x.stroke();
+  // power level
+  const PW = 380, PX = (W - PW) / 2, PY = 535, PH = 210;
+  x.save(); x.shadowColor = 'rgba(60,220,110,.5)'; x.shadowBlur = 30; _rr(x, PX, PY, PW, PH, 18);
+  g = x.createLinearGradient(0, PY, 0, PY + PH); g.addColorStop(0, 'rgba(20,70,35,.97)'); g.addColorStop(1, 'rgba(8,30,15,.98)'); x.fillStyle = g; x.fill(); x.restore();
+  _rr(x, PX, PY, PW, PH, 18); x.lineWidth = 3; x.strokeStyle = '#3cc266'; x.stroke();
+  x.textAlign = 'center'; x.font = '800 22px Nunito'; x.fillStyle = '#a9f5c0'; x.fillText('P O W E R   L E V E L', W / 2, PY + 44);
+  const pv = c.power.toLocaleString('en-US');
+  let ps = 150; x.font = '400 ' + ps + 'px "Bebas Neue"'; while(x.measureText(pv).width > PW - 40 && ps > 70){ ps -= 6; x.font = '400 ' + ps + 'px "Bebas Neue"'; }
+  x.save(); x.shadowColor = 'rgba(255,240,110,.75)'; x.shadowBlur = 22; x.fillStyle = '#fff36b'; x.fillText(pv, W / 2, PY + 180); x.restore();
+  // rank line
+  x.font = '400 56px "Bebas Neue"'; const r1 = 'RANK ' + c.rankNo + ' OF ' + c.rankOf + ' · ', r2 = c.rankName.replace(/ \(.*\)$/, '').toUpperCase();
+  const w1 = x.measureText(r1).width, w2 = x.measureText(r2).width; x.textAlign = 'left';
+  x.fillStyle = '#fff'; x.fillText(r1, (W - w1 - w2) / 2, 812); x.fillStyle = '#ffd21f'; x.fillText(r2, (W - w1 - w2) / 2 + w1, 812);
+  // three counts
+  const stats = [[c.figs, 'FIGURES'], [c.grails, 'GRAILS'], [c.complete, 'SETS COMPLETE']], SW = 210, SG = 22, SX = (W - (SW * 3 + SG * 2)) / 2;
+  stats.forEach(([n, l], i) => { const sx = SX + i * (SW + SG);
+    _rr(x, sx, 846, SW, 110, 14); x.fillStyle = '#12121a'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#2a2a3a'; x.stroke();
+    x.textAlign = 'center'; x.font = '400 54px "Bebas Neue"'; x.fillStyle = '#ffd21f'; x.fillText(String(n), sx + SW / 2, 906);
+    x.font = '800 18px Nunito'; x.fillStyle = '#a9a9b8'; x.fillText(l, sx + SW / 2, 938); });
+  // most valuable pieces
+  if(c.top.length){
+    x.textAlign = 'left'; x.font = '800 20px Nunito'; x.fillStyle = '#a9a9b8'; x.fillText('MOST VALUABLE PIECES', 56, 1004);
+    const FW = (W - 112 - 36) / 3;
+    c.top.forEach((t, i) => { const fx = 56 + i * (FW + 18), fy = 1024;
+      _rr(x, fx, fy, FW, 122, 14); x.fillStyle = '#12121a'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#2a2a3a'; x.stroke();
+      _rr(x, fx + 12, fy + 13, 96, 96, 10); x.fillStyle = '#fff'; x.fill();
+      const im = figs[i]; if(im){ const s = Math.min(96 / im.width, 96 / im.height), dw = im.width * s, dh = im.height * s; x.drawImage(im, fx + 12 + (96 - dw) / 2, fy + 13 + (96 - dh) / 2, dw, dh); }
+      x.font = '800 20px Nunito'; x.fillStyle = '#fff';
+      const words = t.name.split(' '), lines = []; let ln = '';
+      words.forEach(w => { const tryL = ln ? ln + ' ' + w : w; if(x.measureText(tryL).width > FW - 134 && ln){ lines.push(ln); ln = w; } else ln = tryL; }); lines.push(ln);
+      if(lines.length > 2){ lines.length = 2; while(x.measureText(lines[1] + '…').width > FW - 134) lines[1] = lines[1].slice(0, -1); lines[1] += '…'; }
+      lines.forEach((l, k) => x.fillText(l, fx + 122, fy + 40 + k * 24));
+      x.font = '400 40px "Bebas Neue"'; x.fillStyle = '#ffd21f'; x.fillText(t.price, fx + 122, fy + 40 + lines.length * 24 + 32); });
+  }
+  // footer
+  x.textAlign = 'left'; x.font = '800 20px Nunito'; x.fillStyle = '#a9a9b8'; const f1 = 'Track your Ichiban Kuji figures · ';
+  x.fillText(f1, 56, 1305); x.fillStyle = '#fff'; x.fillText('kuji-scouter.github.io/Ichiban-Kuji-Scouter', 56 + x.measureText(f1).width, 1305);
+  x.textAlign = 'right'; x.fillStyle = '#a9a9b8'; x.fillText(new Date().toLocaleDateString('en-US', {month: 'short', year: 'numeric'}), W - 56, 1305);
+  return new Promise(res => cv.toBlob(res, 'image/png'));
+}
+async function shareScouterCard(c, btn){
+  const label = btn.textContent; btn.disabled = true; btn.textContent = 'Making your card…';
+  try{
+    const blob = await makeScouterCard(c);
+    const file = new File([blob], 'scouter-card.png', {type: 'image/png'});
+    const touch = window.matchMedia('(pointer:coarse)').matches;
+    if(touch && navigator.canShare && navigator.canShare({files: [file]})){
+      try{ await navigator.share({files: [file], title: 'My Scouter reading', text: 'kuji-scouter.github.io/Ichiban-Kuji-Scouter'}); }catch(e){}
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'scouter-card.png';
+      document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
 function countUpText(el, text, ms){
   if(!el) return;
   text = String(text);
@@ -3882,6 +3965,8 @@ window.addEventListener('resize', () => {
       ? esc(money(next.min - power, 'USD')) + ' more in collection value to reach ' + esc(next.name)
       : 'Top rank reached.';
     const top = valued.sort((a, b) => b.usd - a.usd).slice(0, 3);
+    window._scouterCard = {power, rankName: rank.name, rankNo: ri + 1, rankOf: POWER_RANKS.length, rankImg: rank.img, figs, grails, complete,
+      top: top.map(({d, usd, source}) => ({name: d.character, img: d.dbKujiImg || d.setImg || null, price: (source === 'mercari' ? '~' : '') + money(usd, 'USD')}))};
     const row = (label, value, small) => '<div class="ams-row"><span>' + label + (small ? '<small>' + small + '</small>' : '') + '</span><b>' + value + '</b></div>';
     el.innerHTML =
         '<div class="pl-box">'
@@ -3891,7 +3976,8 @@ window.addEventListener('resize', () => {
       +   '<div class="pl-rank">' + esc(rank.name) + '</div>'
       +   '<div class="pl-bar" role="img" aria-label="Progress to the next rank: ' + Math.round(pct) + '%"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
       +   '<div class="pl-next">' + nextLine + '</div>'
-      +   '<div class="pl-how">Power level = the value of the figures you own, in US dollars: the shop price while a shop still sells it, the resale price once it is sold out.</div></div>'
+      +   '<div class="pl-how">Power level = the value of the figures you own, in US dollars: the shop price while a shop still sells it, the resale price once it is sold out.</div>'
+      +   '<button type="button" class="pl-share" data-share-card="1">Share my Scouter card</button></div>'
       + '<div class="ams-title">Ranks</div>'
       + '<ol class="pl-ladder">' + POWER_RANKS.map((r, i) => {
           const got = i <= ri, short = r.name.replace(/ \(.*\)$/, '');
@@ -3925,7 +4011,11 @@ window.addEventListener('resize', () => {
     const pv = el.querySelector('.pl-value[data-power]');
     if(pv) countUpText(pv, pv.dataset.power, 1100);
     // "Summon Shenron" replay (the profile panel stops clicks from bubbling, so listen here)
-    el.onclick = e => { if(e.target.closest('[data-shenron]')) summonShenron('Shenron', 'Your wish has been granted'); };
+    el.onclick = e => {
+      if(e.target.closest('[data-shenron]')) summonShenron('Shenron', 'Your wish has been granted');
+      const sb = e.target.closest('[data-share-card]');
+      if(sb && window._scouterCard) shareScouterCard(window._scouterCard, sb);
+    };
   }
   function open(){
     populateProfile();
