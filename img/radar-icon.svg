@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Dragon Radar drawn for small sizes (2026-12-01): big arrow, big blips, few grid lines.
+       No top button here: the Collection Progress button draws its own. -->
+  <defs>
+    <radialGradient id="scr" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#4fe07f"/><stop offset=".6" stop-color="#22a24a"/><stop offset="1" stop-color="#127432"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="38%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffe24a"/><stop offset="1" stop-color="#f29a00"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="32" cy="32" r="26"/></clipPath>
+  </defs>
+  <circle cx="32" cy="32" r="30.5" fill="#d9ddd6" stroke="#6f756e" stroke-width="2"/>
+  <circle cx="32" cy="32" r="26" fill="url(#scr)" stroke="#0c4a20" stroke-width="1.5"/>
+  <g clip-path="url(#c)" stroke="#0b5a26" stroke-width="1.4" opacity=".75">
+    <path d="M19 0v64M32 0v64M45 0v64M0 19h64M0 32h64M0 45h64"/>
+  </g>
+  <path clip-path="url(#c)" d="M4 50 L42 12 L49 19 L11 57 Z" fill="#fff" opacity=".13"/>
+  <circle cx="18.5" cy="20" r="5.2" fill="url(#ball)" stroke="#9a5a00" stroke-width=".9"/>
+  <circle cx="46" cy="44" r="5.2" fill="url(#ball)" stroke="#9a5a00" stroke-width=".9"/>
+  <path d="M32 23.5 L39.5 38 L24.5 38 Z" fill="#ff2626" stroke="#6e0000" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
