@@ -2023,6 +2023,8 @@ function sortLabel(){
   if(sortCol === 'price') return sortDir === 'desc' ? 'highest price first' : 'lowest price first';
   return 'sorted by ' + sortCol + ' (' + sortDir + ')';
 }
+const PHONE_VIEW = window.matchMedia('(max-width:700px)');
+if(PHONE_VIEW.addEventListener) PHONE_VIEW.addEventListener('change', () => renderTable());
 function renderTable(){
   // Grouped under set headings, rows don't repeat the set: the column shows saga and series.
   const setTh = document.querySelector('#main-table thead th:nth-child(2)');
@@ -2309,8 +2311,12 @@ function renderTable(){
     });
   }
 
-  tbody.innerHTML = rows.join('');
-  loadSetStrips(tbody);
+  // Speed (2026-12-01): only the view on screen is built. Phones (700px and
+  // below) show the card list, computers the table; building both meant
+  // ~3,000 picture slots on every filter change. Crossing 700px re-renders.
+  const onPhone = PHONE_VIEW.matches;
+  tbody.innerHTML = onPhone ? '' : rows.join('');
+  if(!onPhone) loadSetStrips(tbody);
 
   // ── 1.2 Mobile card list — same data, stacked card layout ─────────
   // Renders all rows from `filtered` (ignoring set-header grouping; the
@@ -2338,6 +2344,7 @@ function renderTable(){
 function renderMobileCards(filtered){
   const list = document.getElementById('card-list');
   if(!list) return;
+  if(!PHONE_VIEW.matches){ list.innerHTML = ''; return; }   // computers use the table
   if(!filtered || filtered.length === 0){
     list.innerHTML = '<p style="padding:24px;color:var(--grey);text-align:center">No figures match your filters.</p>';
     return;
