@@ -4895,3 +4895,11 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   box-shadow:0 0 14px rgba(60,220,110,.35)}
 .pl-share:hover{filter:brightness(1.08)}
 .pl-share:disabled{opacity:.7;cursor:wait}
+
+/* MFC link in the table: a small pill (2026-12-01, Cole picked this size and
+   spot), in its own column as before. */
+#main-table td.col-mfc a,#main-table td.col-mfc a.mfc-direct{
+  display:inline-block;padding:0 7px;border-radius:999px;line-height:18px;
+  font:800 11px 'Nunito',system-ui,sans-serif;letter-spacing:.2px;text-decoration:none;
+  background:none;border:1px solid rgba(127,230,255,.4);color:#7fe6ff}
+#main-table td.col-mfc a:hover{background:#7fe6ff;color:#000;border-color:#7fe6ff}
