@@ -4862,14 +4862,14 @@ tr.set-header .sh-row .set-collapse-btn:hover,
 }
 
 /* ── Top area, 2026-11-30 (Cole approved) ──
-   Collection Progress on the left and Profile on the right, the same size,
+   Collection Progress on the left and Profile on the right, each its natural size (2026-12-01),
    with the counts line between them (wide screens put all three on one line;
    narrower ones give the buttons their own slim row). Same order on phones,
    where the two sit side by side and Collection Progress reads "Collection". */
 @media(min-width:701px){
   .cp-header-row{justify-content:space-between;width:auto;pointer-events:none}
-  .cp-header-row .dev-btn{pointer-events:auto;width:clamp(180px,15vw,215px);box-sizing:border-box;justify-content:center}
-  .cp-header-row .dev-screen{flex:1 1 auto;min-width:0}
+  /* each button its own natural size (Profile was stretched to Collection Progress's width) */
+  .cp-header-row .dev-btn{pointer-events:auto;width:auto;box-sizing:border-box;justify-content:center}
 }
 @media(min-width:1400px){
   .cp-header-row{width:auto}
