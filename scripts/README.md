@@ -976,9 +976,4 @@ small banners in `img/sets/` are unchanged.
   the right three quarters of the row and fades in from the left and the
   bottom; the text stays on one line as before. `SET_STRIP_FOCUS` is set for
   this size from the per-banner face bands.
-- **Scroll window (Cole's pick):** while a set heading crosses the screen, its
-  banner slides through it from the top of the picture (heading entering at
-  the bottom of the screen) to the bottom (heading leaving at the top), so the
-  whole banner passes by in a heading of the original height
-  (`watchStripPan`, only headings on screen are updated). Visitors who ask for
-  less motion keep the still band from `SET_STRIP_FOCUS`.
+- The scroll window was tried and removed the same day ("this is too much"): headings show the still band again.
