@@ -1,0 +1,6536 @@
+{
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Bardock|01 The Brush|Bardock": {
+  "ebay": {
+   "price": 52.0,
+   "n": 4,
+   "lo": 40.0,
+   "hi": 68.62,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 9500.0,
+   "n": 17,
+   "lo": 6100.0,
+   "hi": 12800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Bardock|02 The Original|Bardock": {
+  "ebay": {
+   "price": 37.5,
+   "n": 4,
+   "lo": 37.5,
+   "hi": 60.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7500.0,
+   "n": 9,
+   "lo": 6800.0,
+   "hi": 9550.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Bardock|03 The Tones|Bardock": {
+  "ebay": {
+   "price": 41.35,
+   "n": 4,
+   "lo": 41.35,
+   "hi": 53.97,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8250.0,
+   "n": 4,
+   "lo": 7500.0,
+   "hi": 9900.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Bardock|04 Two Dimensions|Bardock": {
+  "ebay": {
+   "price": 75.0,
+   "n": 6,
+   "lo": 50.0,
+   "hi": 105.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 18000.0,
+   "n": 6,
+   "lo": 17000.0,
+   "hi": 22000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|01 The Brush|Gogeta SSGSS": {
+  "ebay": {
+   "price": 80.47,
+   "n": 2,
+   "lo": 70.95,
+   "hi": 90.0,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 12800.0,
+   "n": 5,
+   "lo": 11000.0,
+   "hi": 16500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|02 The Original|Gogeta SSGSS": {
+  "mercari": {
+   "price": 17980.0,
+   "n": 7,
+   "lo": 15000.0,
+   "hi": 25980.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|03 The Tones|Gogeta SSGSS": {
+  "ebay": {
+   "price": 40.0,
+   "n": 1,
+   "lo": 40.0,
+   "hi": 40.0,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 13200.0,
+   "n": 7,
+   "lo": 10500.0,
+   "hi": 14000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Gogeta SSGSS|04 Two Dimensions|Gogeta SSGSS": {
+  "ebay": {
+   "price": 150.0,
+   "n": 5,
+   "lo": 123.0,
+   "hi": 198.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 44089.0,
+   "n": 14,
+   "lo": 25999.0,
+   "hi": 91200.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: SS4 Goku|01 The Brush|Super Saiyan 4 Goku": {
+  "ebay": {
+   "price": 153.44,
+   "n": 2,
+   "lo": 132.99,
+   "hi": 173.88,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 21000.0,
+   "n": 5,
+   "lo": 14000.0,
+   "hi": 25000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: SS4 Goku|02 The Original|Super Saiyan 4 Goku": {
+  "ebay": {
+   "price": 200.0,
+   "n": 3,
+   "lo": 90.0,
+   "hi": 415.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 18149.5,
+   "n": 8,
+   "lo": 13000.0,
+   "hi": 39800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: SS4 Goku|03 The Tones|Super Saiyan 4 Goku": {
+  "mercari": {
+   "price": 11800.0,
+   "n": 5,
+   "lo": 10000.0,
+   "hi": 13500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: SS4 Goku|04 Two Dimensions|Super Saiyan 4 Goku": {
+  "mercari": {
+   "price": 41999.0,
+   "n": 7,
+   "lo": 31500.0,
+   "hi": 60000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|01 The Brush|Super Saiyan Goku": {
+  "ebay": {
+   "price": 275.0,
+   "n": 4,
+   "lo": 215.0,
+   "hi": 310.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 83777.5,
+   "n": 10,
+   "lo": 73800.0,
+   "hi": 86100.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|02 The Original|Super Saiyan Goku": {
+  "mercari": {
+   "price": 41000.0,
+   "n": 7,
+   "lo": 31000.0,
+   "hi": 49800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|03 The Tones|Super Saiyan Goku": {
+  "mercari": {
+   "price": 70500.0,
+   "n": 6,
+   "lo": 61000.0,
+   "hi": 80000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|04 Two Dimensions|Super Saiyan Goku": {
+  "ebay": {
+   "price": 447.5,
+   "n": 4,
+   "lo": 375.0,
+   "hi": 600.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 92222.0,
+   "n": 9,
+   "lo": 60000.0,
+   "hi": 115000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "BWFC 10th — Tenkaichi Budokai 3 SMSP: Son Goku|Daimatsuri Ver.|Super Saiyan Goku": {
+  "ebay": {
+   "price": 228.6,
+   "n": 6,
+   "lo": 201.49,
+   "hi": 236.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 19999.0,
+   "n": 100,
+   "lo": 11000.0,
+   "hi": 41000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Back to the Film|LOP|Super Saiyan Broly": {
+  "ebay": {
+   "price": 155.0,
+   "n": 3,
+   "lo": 124.98,
+   "hi": 190.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 16783.0,
+   "n": 4,
+   "lo": 15800.0,
+   "hi": 19290.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Back to the Film|Prize A|Super Saiyan Broly": {
+  "ebay": {
+   "price": 146.99,
+   "n": 8,
+   "lo": 130.99,
+   "hi": 200.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 14999.5,
+   "n": 6,
+   "lo": 13000.0,
+   "hi": 17999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Back to the Film|Prize B|Super Saiyan Gogeta": {
+  "ebay": {
+   "price": 80.0,
+   "n": 5,
+   "lo": 75.0,
+   "hi": 124.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 10633.0,
+   "n": 16,
+   "lo": 8499.0,
+   "hi": 13100.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Back to the Film|Prize C (alt)|Super Saiyan Broly 94'": {
+  "ebay": {
+   "price": 45.0,
+   "n": 12,
+   "lo": 24.5,
+   "hi": 110.0,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 6666.0,
+   "n": 3,
+   "lo": 6160.0,
+   "hi": 7200.0,
+   "window": "y25",
+   "low": false
+  }
+ },
+ "Back to the Film|Prize C|Super Saiyan Broly 93'": {
+  "ebay": {
+   "price": 85.0,
+   "n": 3,
+   "lo": 70.0,
+   "hi": 100.0,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 9800.0,
+   "n": 7,
+   "lo": 8555.0,
+   "hi": 13500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Back to the Film|Prize D|Super Saiyan God Vegeta": {
+  "ebay": {
+   "price": 89.99,
+   "n": 9,
+   "lo": 40.0,
+   "hi": 136.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 12999.0,
+   "n": 11,
+   "lo": 7200.0,
+   "hi": 14990.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Back to the Film|Prize E|Golden Frieza": {
+  "ebay": {
+   "price": 107.5,
+   "n": 4,
+   "lo": 84.99,
+   "hi": 123.94,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 9249.5,
+   "n": 6,
+   "lo": 5500.0,
+   "hi": 13800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Back to the Film|Prize F|Cooler (Final Form)": {
+  "ebay": {
+   "price": 125.0,
+   "n": 8,
+   "lo": 99.99,
+   "hi": 157.7,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 18150.0,
+   "n": 12,
+   "lo": 15500.0,
+   "hi": 19333.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of World|Collab Prize|Shallot": {
+  "ebay": {
+   "price": 87.45,
+   "n": 3,
+   "lo": 50.0,
+   "hi": 90.25,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2800.0,
+   "n": 5,
+   "lo": 1800.0,
+   "hi": 3000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Battle of World|LOP|Super Saiyan Goku": {
+  "ebay": {
+   "price": 154.9,
+   "n": 3,
+   "lo": 132.0,
+   "hi": 154.9,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 11000.0,
+   "n": 5,
+   "lo": 9500.0,
+   "hi": 11999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of World|Prize A|Super Saiyan Goku": {
+  "ebay": {
+   "price": 145.53,
+   "n": 6,
+   "lo": 139.98,
+   "hi": 169.8,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 8888.0,
+   "n": 5,
+   "lo": 6500.0,
+   "hi": 9000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of World|Prize B|Super Saiyan / Super Saiyan 2 Gohan": {
+  "ebay": {
+   "price": 129.14,
+   "n": 4,
+   "lo": 124.8,
+   "hi": 129.29,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 8900.0,
+   "n": 5,
+   "lo": 7999.0,
+   "hi": 9000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of World|Prize C|Majin Vegeta": {
+  "ebay": {
+   "price": 210.0,
+   "n": 5,
+   "lo": 150.0,
+   "hi": 349.8,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 29999.0,
+   "n": 7,
+   "lo": 25000.0,
+   "hi": 33000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of World|Prize D|UI Goku": {
+  "ebay": {
+   "price": 108.39,
+   "n": 8,
+   "lo": 90.0,
+   "hi": 127.8,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 6700.0,
+   "n": 8,
+   "lo": 5000.0,
+   "hi": 7500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Battle of the Super Saiyan|LOP|Majin Buu (Fat)": {
+  "ebay": {
+   "price": 177.5,
+   "n": 8,
+   "lo": 138.0,
+   "hi": 269.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 9999.0,
+   "n": 31,
+   "lo": 8300.0,
+   "hi": 10500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of the Super Saiyan|Prize A|Super Saiyan 3 Goku": {
+  "ebay": {
+   "price": 124.88,
+   "n": 5,
+   "lo": 90.0,
+   "hi": 124.88,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 24500.0,
+   "n": 93,
+   "lo": 22000.0,
+   "hi": 40111.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of the Super Saiyan|Prize B|Super Saiyan Goku": {
+  "ebay": {
+   "price": 60.0,
+   "n": 8,
+   "lo": 59.5,
+   "hi": 64.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 6666.0,
+   "n": 55,
+   "lo": 6000.0,
+   "hi": 7588.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of the Super Saiyan|Prize C|Frieza (Final Form)": {
+  "ebay": {
+   "price": 55.13,
+   "n": 32,
+   "lo": 38.0,
+   "hi": 68.4,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2650.0,
+   "n": 24,
+   "lo": 1899.0,
+   "hi": 3400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of the Super Saiyan|Prize D|Goten & Trunks": {
+  "ebay": {
+   "price": 187.0,
+   "n": 5,
+   "lo": 84.99,
+   "hi": 234.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 12899.5,
+   "n": 40,
+   "lo": 10600.0,
+   "hi": 18181.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle of the Super Saiyan|Prize E|Babidi": {
+  "ebay": {
+   "price": 90.0,
+   "n": 5,
+   "lo": 88.0,
+   "hi": 97.92,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6411.0,
+   "n": 4,
+   "lo": 6000.0,
+   "hi": 6411.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Battle on Planet Namek|LOP|Goku VS Frieza": {
+  "ebay": {
+   "price": 83.49,
+   "n": 3,
+   "lo": 75.0,
+   "hi": 89.95,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 6800.0,
+   "n": 18,
+   "lo": 5799.0,
+   "hi": 8177.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle on Planet Namek|Prize A|Goku VS Frieza": {
+  "ebay": {
+   "price": 64.0,
+   "n": 7,
+   "lo": 49.99,
+   "hi": 80.0,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 5680.0,
+   "n": 11,
+   "lo": 4500.0,
+   "hi": 6500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle on Planet Namek|Prize B|Krillin": {
+  "ebay": {
+   "price": 36.13,
+   "n": 7,
+   "lo": 25.99,
+   "hi": 62.99,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 3999.5,
+   "n": 12,
+   "lo": 3000.0,
+   "hi": 5200.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle on Planet Namek|Prize C|Gohan": {
+  "ebay": {
+   "price": 36.07,
+   "n": 5,
+   "lo": 36.07,
+   "hi": 77.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4700.0,
+   "n": 10,
+   "lo": 2500.0,
+   "hi": 8999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle on Planet Namek|Prize D|Frieza (2nd Form)": {
+  "ebay": {
+   "price": 70.0,
+   "n": 3,
+   "lo": 56.25,
+   "hi": 124.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7200.0,
+   "n": 8,
+   "lo": 6777.0,
+   "hi": 8400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Battle on Planet Namek|Prize E|Frieza (3rd Form)": {
+  "ebay": {
+   "price": 79.99,
+   "n": 4,
+   "lo": 70.0,
+   "hi": 130.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8550.0,
+   "n": 6,
+   "lo": 7200.0,
+   "hi": 9999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Crash! Battle for the Universe|LOP|Great Saiyaman": {
+  "ebay": {
+   "price": 89.87,
+   "n": 11,
+   "lo": 50.0,
+   "hi": 114.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7666.0,
+   "n": 24,
+   "lo": 6000.0,
+   "hi": 11111.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Crash! Battle for the Universe|Prize A|Super Saiyan 2 Gohan": {
+  "ebay": {
+   "price": 65.04,
+   "n": 7,
+   "lo": 61.79,
+   "hi": 72.12,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4800.0,
+   "n": 15,
+   "lo": 4300.0,
+   "hi": 5400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Crash! Battle for the Universe|Prize B|Dabura": {
+  "ebay": {
+   "price": 72.1,
+   "n": 11,
+   "lo": 30.0,
+   "hi": 89.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4500.0,
+   "n": 10,
+   "lo": 3800.0,
+   "hi": 4999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Crash! Battle for the Universe|Prize C|Kid Majin Buu": {
+  "ebay": {
+   "price": 54.99,
+   "n": 10,
+   "lo": 30.0,
+   "hi": 78.14,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 4750.0,
+   "n": 18,
+   "lo": 4000.0,
+   "hi": 5100.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Crash! Battle for the Universe|Prize D|Super Saiyan Goku": {
+  "ebay": {
+   "price": 99.2,
+   "n": 4,
+   "lo": 75.0,
+   "hi": 122.76,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 9339.5,
+   "n": 28,
+   "lo": 6980.0,
+   "hi": 11111.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|LOP|Dragon Ball Logo (GIGANT NAME)": {
+  "ebay": {
+   "price": 329.99,
+   "n": 3,
+   "lo": 196.0,
+   "hi": 359.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 21500.0,
+   "n": 27,
+   "lo": 17500.0,
+   "hi": 30000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize A|Fortuneteller Baba": {
+  "ebay": {
+   "price": 26.87,
+   "n": 6,
+   "lo": 23.39,
+   "hi": 39.36,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 1741.5,
+   "n": 6,
+   "lo": 1150.0,
+   "hi": 2480.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize B|Ox King": {
+  "ebay": {
+   "price": 33.97,
+   "n": 3,
+   "lo": 21.0,
+   "hi": 49.59,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 1800.0,
+   "n": 17,
+   "lo": 1444.0,
+   "hi": 2200.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize B|Turtle": {
+  "ebay": {
+   "price": 23.4,
+   "n": 3,
+   "lo": 18.05,
+   "hi": 28.97,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 1105.5,
+   "n": 4,
+   "lo": 1000.0,
+   "hi": 1300.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize C|Bulma": {
+  "ebay": {
+   "price": 56.69,
+   "n": 2,
+   "lo": 37.99,
+   "hi": 75.38,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 2099.0,
+   "n": 7,
+   "lo": 1500.0,
+   "hi": 2300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize C|Chi-Chi": {
+  "ebay": {
+   "price": 36.58,
+   "n": 4,
+   "lo": 33.15,
+   "hi": 43.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 2480.0,
+   "n": 25,
+   "lo": 1440.0,
+   "hi": 2999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize C|Lunch (Blue Hair)": {
+  "ebay": {
+   "price": 34.0,
+   "n": 1,
+   "lo": 34.0,
+   "hi": 34.0,
+   "window": "y25",
+   "low": true
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize D|Oolong": {
+  "mercari": {
+   "price": 1150.0,
+   "n": 5,
+   "lo": 1000.0,
+   "hi": 1250.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize D|Yamcha & Puar": {
+  "ebay": {
+   "price": 32.13,
+   "n": 7,
+   "lo": 28.61,
+   "hi": 37.76,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 2100.0,
+   "n": 17,
+   "lo": 1400.0,
+   "hi": 3500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize E|Chaozu": {
+  "ebay": {
+   "price": 26.21,
+   "n": 3,
+   "lo": 20.9,
+   "hi": 26.5,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 1666.0,
+   "n": 5,
+   "lo": 1599.0,
+   "hi": 1790.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize E|Tenshinhan": {
+  "ebay": {
+   "price": 24.99,
+   "n": 5,
+   "lo": 21.78,
+   "hi": 26.78,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 1200.0,
+   "n": 5,
+   "lo": 1111.0,
+   "hi": 1980.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize F|Mai": {
+  "ebay": {
+   "price": 27.9,
+   "n": 3,
+   "lo": 22.8,
+   "hi": 29.06,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 1333.0,
+   "n": 9,
+   "lo": 1100.0,
+   "hi": 1555.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize F|Pilaf": {
+  "mercari": {
+   "price": 2650.0,
+   "n": 5,
+   "lo": 2340.0,
+   "hi": 4444.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize F|Shu": {
+  "ebay": {
+   "price": 17.55,
+   "n": 2,
+   "lo": 17.1,
+   "hi": 18.0,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 1180.0,
+   "n": 7,
+   "lo": 1000.0,
+   "hi": 1666.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize G|Karin": {
+  "ebay": {
+   "price": 32.18,
+   "n": 3,
+   "lo": 32.18,
+   "hi": 35.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2480.0,
+   "n": 8,
+   "lo": 2075.0,
+   "hi": 3200.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize G|Upa": {
+  "ebay": {
+   "price": 24.1,
+   "n": 2,
+   "lo": 24.1,
+   "hi": 24.1,
+   "window": "y25",
+   "low": true
+  }
+ },
+ "Dragon Ball ASSEMBLE COLLECTION|Prize G|Yajirobe": {
+  "mercari": {
+   "price": 1499.0,
+   "n": 17,
+   "lo": 1200.0,
+   "hi": 1999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima 2|LOP|Porunga": {
+  "ebay": {
+   "price": 112.97,
+   "n": 7,
+   "lo": 80.0,
+   "hi": 148.88,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7999.0,
+   "n": 17,
+   "lo": 6777.0,
+   "hi": 9100.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima 2|Prize A|Super Saiyan 4 Goku mini": {
+  "ebay": {
+   "price": 90.79,
+   "n": 6,
+   "lo": 72.39,
+   "hi": 92.47,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 2400.0,
+   "n": 16,
+   "lo": 2100.0,
+   "hi": 3500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima 2|Prize B|Super Saiyan 2 & 3 Goku mini": {
+  "ebay": {
+   "price": 38.0,
+   "n": 5,
+   "lo": 25.0,
+   "hi": 50.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2925.0,
+   "n": 24,
+   "lo": 1950.0,
+   "hi": 3500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima 2|Prize C|Super Saiyan 2 & 3 Vegeta mini": {
+  "ebay": {
+   "price": 35.0,
+   "n": 7,
+   "lo": 29.99,
+   "hi": 50.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 1999.0,
+   "n": 5,
+   "lo": 1950.0,
+   "hi": 3400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima 2|Prize D|Gomah": {
+  "ebay": {
+   "price": 92.0,
+   "n": 3,
+   "lo": 47.49,
+   "hi": 115.68,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3200.0,
+   "n": 9,
+   "lo": 3000.0,
+   "hi": 4444.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima 2|Prize E|Sky Seed Figure": {
+  "ebay": {
+   "price": 50.82,
+   "n": 7,
+   "lo": 41.0,
+   "hi": 55.76,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 1944.0,
+   "n": 10,
+   "lo": 1600.0,
+   "hi": 2222.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima|LOP|Shenron": {
+  "ebay": {
+   "price": 169.44,
+   "n": 6,
+   "lo": 149.99,
+   "hi": 179.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 21650.0,
+   "n": 14,
+   "lo": 18500.0,
+   "hi": 26000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima|Prize A|Goku mini & Supreme Kai Shin": {
+  "ebay": {
+   "price": 37.87,
+   "n": 3,
+   "lo": 29.0,
+   "hi": 37.87,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 1749.5,
+   "n": 4,
+   "lo": 1699.0,
+   "hi": 1999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima|Prize B|Vegeta mini & Bulma mini": {
+  "ebay": {
+   "price": 37.57,
+   "n": 7,
+   "lo": 30.0,
+   "hi": 60.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 1444.0,
+   "n": 7,
+   "lo": 1000.0,
+   "hi": 1800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima|Prize C|Piccolo mini & Dende mini": {
+  "ebay": {
+   "price": 38.65,
+   "n": 21,
+   "lo": 18.0,
+   "hi": 54.9,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 2000.0,
+   "n": 3,
+   "lo": 1777.0,
+   "hi": 2499.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima|Prize D|Glorio": {
+  "ebay": {
+   "price": 41.3,
+   "n": 5,
+   "lo": 21.5,
+   "hi": 69.85,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 1600.0,
+   "n": 9,
+   "lo": 1000.0,
+   "hi": 2000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Daima|Prize E|Goku vs Vegeta": {
+  "ebay": {
+   "price": 28.5,
+   "n": 4,
+   "lo": 20.0,
+   "hi": 39.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 1800.0,
+   "n": 6,
+   "lo": 1399.0,
+   "hi": 1999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History II|LOP|Revible Moment — Goku & Grandpa Gohan": {
+  "ebay": {
+   "price": 87.5,
+   "n": 3,
+   "lo": 79.74,
+   "hi": 87.5,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5000.0,
+   "n": 7,
+   "lo": 4800.0,
+   "hi": 5999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History II|Prize A|Revible Moment — Son Goku": {
+  "ebay": {
+   "price": 42.85,
+   "n": 6,
+   "lo": 40.0,
+   "hi": 56.28,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2000.0,
+   "n": 10,
+   "lo": 1800.0,
+   "hi": 2200.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History II|Prize B|Revible Moment — Oolong & Shenron": {
+  "ebay": {
+   "price": 43.98,
+   "n": 4,
+   "lo": 35.0,
+   "hi": 58.49,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2600.0,
+   "n": 13,
+   "lo": 2000.0,
+   "hi": 5000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History II|Prize C|Revible Moment — Vegeta vs Cell": {
+  "ebay": {
+   "price": 53.62,
+   "n": 7,
+   "lo": 20.0,
+   "hi": 60.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2500.0,
+   "n": 7,
+   "lo": 2000.0,
+   "hi": 3400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History II|Prize D|Super Saiyan Gotenks & Ghost Revible Moment": {
+  "ebay": {
+   "price": 30.0,
+   "n": 3,
+   "lo": 27.5,
+   "hi": 43.87,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2500.0,
+   "n": 11,
+   "lo": 2000.0,
+   "hi": 3300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History|LOP|Revible Moment — Goku & Bulma": {
+  "ebay": {
+   "price": 80.0,
+   "n": 5,
+   "lo": 39.99,
+   "hi": 92.95,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 4800.0,
+   "n": 13,
+   "lo": 3900.0,
+   "hi": 5555.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History|Prize A|Revible Moment — Goku vs Piccolo (Ma Junior)": {
+  "ebay": {
+   "price": 56.59,
+   "n": 7,
+   "lo": 55.0,
+   "hi": 76.0,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 3400.0,
+   "n": 19,
+   "lo": 2900.0,
+   "hi": 4222.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History|Prize B|Revible Moment — Goku vs Vegeta": {
+  "ebay": {
+   "price": 42.63,
+   "n": 13,
+   "lo": 30.1,
+   "hi": 79.98,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4000.0,
+   "n": 18,
+   "lo": 3333.0,
+   "hi": 4646.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Dragon History|Prize C|Revible Moment — Goku vs Frieza": {
+  "ebay": {
+   "price": 45.0,
+   "n": 7,
+   "lo": 34.0,
+   "hi": 50.3,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2325.0,
+   "n": 13,
+   "lo": 2000.0,
+   "hi": 2800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Fantastic Adventure 2|LOP|Son Goku & Chi-Chi": {
+  "ebay": {
+   "price": 167.25,
+   "n": 4,
+   "lo": 155.0,
+   "hi": 200.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 14000.0,
+   "n": 30,
+   "lo": 12999.0,
+   "hi": 20999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Fantastic Adventure 2|Prize A|Son Goku & Krillin (Milk Delivery)": {
+  "mercari": {
+   "price": 5500.0,
+   "n": 37,
+   "lo": 4900.0,
+   "hi": 6980.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Fantastic Adventure 3|LOP|Son Goku & Bulma": {
+  "mercari": {
+   "price": 18950.0,
+   "n": 64,
+   "lo": 17000.0,
+   "hi": 27999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Fantastic Adventure 3|Prize A|Son Goku, Bulma & Oolong (Ox-King's Car)": {
+  "mercari": {
+   "price": 8124.5,
+   "n": 36,
+   "lo": 6600.0,
+   "hi": 13800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Fantastic Adventure|LOP|Son Goku": {
+  "ebay": {
+   "price": 40.8,
+   "n": 9,
+   "lo": 25.0,
+   "hi": 77.75,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 5100.0,
+   "n": 9,
+   "lo": 4999.0,
+   "hi": 5999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Fantastic Adventure|Prize A|Son Goku & Bulma on Bike": {
+  "ebay": {
+   "price": 94.0,
+   "n": 10,
+   "lo": 75.0,
+   "hi": 198.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 19500.0,
+   "n": 31,
+   "lo": 11999.0,
+   "hi": 40000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Fantastic Adventure|Prize B|Bulma with Mirror": {
+  "ebay": {
+   "price": 68.5,
+   "n": 8,
+   "lo": 50.0,
+   "hi": 102.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4300.0,
+   "n": 5,
+   "lo": 4200.0,
+   "hi": 4900.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball GT|LOP|Dragon Ball GT Logo": {
+  "ebay": {
+   "price": 143.0,
+   "n": 2,
+   "lo": 124.0,
+   "hi": 162.0,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 7111.0,
+   "n": 13,
+   "lo": 5999.0,
+   "hi": 8800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball GT|Prize A|Super Saiyan 4 Goku": {
+  "ebay": {
+   "price": 159.0,
+   "n": 5,
+   "lo": 140.0,
+   "hi": 178.15,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 11777.0,
+   "n": 39,
+   "lo": 10500.0,
+   "hi": 13000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball GT|Prize B|Super Saiyan 4 Vegeta": {
+  "ebay": {
+   "price": 145.0,
+   "n": 5,
+   "lo": 88.11,
+   "hi": 154.37,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 9888.0,
+   "n": 37,
+   "lo": 8800.0,
+   "hi": 10299.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball GT|Prize C|Son Goku GT": {
+  "ebay": {
+   "price": 71.0,
+   "n": 6,
+   "lo": 37.99,
+   "hi": 99.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6700.0,
+   "n": 26,
+   "lo": 6000.0,
+   "hi": 7222.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball GT|Prize D|Trunks GT": {
+  "ebay": {
+   "price": 75.94,
+   "n": 2,
+   "lo": 72.88,
+   "hi": 79.0,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 4280.0,
+   "n": 20,
+   "lo": 3999.0,
+   "hi": 4800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball GT|Prize E|Pan GT & Giru": {
+  "ebay": {
+   "price": 92.95,
+   "n": 5,
+   "lo": 82.0,
+   "hi": 114.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7211.0,
+   "n": 16,
+   "lo": 2999.0,
+   "hi": 7777.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball GT|Prize F|Super Android 17": {
+  "ebay": {
+   "price": 70.99,
+   "n": 6,
+   "lo": 64.71,
+   "hi": 72.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 3788.0,
+   "n": 10,
+   "lo": 3500.0,
+   "hi": 3899.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Genkidamatsuri|Goku SSJ|Super Saiyan Goku": {
+  "ebay": {
+   "price": 154.99,
+   "n": 6,
+   "lo": 130.0,
+   "hi": 174.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 9690.0,
+   "n": 67,
+   "lo": 7000.0,
+   "hi": 16700.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Genkidamatsuri|Goku Ultra Instinct|Ultra Instinct Goku": {
+  "ebay": {
+   "price": 193.33,
+   "n": 28,
+   "lo": 107.0,
+   "hi": 250.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8300.0,
+   "n": 50,
+   "lo": 7700.0,
+   "hi": 16999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Genkidamatsuri|Vegeta SSJ|Vegeta SSJ": {
+  "ebay": {
+   "price": 147.0,
+   "n": 9,
+   "lo": 114.92,
+   "hi": 179.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 10000.0,
+   "n": 37,
+   "lo": 6999.0,
+   "hi": 12000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Memories|LOP|Super Saiyan Blue Vegeta": {
+  "mercari": {
+   "price": 120000.0,
+   "n": 8,
+   "lo": 96000.0,
+   "hi": 145000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Memories|Prize A|Super Saiyan Goku": {
+  "ebay": {
+   "price": 450.0,
+   "n": 1,
+   "lo": 450.0,
+   "hi": 450.0,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 83500.0,
+   "n": 16,
+   "lo": 65000.0,
+   "hi": 99900.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Memories|Prize B|Super Saiyan Vegeta": {
+  "mercari": {
+   "price": 98000.0,
+   "n": 14,
+   "lo": 46078.0,
+   "hi": 110000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Memories|Prize C|Super Saiyan Blue Goku": {
+  "ebay": {
+   "price": 770.0,
+   "n": 4,
+   "lo": 480.0,
+   "hi": 790.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 130000.0,
+   "n": 8,
+   "lo": 123000.0,
+   "hi": 141500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Super: Super Hero|LOP|Shenron": {
+  "ebay": {
+   "price": 400.0,
+   "n": 5,
+   "lo": 350.0,
+   "hi": 420.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 65000.0,
+   "n": 25,
+   "lo": 55000.0,
+   "hi": 76000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Super: Super Hero|Prize A|Ultimate Gohan": {
+  "ebay": {
+   "price": 39.99,
+   "n": 7,
+   "lo": 20.0,
+   "hi": 65.17,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3150.0,
+   "n": 10,
+   "lo": 2900.0,
+   "hi": 3600.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Super: Super Hero|Prize B|Piccolo": {
+  "ebay": {
+   "price": 54.37,
+   "n": 6,
+   "lo": 32.49,
+   "hi": 94.5,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3000.0,
+   "n": 5,
+   "lo": 2700.0,
+   "hi": 3280.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Super: Super Hero|Prize C|Goku": {
+  "ebay": {
+   "price": 64.24,
+   "n": 10,
+   "lo": 39.97,
+   "hi": 95.95,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4500.0,
+   "n": 10,
+   "lo": 2500.0,
+   "hi": 5999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Super: Super Hero|Prize D|Vegeta": {
+  "ebay": {
+   "price": 40.0,
+   "n": 5,
+   "lo": 20.0,
+   "hi": 43.28,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3700.0,
+   "n": 5,
+   "lo": 3300.0,
+   "hi": 4199.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball Super: Super Hero|Prize E|Gamma #1": {
+  "ebay": {
+   "price": 27.29,
+   "n": 4,
+   "lo": 27.29,
+   "hi": 35.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6200.0,
+   "n": 5,
+   "lo": 3000.0,
+   "hi": 6600.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Super: Super Hero|Prize F|Gamma #2": {
+  "ebay": {
+   "price": 29.19,
+   "n": 4,
+   "lo": 24.99,
+   "hi": 65.33,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2949.0,
+   "n": 4,
+   "lo": 2400.0,
+   "hi": 5555.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball Super: Super Hero|Prize G|Pan": {
+  "ebay": {
+   "price": 18.99,
+   "n": 5,
+   "lo": 11.0,
+   "hi": 19.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2400.0,
+   "n": 5,
+   "lo": 1888.0,
+   "hi": 3000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball VS Omnibus|LOP|Great Ape Vegeta (Oozaru)": {
+  "ebay": {
+   "price": 634.09,
+   "n": 3,
+   "lo": 551.0,
+   "hi": 649.98,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 60999.0,
+   "n": 13,
+   "lo": 58000.0,
+   "hi": 66700.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball VS Omnibus|Prize A|UI Goku": {
+  "ebay": {
+   "price": 59.8,
+   "n": 3,
+   "lo": 43.05,
+   "hi": 66.66,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2899.5,
+   "n": 12,
+   "lo": 2300.0,
+   "hi": 4000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball VS Omnibus|Prize B|Jiren": {
+  "ebay": {
+   "price": 165.0,
+   "n": 5,
+   "lo": 120.0,
+   "hi": 199.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7800.0,
+   "n": 3,
+   "lo": 7300.0,
+   "hi": 9500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball VS Omnibus|Prize C|Super Saiyan Gogeta": {
+  "ebay": {
+   "price": 70.0,
+   "n": 3,
+   "lo": 45.0,
+   "hi": 89.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4500.0,
+   "n": 3,
+   "lo": 4000.0,
+   "hi": 4750.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball VS Omnibus|Prize D|Super Saiyan Broly": {
+  "ebay": {
+   "price": 132.3,
+   "n": 3,
+   "lo": 130.9,
+   "hi": 132.3,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6149.5,
+   "n": 12,
+   "lo": 4500.0,
+   "hi": 15000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball VS Omnibus|Prize E|Super Saiyan 3 Goku": {
+  "ebay": {
+   "price": 148.96,
+   "n": 4,
+   "lo": 148.96,
+   "hi": 283.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 15450.0,
+   "n": 12,
+   "lo": 14000.0,
+   "hi": 16666.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball VS Omnibus|Prize F|Kid Buu": {
+  "ebay": {
+   "price": 287.0,
+   "n": 5,
+   "lo": 163.01,
+   "hi": 349.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 28499.5,
+   "n": 10,
+   "lo": 18800.0,
+   "hi": 31111.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Amazing|LOP|Semi-perfect Cell": {
+  "ebay": {
+   "price": 56.65,
+   "n": 7,
+   "lo": 46.95,
+   "hi": 70.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5300.0,
+   "n": 7,
+   "lo": 4850.0,
+   "hi": 6250.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Amazing|Prize A|Goku with Gohan": {
+  "ebay": {
+   "price": 59.45,
+   "n": 12,
+   "lo": 30.0,
+   "hi": 111.36,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4999.0,
+   "n": 21,
+   "lo": 3500.0,
+   "hi": 6000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Amazing|Prize B|Raditz": {
+  "ebay": {
+   "price": 61.7,
+   "n": 5,
+   "lo": 45.0,
+   "hi": 82.32,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 4549.5,
+   "n": 12,
+   "lo": 4200.0,
+   "hi": 5300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Amazing|Prize C|Gohan with Saiyan Pod": {
+  "ebay": {
+   "price": 56.5,
+   "n": 14,
+   "lo": 29.0,
+   "hi": 65.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3900.0,
+   "n": 17,
+   "lo": 3500.0,
+   "hi": 8100.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Amazing|Prize D|Piccolo with Gohan": {
+  "ebay": {
+   "price": 88.03,
+   "n": 16,
+   "lo": 66.0,
+   "hi": 111.59,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6633.0,
+   "n": 20,
+   "lo": 5800.0,
+   "hi": 9354.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Amazing|Prize E|Super Vegeta": {
+  "ebay": {
+   "price": 81.91,
+   "n": 9,
+   "lo": 44.99,
+   "hi": 97.59,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6411.0,
+   "n": 19,
+   "lo": 4500.0,
+   "hi": 7800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Beast|LOP|Beast Gohan": {
+  "ebay": {
+   "price": 94.48,
+   "n": 7,
+   "lo": 86.5,
+   "hi": 128.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7249.5,
+   "n": 6,
+   "lo": 5100.0,
+   "hi": 7900.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Beast|Prize A|Beast Gohan": {
+  "ebay": {
+   "price": 72.14,
+   "n": 4,
+   "lo": 65.0,
+   "hi": 73.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3700.0,
+   "n": 19,
+   "lo": 3000.0,
+   "hi": 4444.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Beast|Prize B|Orange Piccolo": {
+  "ebay": {
+   "price": 57.9,
+   "n": 15,
+   "lo": 24.51,
+   "hi": 69.95,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 3050.0,
+   "n": 12,
+   "lo": 1440.0,
+   "hi": 3600.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Beast|Prize C|Cell Max": {
+  "ebay": {
+   "price": 119.63,
+   "n": 8,
+   "lo": 90.0,
+   "hi": 144.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6099.0,
+   "n": 6,
+   "lo": 4500.0,
+   "hi": 6411.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Beast|Prize D|Super Saiyan Gotenks": {
+  "ebay": {
+   "price": 27.0,
+   "n": 9,
+   "lo": 21.0,
+   "hi": 55.8,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 3000.0,
+   "n": 13,
+   "lo": 2800.0,
+   "hi": 3500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Beast|Prize E|Gotenks": {
+  "ebay": {
+   "price": 36.9,
+   "n": 11,
+   "lo": 22.6,
+   "hi": 54.72,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 4180.0,
+   "n": 9,
+   "lo": 2500.0,
+   "hi": 4599.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Beast|Prize F|Super Buu": {
+  "ebay": {
+   "price": 120.0,
+   "n": 11,
+   "lo": 71.0,
+   "hi": 162.96,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 17000.0,
+   "n": 10,
+   "lo": 16000.0,
+   "hi": 18999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Brave|LOP|Orange Piccolo": {
+  "ebay": {
+   "price": 81.75,
+   "n": 3,
+   "lo": 75.0,
+   "hi": 99.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4489.5,
+   "n": 12,
+   "lo": 3666.0,
+   "hi": 6666.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Brave|Prize A|Beast Gohan": {
+  "ebay": {
+   "price": 59.82,
+   "n": 6,
+   "lo": 57.74,
+   "hi": 95.13,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5443.5,
+   "n": 6,
+   "lo": 5000.0,
+   "hi": 8000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Brave|Prize B|Orange Piccolo": {
+  "ebay": {
+   "price": 83.8,
+   "n": 4,
+   "lo": 70.0,
+   "hi": 95.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3999.5,
+   "n": 12,
+   "lo": 2800.0,
+   "hi": 5234.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Brave|Prize C|Super Saiyan Goku": {
+  "ebay": {
+   "price": 106.66,
+   "n": 5,
+   "lo": 106.66,
+   "hi": 159.65,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 9696.0,
+   "n": 49,
+   "lo": 7777.0,
+   "hi": 12500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Brave|Prize D|Frieza (Full Power)": {
+  "ebay": {
+   "price": 62.9,
+   "n": 3,
+   "lo": 55.5,
+   "hi": 79.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3844.0,
+   "n": 18,
+   "lo": 2850.0,
+   "hi": 4500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Brave|Prize E|Bulma": {
+  "ebay": {
+   "price": 87.5,
+   "n": 8,
+   "lo": 65.0,
+   "hi": 96.68,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5400.0,
+   "n": 41,
+   "lo": 4000.0,
+   "hi": 7000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Cross|LOP|Cell Explosion": {
+  "ebay": {
+   "price": 118.0,
+   "n": 5,
+   "lo": 100.0,
+   "hi": 149.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5555.0,
+   "n": 15,
+   "lo": 4800.0,
+   "hi": 6199.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Cross|Prize A|Super Saiyan 4 Goku": {
+  "ebay": {
+   "price": 79.98,
+   "n": 9,
+   "lo": 65.0,
+   "hi": 98.88,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 4150.0,
+   "n": 21,
+   "lo": 3599.0,
+   "hi": 5400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Cross|Prize B|Super Saiyan 3 Vegeta": {
+  "ebay": {
+   "price": 56.83,
+   "n": 14,
+   "lo": 40.0,
+   "hi": 70.88,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2627.5,
+   "n": 14,
+   "lo": 2100.0,
+   "hi": 3200.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Cross|Prize C|Super Saiyan Goku": {
+  "ebay": {
+   "price": 59.76,
+   "n": 13,
+   "lo": 35.0,
+   "hi": 76.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3500.0,
+   "n": 33,
+   "lo": 2500.0,
+   "hi": 4300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Cross|Prize D|Vegeta": {
+  "ebay": {
+   "price": 172.5,
+   "n": 14,
+   "lo": 110.0,
+   "hi": 189.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 14800.0,
+   "n": 51,
+   "lo": 12711.0,
+   "hi": 16416.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Cross|Prize E|Frieza": {
+  "ebay": {
+   "price": 70.96,
+   "n": 3,
+   "lo": 50.0,
+   "hi": 76.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3600.0,
+   "n": 23,
+   "lo": 2999.0,
+   "hi": 3900.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Great|LOP|Cell (Complete)": {
+  "ebay": {
+   "price": 110.1,
+   "n": 10,
+   "lo": 69.99,
+   "hi": 124.99,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 5800.0,
+   "n": 12,
+   "lo": 4980.0,
+   "hi": 13000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Great|Prize A|Gohan": {
+  "ebay": {
+   "price": 50.0,
+   "n": 5,
+   "lo": 45.5,
+   "hi": 63.08,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 3590.0,
+   "n": 16,
+   "lo": 2000.0,
+   "hi": 5222.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Great|Prize B|Ultimate Piccolo": {
+  "mercari": {
+   "price": 2277.5,
+   "n": 6,
+   "lo": 1700.0,
+   "hi": 3600.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Great|Prize C|Super Goku": {
+  "ebay": {
+   "price": 84.44,
+   "n": 8,
+   "lo": 69.99,
+   "hi": 121.38,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6149.5,
+   "n": 8,
+   "lo": 5500.0,
+   "hi": 7000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Great|Prize D|Super Saiyan Gohan": {
+  "ebay": {
+   "price": 46.79,
+   "n": 6,
+   "lo": 20.0,
+   "hi": 52.39,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2300.0,
+   "n": 5,
+   "lo": 2200.0,
+   "hi": 2999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Great|Prize E|Mecha Frieza": {
+  "ebay": {
+   "price": 54.51,
+   "n": 6,
+   "lo": 44.99,
+   "hi": 74.96,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5555.0,
+   "n": 9,
+   "lo": 3900.0,
+   "hi": 6999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Great|Prize F|King Cold": {
+  "ebay": {
+   "price": 99.99,
+   "n": 11,
+   "lo": 60.0,
+   "hi": 158.3,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5900.0,
+   "n": 13,
+   "lo": 4800.0,
+   "hi": 6300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Super|LOP|Ultimate Shenron": {
+  "ebay": {
+   "price": 238.01,
+   "n": 6,
+   "lo": 189.99,
+   "hi": 296.36,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 32000.0,
+   "n": 38,
+   "lo": 27777.0,
+   "hi": 42000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Super|Prize A|Super Saiyan Blue Goku & Vegeta": {
+  "ebay": {
+   "price": 119.0,
+   "n": 10,
+   "lo": 89.3,
+   "hi": 217.55,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 10499.5,
+   "n": 14,
+   "lo": 7980.0,
+   "hi": 12777.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Super|Prize B|Super Saiyan Broly": {
+  "ebay": {
+   "price": 74.36,
+   "n": 3,
+   "lo": 74.36,
+   "hi": 89.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3600.0,
+   "n": 5,
+   "lo": 2800.0,
+   "hi": 5800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Super|Prize C|Super Saiyan 4 Gogeta": {
+  "ebay": {
+   "price": 82.0,
+   "n": 6,
+   "lo": 35.0,
+   "hi": 177.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 11000.0,
+   "n": 17,
+   "lo": 8000.0,
+   "hi": 16599.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Super|Prize D|Omega Shenron": {
+  "ebay": {
+   "price": 135.0,
+   "n": 9,
+   "lo": 85.0,
+   "hi": 169.53,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 13000.0,
+   "n": 7,
+   "lo": 9999.0,
+   "hi": 14800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Super|Prize E|Super Future Trunks": {
+  "ebay": {
+   "price": 120.0,
+   "n": 15,
+   "lo": 87.99,
+   "hi": 191.95,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 11250.0,
+   "n": 6,
+   "lo": 10000.0,
+   "hi": 16000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Super|Prize F|Perfect Cell": {
+  "ebay": {
+   "price": 79.0,
+   "n": 10,
+   "lo": 70.0,
+   "hi": 139.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7777.0,
+   "n": 13,
+   "lo": 7000.0,
+   "hi": 9800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Super|Prize G|Cell Junior": {
+  "ebay": {
+   "price": 37.5,
+   "n": 6,
+   "lo": 30.0,
+   "hi": 90.2,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4355.5,
+   "n": 6,
+   "lo": 3300.0,
+   "hi": 7900.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultimate|LOP|Golden Oozaru Goku": {
+  "ebay": {
+   "price": 109.99,
+   "n": 7,
+   "lo": 90.0,
+   "hi": 145.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 9232.5,
+   "n": 18,
+   "lo": 6500.0,
+   "hi": 21880.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultimate|Prize A|Super Saiyan 3 Goku": {
+  "ebay": {
+   "price": 30.0,
+   "n": 9,
+   "lo": 28.5,
+   "hi": 41.5,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3400.0,
+   "n": 27,
+   "lo": 2700.0,
+   "hi": 4000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultimate|Prize B|Super Baby 2": {
+  "ebay": {
+   "price": 49.99,
+   "n": 15,
+   "lo": 44.69,
+   "hi": 89.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5201.0,
+   "n": 20,
+   "lo": 4500.0,
+   "hi": 6800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultimate|Prize C|Super Saiyan Vegito": {
+  "ebay": {
+   "price": 54.5,
+   "n": 4,
+   "lo": 40.0,
+   "hi": 60.27,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3300.0,
+   "n": 13,
+   "lo": 2700.0,
+   "hi": 3999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultimate|Prize D|Super Majin Buu": {
+  "ebay": {
+   "price": 55.0,
+   "n": 5,
+   "lo": 40.0,
+   "hi": 55.0,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 5999.5,
+   "n": 22,
+   "lo": 4500.0,
+   "hi": 8765.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultimate|Prize E|Bardock": {
+  "ebay": {
+   "price": 41.0,
+   "n": 9,
+   "lo": 20.0,
+   "hi": 79.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3000.0,
+   "n": 15,
+   "lo": 2500.0,
+   "hi": 3500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultimate|Prize F|Kakarot": {
+  "ebay": {
+   "price": 112.69,
+   "n": 6,
+   "lo": 90.0,
+   "hi": 154.8,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 7000.0,
+   "n": 30,
+   "lo": 5800.0,
+   "hi": 9354.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultra|LOP|Majin Buu": {
+  "ebay": {
+   "price": 294.0,
+   "n": 3,
+   "lo": 200.0,
+   "hi": 322.9,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 27300.0,
+   "n": 19,
+   "lo": 24500.0,
+   "hi": 30999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultra|Prize A|Super Saiyan Gohan": {
+  "ebay": {
+   "price": 40.0,
+   "n": 5,
+   "lo": 20.5,
+   "hi": 55.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3000.0,
+   "n": 5,
+   "lo": 1900.0,
+   "hi": 3300.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultra|Prize B|Ultimate Piccolo": {
+  "ebay": {
+   "price": 49.98,
+   "n": 3,
+   "lo": 40.5,
+   "hi": 55.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2500.0,
+   "n": 7,
+   "lo": 2499.0,
+   "hi": 2800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultra|Prize C|Imperfect Cell": {
+  "ebay": {
+   "price": 77.5,
+   "n": 4,
+   "lo": 50.0,
+   "hi": 109.35,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7300.0,
+   "n": 13,
+   "lo": 6980.0,
+   "hi": 8111.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultra|Prize D|Super Saiyan Goku": {
+  "ebay": {
+   "price": 58.1,
+   "n": 5,
+   "lo": 35.0,
+   "hi": 73.8,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 3399.5,
+   "n": 12,
+   "lo": 2400.0,
+   "hi": 7400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultra|Prize E|Goku": {
+  "ebay": {
+   "price": 35.0,
+   "n": 7,
+   "lo": 34.0,
+   "hi": 70.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4400.0,
+   "n": 8,
+   "lo": 3820.0,
+   "hi": 6200.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultra|Prize F|Super Saiyan Future Trunks": {
+  "ebay": {
+   "price": 50.23,
+   "n": 4,
+   "lo": 24.5,
+   "hi": 74.9,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3825.0,
+   "n": 18,
+   "lo": 3000.0,
+   "hi": 6888.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Ultra|Prize G|Majin Vegeta": {
+  "ebay": {
+   "price": 43.0,
+   "n": 12,
+   "lo": 30.0,
+   "hi": 78.96,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4800.0,
+   "n": 13,
+   "lo": 3500.0,
+   "hi": 5200.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Z|Goku Day Ver.|Super Saiyan Goku": {
+  "ebay": {
+   "price": 120.0,
+   "n": 5,
+   "lo": 90.0,
+   "hi": 126.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 11015.0,
+   "n": 6,
+   "lo": 9000.0,
+   "hi": 12296.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Z|LOP|Porunga": {
+  "ebay": {
+   "price": 526.33,
+   "n": 6,
+   "lo": 412.5,
+   "hi": 589.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 51300.0,
+   "n": 6,
+   "lo": 46000.0,
+   "hi": 58800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Z|Prize A|Goku & Frieza": {
+  "ebay": {
+   "price": 90.0,
+   "n": 7,
+   "lo": 76.0,
+   "hi": 100.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 4950.0,
+   "n": 18,
+   "lo": 4000.0,
+   "hi": 6299.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Z|Prize B|Super Saiyan Broly": {
+  "ebay": {
+   "price": 106.96,
+   "n": 4,
+   "lo": 106.96,
+   "hi": 148.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6199.0,
+   "n": 5,
+   "lo": 5080.0,
+   "hi": 7999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Z|Prize C|Super Saiyan Blue Gogeta": {
+  "ebay": {
+   "price": 65.0,
+   "n": 3,
+   "lo": 64.0,
+   "hi": 85.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5400.0,
+   "n": 18,
+   "lo": 3100.0,
+   "hi": 6999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Z|Prize D|Legendary Super Saiyan Broly": {
+  "ebay": {
+   "price": 155.0,
+   "n": 10,
+   "lo": 125.0,
+   "hi": 213.6,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 14999.0,
+   "n": 17,
+   "lo": 9800.0,
+   "hi": 16300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Z|Prize E|Super Saiyan Goku": {
+  "ebay": {
+   "price": 81.28,
+   "n": 3,
+   "lo": 54.0,
+   "hi": 99.62,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4500.0,
+   "n": 16,
+   "lo": 2300.0,
+   "hi": 7199.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragon Ball vs Omnibus Z|Prize F|Dende": {
+  "ebay": {
+   "price": 80.0,
+   "n": 4,
+   "lo": 32.0,
+   "hi": 129.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7444.0,
+   "n": 6,
+   "lo": 6900.0,
+   "hi": 8300.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection 2|LOP|Son Gohan & Videl (Snap Figure)": {
+  "ebay": {
+   "price": 106.0,
+   "n": 9,
+   "lo": 62.3,
+   "hi": 119.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7799.0,
+   "n": 11,
+   "lo": 7000.0,
+   "hi": 8400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection 2|Prize A|Son Goku & Chi-Chi (Snap Figure)": {
+  "ebay": {
+   "price": 97.99,
+   "n": 13,
+   "lo": 56.96,
+   "hi": 120.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6900.0,
+   "n": 18,
+   "lo": 6500.0,
+   "hi": 7500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection 2|Prize B|Son Goku (Snap Figure)": {
+  "ebay": {
+   "price": 38.92,
+   "n": 6,
+   "lo": 37.83,
+   "hi": 54.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3500.0,
+   "n": 13,
+   "lo": 2700.0,
+   "hi": 3700.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection 2|Prize C|Master Roshi (Kame-Sennin) (Snap Figure)": {
+  "ebay": {
+   "price": 48.06,
+   "n": 4,
+   "lo": 22.5,
+   "hi": 53.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2600.0,
+   "n": 18,
+   "lo": 1999.0,
+   "hi": 3100.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection 2|Prize D|Son Gohan (Snap Figure)": {
+  "ebay": {
+   "price": 45.0,
+   "n": 9,
+   "lo": 31.0,
+   "hi": 58.3,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 1549.5,
+   "n": 6,
+   "lo": 1200.0,
+   "hi": 2060.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection|LOP|Gohan Childhood Ver. — Shounen Ki (Snap Figure)": {
+  "ebay": {
+   "price": 120.0,
+   "n": 4,
+   "lo": 101.25,
+   "hi": 149.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 9500.0,
+   "n": 18,
+   "lo": 8200.0,
+   "hi": 11555.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection|Prize A|Son Goku (Snap Figure)": {
+  "ebay": {
+   "price": 59.94,
+   "n": 6,
+   "lo": 40.0,
+   "hi": 100.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5899.0,
+   "n": 31,
+   "lo": 4500.0,
+   "hi": 7378.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection|Prize B|Son Gohan (Snap Figure)": {
+  "ebay": {
+   "price": 56.07,
+   "n": 4,
+   "lo": 36.0,
+   "hi": 64.95,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3811.0,
+   "n": 20,
+   "lo": 3300.0,
+   "hi": 4300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection|Prize C|Kid Goku w/ Aviator Cap (Snap Figure)": {
+  "ebay": {
+   "price": 37.78,
+   "n": 8,
+   "lo": 32.99,
+   "hi": 44.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3850.0,
+   "n": 35,
+   "lo": 3000.0,
+   "hi": 5000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Dragonball Snap Collection|Prize D|Launch (Snap Figure)": {
+  "ebay": {
+   "price": 49.99,
+   "n": 3,
+   "lo": 49.99,
+   "hi": 54.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4888.0,
+   "n": 32,
+   "lo": 4000.0,
+   "hi": 6555.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Duel to the Future|LOP|Goku with King Kai": {
+  "ebay": {
+   "price": 109.5,
+   "n": 4,
+   "lo": 85.0,
+   "hi": 139.98,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 10832.5,
+   "n": 10,
+   "lo": 8900.0,
+   "hi": 12222.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Duel to the Future|Prize A|Perfect Cell": {
+  "ebay": {
+   "price": 107.04,
+   "n": 14,
+   "lo": 83.0,
+   "hi": 154.9,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 11000.0,
+   "n": 21,
+   "lo": 8000.0,
+   "hi": 12980.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Duel to the Future|Prize B|Future Trunks": {
+  "ebay": {
+   "price": 66.15,
+   "n": 8,
+   "lo": 38.0,
+   "hi": 79.94,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5575.0,
+   "n": 14,
+   "lo": 3100.0,
+   "hi": 5999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Duel to the Future|Prize C|Future Super Saiyan Gohan": {
+  "ebay": {
+   "price": 52.4,
+   "n": 14,
+   "lo": 28.7,
+   "hi": 59.34,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3799.0,
+   "n": 13,
+   "lo": 3000.0,
+   "hi": 4300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Duel to the Future|Prize D|Vegeta": {
+  "ebay": {
+   "price": 45.88,
+   "n": 7,
+   "lo": 24.0,
+   "hi": 59.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4000.0,
+   "n": 13,
+   "lo": 3220.0,
+   "hi": 4799.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Duel to the Future|Prize E|Mr. Satan": {
+  "ebay": {
+   "price": 61.2,
+   "n": 7,
+   "lo": 48.0,
+   "hi": 65.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3366.5,
+   "n": 16,
+   "lo": 2699.0,
+   "hi": 4700.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fear of Androids|LOP|Android #16": {
+  "ebay": {
+   "price": 82.9,
+   "n": 3,
+   "lo": 80.91,
+   "hi": 89.99,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 6411.0,
+   "n": 5,
+   "lo": 5555.0,
+   "hi": 8150.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Fear of Androids|Prize A|Android #16": {
+  "ebay": {
+   "price": 72.5,
+   "n": 6,
+   "lo": 65.0,
+   "hi": 123.49,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6999.5,
+   "n": 8,
+   "lo": 6499.0,
+   "hi": 7000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Fear of Androids|Prize B|Android #17": {
+  "ebay": {
+   "price": 115.0,
+   "n": 3,
+   "lo": 90.0,
+   "hi": 135.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 16500.0,
+   "n": 7,
+   "lo": 9500.0,
+   "hi": 23333.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Fear of Androids|Prize C|Android #18": {
+  "ebay": {
+   "price": 125.0,
+   "n": 3,
+   "lo": 89.0,
+   "hi": 160.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 17082.5,
+   "n": 14,
+   "lo": 13999.0,
+   "hi": 37500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Fear of Androids|Prize D|Android #19": {
+  "ebay": {
+   "price": 162.0,
+   "n": 7,
+   "lo": 85.0,
+   "hi": 190.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 29999.0,
+   "n": 8,
+   "lo": 21200.0,
+   "hi": 34000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Fear of Androids|Prize E|Android #20": {
+  "ebay": {
+   "price": 163.12,
+   "n": 4,
+   "lo": 104.99,
+   "hi": 200.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 23700.0,
+   "n": 7,
+   "lo": 21500.0,
+   "hi": 53000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Fear!! Frieza Army|LOP|Frieza": {
+  "ebay": {
+   "price": 138.34,
+   "n": 4,
+   "lo": 134.9,
+   "hi": 150.54,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8049.5,
+   "n": 10,
+   "lo": 7600.0,
+   "hi": 8800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fear!! Frieza Army|Prize A|Frieza": {
+  "ebay": {
+   "price": 102.0,
+   "n": 3,
+   "lo": 64.0,
+   "hi": 115.85,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6777.0,
+   "n": 11,
+   "lo": 5999.0,
+   "hi": 7777.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fear!! Frieza Army|Prize B|Zarbon": {
+  "ebay": {
+   "price": 145.0,
+   "n": 7,
+   "lo": 80.0,
+   "hi": 177.17,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 15000.0,
+   "n": 9,
+   "lo": 13000.0,
+   "hi": 18181.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fear!! Frieza Army|Prize C|Dodoria": {
+  "ebay": {
+   "price": 92.5,
+   "n": 4,
+   "lo": 47.59,
+   "hi": 186.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 14900.0,
+   "n": 7,
+   "lo": 12000.0,
+   "hi": 15911.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fear!! Frieza Army|Prize D|Cui": {
+  "ebay": {
+   "price": 101.9,
+   "n": 3,
+   "lo": 90.0,
+   "hi": 101.9,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7450.0,
+   "n": 8,
+   "lo": 6500.0,
+   "hi": 11400.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fierce Fighting!! World Tournament|LOP|Goku": {
+  "mercari": {
+   "price": 4444.0,
+   "n": 5,
+   "lo": 4000.0,
+   "hi": 4899.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fierce Fighting!! World Tournament|Prize A|Goku": {
+  "ebay": {
+   "price": 42.98,
+   "n": 11,
+   "lo": 34.0,
+   "hi": 90.23,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 3000.0,
+   "n": 17,
+   "lo": 1300.0,
+   "hi": 4000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fierce Fighting!! World Tournament|Prize B|Chi-Chi": {
+  "ebay": {
+   "price": 67.91,
+   "n": 10,
+   "lo": 50.0,
+   "hi": 80.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4211.0,
+   "n": 10,
+   "lo": 3950.0,
+   "hi": 4700.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fierce Fighting!! World Tournament|Prize C|Piccolo": {
+  "ebay": {
+   "price": 68.75,
+   "n": 5,
+   "lo": 54.0,
+   "hi": 70.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3999.0,
+   "n": 13,
+   "lo": 3099.0,
+   "hi": 4500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Fierce Fighting!! World Tournament|Prize D|Tournament Announcer": {
+  "ebay": {
+   "price": 53.25,
+   "n": 7,
+   "lo": 34.0,
+   "hi": 58.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3000.0,
+   "n": 10,
+   "lo": 2666.0,
+   "hi": 3600.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Goku Training Edition|LOP|Master Roshi": {
+  "ebay": {
+   "price": 52.5,
+   "n": 8,
+   "lo": 25.0,
+   "hi": 99.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4627.5,
+   "n": 6,
+   "lo": 4000.0,
+   "hi": 5600.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Goku Training Edition|Prize A|Goku & Krillin": {
+  "ebay": {
+   "price": 56.25,
+   "n": 14,
+   "lo": 35.73,
+   "hi": 94.99,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 5555.0,
+   "n": 21,
+   "lo": 4700.0,
+   "hi": 7000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Goku Training Edition|Prize B|Bulma": {
+  "ebay": {
+   "price": 30.03,
+   "n": 4,
+   "lo": 20.0,
+   "hi": 40.05,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2149.5,
+   "n": 8,
+   "lo": 1899.0,
+   "hi": 2999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Goku Training Edition|Prize C|Yamcha": {
+  "ebay": {
+   "price": 65.0,
+   "n": 3,
+   "lo": 40.0,
+   "hi": 82.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3943.5,
+   "n": 10,
+   "lo": 2800.0,
+   "hi": 7720.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Goku Training Edition|Prize D|Oolong & Puar": {
+  "ebay": {
+   "price": 79.99,
+   "n": 14,
+   "lo": 54.0,
+   "hi": 128.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 22210.0,
+   "n": 10,
+   "lo": 9354.0,
+   "hi": 22210.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Goku Training Edition|Prize E|Chi-Chi": {
+  "ebay": {
+   "price": 48.37,
+   "n": 15,
+   "lo": 42.12,
+   "hi": 116.79,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8500.0,
+   "n": 21,
+   "lo": 6000.0,
+   "hi": 19999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Mystical Adventure|LOP|Cyborg Tao Pai Pai": {
+  "ebay": {
+   "price": 113.98,
+   "n": 5,
+   "lo": 100.0,
+   "hi": 144.0,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 6875.0,
+   "n": 6,
+   "lo": 6200.0,
+   "hi": 7500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Mystical Adventure|Prize A|Goku": {
+  "ebay": {
+   "price": 53.41,
+   "n": 6,
+   "lo": 37.5,
+   "hi": 134.39,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 14000.0,
+   "n": 6,
+   "lo": 13800.0,
+   "hi": 15239.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Mystical Adventure|Prize B|Piccolo Daimao": {
+  "ebay": {
+   "price": 45.0,
+   "n": 5,
+   "lo": 29.99,
+   "hi": 96.5,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6099.5,
+   "n": 6,
+   "lo": 5500.0,
+   "hi": 7000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Mystical Adventure|Prize C|Tao Pai Pai": {
+  "ebay": {
+   "price": 40.0,
+   "n": 5,
+   "lo": 29.99,
+   "hi": 47.5,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6300.0,
+   "n": 5,
+   "lo": 5300.0,
+   "hi": 6800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Mystical Adventure|Prize D|Emperor Pilaf": {
+  "ebay": {
+   "price": 60.45,
+   "n": 4,
+   "lo": 60.45,
+   "hi": 62.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 15000.0,
+   "n": 5,
+   "lo": 11000.0,
+   "hi": 19947.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Mystical Adventure|Prize E|Shu & Mai": {
+  "ebay": {
+   "price": 74.84,
+   "n": 4,
+   "lo": 53.0,
+   "hi": 100.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 16399.5,
+   "n": 6,
+   "lo": 13200.0,
+   "hi": 17500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Showdown! Red Ribbon Army|LOP|Android 8 & Son Goku": {
+  "ebay": {
+   "price": 82.0,
+   "n": 5,
+   "lo": 62.3,
+   "hi": 136.5,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 5911.0,
+   "n": 12,
+   "lo": 5300.0,
+   "hi": 14200.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Showdown! Red Ribbon Army|Prize A|Son Goku": {
+  "ebay": {
+   "price": 58.0,
+   "n": 5,
+   "lo": 32.0,
+   "hi": 69.28,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 2555.0,
+   "n": 33,
+   "lo": 1399.0,
+   "hi": 3200.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Showdown! Red Ribbon Army|Prize B|Ninja Murasaki": {
+  "ebay": {
+   "price": 60.45,
+   "n": 16,
+   "lo": 42.21,
+   "hi": 77.13,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2000.0,
+   "n": 29,
+   "lo": 1100.0,
+   "hi": 3700.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Showdown! Red Ribbon Army|Prize C|General Blue": {
+  "ebay": {
+   "price": 50.89,
+   "n": 21,
+   "lo": 38.83,
+   "hi": 119.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 1824.5,
+   "n": 26,
+   "lo": 1100.0,
+   "hi": 2174.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Showdown! Red Ribbon Army|Prize D|Son Goku, Bulma & Krillin Submarine": {
+  "ebay": {
+   "price": 67.5,
+   "n": 4,
+   "lo": 67.0,
+   "hi": 110.55,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6688.5,
+   "n": 16,
+   "lo": 5999.0,
+   "hi": 11708.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Super Decisive Battle of the World|LOP|Nappa": {
+  "ebay": {
+   "price": 122.4,
+   "n": 8,
+   "lo": 85.0,
+   "hi": 149.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 10299.0,
+   "n": 9,
+   "lo": 8600.0,
+   "hi": 11500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Super Decisive Battle of the World|Prize A|Vegeta": {
+  "ebay": {
+   "price": 118.85,
+   "n": 18,
+   "lo": 114.5,
+   "hi": 139.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 24300.0,
+   "n": 15,
+   "lo": 20300.0,
+   "hi": 27597.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Super Decisive Battle of the World|Prize B|Nappa": {
+  "ebay": {
+   "price": 139.99,
+   "n": 5,
+   "lo": 101.5,
+   "hi": 139.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 10799.0,
+   "n": 7,
+   "lo": 7000.0,
+   "hi": 11999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Super Decisive Battle of the World|Prize C|Kaioken Goku": {
+  "ebay": {
+   "price": 114.76,
+   "n": 3,
+   "lo": 114.76,
+   "hi": 119.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 16200.0,
+   "n": 17,
+   "lo": 13000.0,
+   "hi": 19000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Super Decisive Battle of the World|Prize D|Gohan": {
+  "mercari": {
+   "price": 9500.0,
+   "n": 5,
+   "lo": 8500.0,
+   "hi": 13888.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Super Decisive Battle of the World|Prize E|Saibaman": {
+  "ebay": {
+   "price": 40.0,
+   "n": 3,
+   "lo": 35.0,
+   "hi": 67.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4999.5,
+   "n": 12,
+   "lo": 3999.0,
+   "hi": 6300.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Temple Above the Clouds|LOP|King Piccolo": {
+  "ebay": {
+   "price": 147.5,
+   "n": 6,
+   "lo": 92.29,
+   "hi": 179.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 12111.0,
+   "n": 8,
+   "lo": 11500.0,
+   "hi": 15239.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Temple Above the Clouds|Prize A|Goku & Korin": {
+  "ebay": {
+   "price": 60.0,
+   "n": 8,
+   "lo": 46.57,
+   "hi": 92.24,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6300.0,
+   "n": 17,
+   "lo": 3000.0,
+   "hi": 7588.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Temple Above the Clouds|Prize B|Kami": {
+  "ebay": {
+   "price": 51.0,
+   "n": 7,
+   "lo": 38.0,
+   "hi": 86.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4000.0,
+   "n": 19,
+   "lo": 3000.0,
+   "hi": 5588.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Temple Above the Clouds|Prize C|Yajirobe": {
+  "ebay": {
+   "price": 38.73,
+   "n": 7,
+   "lo": 29.0,
+   "hi": 47.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3549.5,
+   "n": 4,
+   "lo": 3000.0,
+   "hi": 3900.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Temple Above the Clouds|Prize D|Model of Shenron": {
+  "ebay": {
+   "price": 39.99,
+   "n": 3,
+   "lo": 25.0,
+   "hi": 73.1,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 3000.0,
+   "n": 10,
+   "lo": 2200.0,
+   "hi": 3280.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: The Fierce Men of Turtle Hermit School|LOP|Goku": {
+  "ebay": {
+   "price": 156.0,
+   "n": 5,
+   "lo": 116.99,
+   "hi": 185.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 12499.0,
+   "n": 9,
+   "lo": 11900.0,
+   "hi": 16150.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: The Fierce Men of Turtle Hermit School|Prize A|Goku": {
+  "ebay": {
+   "price": 131.95,
+   "n": 4,
+   "lo": 126.0,
+   "hi": 134.9,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 9700.0,
+   "n": 20,
+   "lo": 8300.0,
+   "hi": 11600.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: The Fierce Men of Turtle Hermit School|Prize B|Master Roshi": {
+  "ebay": {
+   "price": 103.45,
+   "n": 4,
+   "lo": 66.73,
+   "hi": 114.9,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 6499.5,
+   "n": 18,
+   "lo": 5200.0,
+   "hi": 7777.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: The Fierce Men of Turtle Hermit School|Prize C|Grandpa Gohan": {
+  "ebay": {
+   "price": 72.25,
+   "n": 7,
+   "lo": 52.0,
+   "hi": 83.99,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 10830.0,
+   "n": 6,
+   "lo": 8888.0,
+   "hi": 10830.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: The Fierce Men of Turtle Hermit School|Prize D|Ox King": {
+  "ebay": {
+   "price": 78.5,
+   "n": 10,
+   "lo": 50.0,
+   "hi": 155.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 9999.0,
+   "n": 10,
+   "lo": 8100.0,
+   "hi": 10999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Warriors Who Protect the Earth|LOP|Goku & Gohan": {
+  "mercari": {
+   "price": 17800.0,
+   "n": 6,
+   "lo": 12600.0,
+   "hi": 24066.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "EX: Warriors Who Protect the Earth|Prize A|Goku & Gohan": {
+  "mercari": {
+   "price": 15000.0,
+   "n": 11,
+   "lo": 13999.0,
+   "hi": 19600.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Warriors Who Protect the Earth|Prize B|Piccolo": {
+  "ebay": {
+   "price": 87.5,
+   "n": 3,
+   "lo": 58.0,
+   "hi": 87.5,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 9226.5,
+   "n": 8,
+   "lo": 7500.0,
+   "hi": 13999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Warriors Who Protect the Earth|Prize C|Tien": {
+  "ebay": {
+   "price": 136.49,
+   "n": 8,
+   "lo": 117.99,
+   "hi": 185.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 14450.0,
+   "n": 14,
+   "lo": 11000.0,
+   "hi": 16200.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Warriors Who Protect the Earth|Prize D|Yamcha": {
+  "ebay": {
+   "price": 90.0,
+   "n": 3,
+   "lo": 72.0,
+   "hi": 100.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8744.0,
+   "n": 6,
+   "lo": 7777.0,
+   "hi": 9999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "EX: Warriors Who Protect the Earth|Prize E|Chiaotzu": {
+  "mercari": {
+   "price": 12261.0,
+   "n": 12,
+   "lo": 9942.0,
+   "hi": 13999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Extreme Saiyan|LOP|UI \"Sign\" Goku": {
+  "ebay": {
+   "price": 207.5,
+   "n": 6,
+   "lo": 194.99,
+   "hi": 224.9,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 35000.0,
+   "n": 5,
+   "lo": 34999.0,
+   "hi": 45252.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Extreme Saiyan|Prize A|UI Goku": {
+  "ebay": {
+   "price": 192.4,
+   "n": 3,
+   "lo": 182.4,
+   "hi": 192.4,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 19750.0,
+   "n": 6,
+   "lo": 11000.0,
+   "hi": 24999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Extreme Saiyan|Prize B|Super Saiyan Blue Vegito": {
+  "ebay": {
+   "price": 296.52,
+   "n": 4,
+   "lo": 225.0,
+   "hi": 350.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 40000.0,
+   "n": 15,
+   "lo": 30500.0,
+   "hi": 45000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Extreme Saiyan|Prize C|Super Saiyan Blue Gogeta": {
+  "mercari": {
+   "price": 23721.5,
+   "n": 6,
+   "lo": 21000.0,
+   "hi": 25500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Extreme Saiyan|Prize D|Gogeta": {
+  "ebay": {
+   "price": 150.0,
+   "n": 3,
+   "lo": 115.0,
+   "hi": 180.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 10800.0,
+   "n": 7,
+   "lo": 9899.0,
+   "hi": 13000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "History of Rivals|LOP|Yamcha with Puar": {
+  "mercari": {
+   "price": 19249.5,
+   "n": 4,
+   "lo": 18900.0,
+   "hi": 21000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "History of Rivals|Prize A|Yamcha": {
+  "ebay": {
+   "price": 102.5,
+   "n": 6,
+   "lo": 100.0,
+   "hi": 122.99,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 8900.0,
+   "n": 6,
+   "lo": 6666.0,
+   "hi": 11119.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "History of Rivals|Prize B|Broly": {
+  "ebay": {
+   "price": 168.12,
+   "n": 4,
+   "lo": 159.99,
+   "hi": 209.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 14888.0,
+   "n": 5,
+   "lo": 14400.0,
+   "hi": 16666.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "History of Rivals|Prize C|Super Saiyan Blue Goku": {
+  "ebay": {
+   "price": 95.49,
+   "n": 4,
+   "lo": 43.0,
+   "hi": 115.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 10300.0,
+   "n": 7,
+   "lo": 8888.0,
+   "hi": 12888.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "History of Son Goku|LOP|Super Saiyan Goku": {
+  "mercari": {
+   "price": 18943.5,
+   "n": 8,
+   "lo": 12500.0,
+   "hi": 23400.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "History of Son Goku|Prize A|Super Saiyan Blue Goku": {
+  "mercari": {
+   "price": 5800.0,
+   "n": 3,
+   "lo": 5222.0,
+   "hi": 6400.0,
+   "window": "y25",
+   "low": false
+  }
+ },
+ "History of Son Goku|Prize B|Super Saiyan Goku": {
+  "mercari": {
+   "price": 7777.0,
+   "n": 9,
+   "lo": 5800.0,
+   "hi": 8500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "History of the Film|LOP|Super Saiyan Broly": {
+  "ebay": {
+   "price": 227.0,
+   "n": 4,
+   "lo": 210.0,
+   "hi": 230.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 16500.0,
+   "n": 21,
+   "lo": 9000.0,
+   "hi": 18999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "History of the Film|Prize A|Super Saiyan Gohan": {
+  "ebay": {
+   "price": 63.87,
+   "n": 5,
+   "lo": 39.99,
+   "hi": 65.99,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 3600.0,
+   "n": 7,
+   "lo": 3000.0,
+   "hi": 8700.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "History of the Film|Prize B|Super Saiyan Goten": {
+  "ebay": {
+   "price": 62.24,
+   "n": 6,
+   "lo": 39.99,
+   "hi": 96.42,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 4372.0,
+   "n": 6,
+   "lo": 3100.0,
+   "hi": 4999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "History of the Film|Prize C (alt)|Meta Cooler": {
+  "ebay": {
+   "price": 73.72,
+   "n": 6,
+   "lo": 40.0,
+   "hi": 146.75,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4799.0,
+   "n": 5,
+   "lo": 4299.0,
+   "hi": 5000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "History of the Film|Prize C|Cooler": {
+  "mercari": {
+   "price": 4222.0,
+   "n": 5,
+   "lo": 3800.0,
+   "hi": 4999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "History of the Film|Prize D|Turles": {
+  "ebay": {
+   "price": 108.9,
+   "n": 9,
+   "lo": 75.99,
+   "hi": 160.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7588.0,
+   "n": 15,
+   "lo": 5800.0,
+   "hi": 9999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "History of the Film|Prize E|Janemba": {
+  "ebay": {
+   "price": 74.99,
+   "n": 9,
+   "lo": 68.93,
+   "hi": 93.94,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5700.0,
+   "n": 11,
+   "lo": 4000.0,
+   "hi": 6599.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "History of the Film|Prize F|Beerus": {
+  "ebay": {
+   "price": 88.0,
+   "n": 7,
+   "lo": 68.4,
+   "hi": 90.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5940.0,
+   "n": 24,
+   "lo": 5000.0,
+   "hi": 7500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 1|LOP|SSJ Goku Giga Manga Structure (Last One Ver.)": {
+  "mercari": {
+   "price": 6400.0,
+   "n": 19,
+   "lo": 5500.0,
+   "hi": 8177.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 1|Prize A|Volume 1 Comics Vignette (Goku as a kid)": {
+  "ebay": {
+   "price": 197.99,
+   "n": 10,
+   "lo": 140.0,
+   "hi": 214.95,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 20500.0,
+   "n": 20,
+   "lo": 18000.0,
+   "hi": 23000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 1|Prize B|Son Goku & Majin Buu": {
+  "ebay": {
+   "price": 168.37,
+   "n": 16,
+   "lo": 123.0,
+   "hi": 180.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 13300.0,
+   "n": 8,
+   "lo": 12200.0,
+   "hi": 14499.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 2|LOP|Shenron": {
+  "ebay": {
+   "price": 104.9,
+   "n": 9,
+   "lo": 90.0,
+   "hi": 127.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6166.0,
+   "n": 15,
+   "lo": 5500.0,
+   "hi": 7000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 2|Prize A|40th Anniversary Figure — Son Goku": {
+  "ebay": {
+   "price": 98.95,
+   "n": 7,
+   "lo": 80.0,
+   "hi": 108.61,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 5738.0,
+   "n": 38,
+   "lo": 4000.0,
+   "hi": 6999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 2|Prize B|40th Anniversary Figure — Vegeta": {
+  "ebay": {
+   "price": 62.41,
+   "n": 13,
+   "lo": 50.5,
+   "hi": 80.0,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 4000.0,
+   "n": 33,
+   "lo": 3333.0,
+   "hi": 6380.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 2|Prize C|40th Anniversary Figure — Son Gohan": {
+  "ebay": {
+   "price": 79.3,
+   "n": 12,
+   "lo": 67.73,
+   "hi": 90.48,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 5500.0,
+   "n": 32,
+   "lo": 4000.0,
+   "hi": 11500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 2|Prize D|40th Anniversary Figure — Piccolo": {
+  "ebay": {
+   "price": 95.81,
+   "n": 21,
+   "lo": 79.0,
+   "hi": 130.07,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4999.0,
+   "n": 25,
+   "lo": 4100.0,
+   "hi": 5888.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ichiban Kuji DRAGON BALL 40th — Part 2|Prize E|40th Anniversary Figure — Krillin": {
+  "ebay": {
+   "price": 79.95,
+   "n": 7,
+   "lo": 55.99,
+   "hi": 83.2,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4200.0,
+   "n": 15,
+   "lo": 2800.0,
+   "hi": 4999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Masterlise Outside|Prize A|Ultra Instinct Son Goku & Son Gohan Beast": {
+  "ebay": {
+   "price": 162.98,
+   "n": 51,
+   "lo": 138.91,
+   "hi": 212.5,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 14980.0,
+   "n": 5,
+   "lo": 14500.0,
+   "hi": 15800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "SMSP — The Gogeta (Broly Movie)|01 The Brush|Super Saiyan Gogeta": {
+  "mercari": {
+   "price": 9800.0,
+   "n": 3,
+   "lo": 9400.0,
+   "hi": 10000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Gogeta (Broly Movie)|02 The Original|Super Saiyan Gogeta": {
+  "mercari": {
+   "price": 23000.0,
+   "n": 5,
+   "lo": 19000.0,
+   "hi": 24500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "SMSP — The Gogeta (Broly Movie)|03 The Tones|Super Saiyan Gogeta": {
+  "mercari": {
+   "price": 11111.0,
+   "n": 5,
+   "lo": 10100.0,
+   "hi": 15000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Son Goku|01 The Brush|Super Saiyan Goku": {
+  "ebay": {
+   "price": 599.99,
+   "n": 1,
+   "lo": 599.99,
+   "hi": 599.99,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 93500.0,
+   "n": 4,
+   "lo": 84999.0,
+   "hi": 100000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Son Goku|02 The Original|Super Saiyan Goku": {
+  "mercari": {
+   "price": 230000.0,
+   "n": 13,
+   "lo": 177500.0,
+   "hi": 365000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Son Goku|03 The Tones|Super Saiyan Goku": {
+  "mercari": {
+   "price": 250050.0,
+   "n": 2,
+   "lo": 200000.0,
+   "hi": 300100.0,
+   "window": "y25",
+   "low": true
+  }
+ },
+ "SMSP — The Son Goku|04 Two Dimensions|Super Saiyan Goku": {
+  "mercari": {
+   "price": 132500.0,
+   "n": 6,
+   "lo": 90000.0,
+   "hi": 174000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Son Goku|1.5 Brush II|Super Saiyan Goku": {
+  "mercari": {
+   "price": 65000.0,
+   "n": 7,
+   "lo": 44000.0,
+   "hi": 92000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Son Goku|1.5 Original II|Super Saiyan Goku": {
+  "mercari": {
+   "price": 207500.0,
+   "n": 3,
+   "lo": 168000.0,
+   "hi": 245000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Son Goku|Lunar New Year Ver.|Super Saiyan Goku": {
+  "mercari": {
+   "price": 102500.0,
+   "n": 6,
+   "lo": 88000.0,
+   "hi": 144444.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Son Goku|Xenoverse 2 Collectors Edition|Super Saiyan Goku": {
+  "ebay": {
+   "price": 190.0,
+   "n": 13,
+   "lo": 100.0,
+   "hi": 222.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 78500.0,
+   "n": 2,
+   "lo": 62000.0,
+   "hi": 95000.0,
+   "window": "y25",
+   "low": true
+  }
+ },
+ "SMSP — The Super Saiyan 4 Son Gokou (GT)|01 The Brush|Super Saiyan 4 Goku": {
+  "ebay": {
+   "price": 220.0,
+   "n": 3,
+   "lo": 107.5,
+   "hi": 305.5,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 50000.0,
+   "n": 25,
+   "lo": 23000.0,
+   "hi": 79500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Super Saiyan 4 Son Gokou (GT)|02 The Original|Super Saiyan 4 Goku": {
+  "ebay": {
+   "price": 78.0,
+   "n": 1,
+   "lo": 78.0,
+   "hi": 78.0,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 27350.0,
+   "n": 18,
+   "lo": 11000.0,
+   "hi": 33300.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Super Saiyan 4 Son Gokou (GT)|03 The Tones|Super Saiyan 4 Goku": {
+  "ebay": {
+   "price": 144.81,
+   "n": 1,
+   "lo": 144.81,
+   "hi": 144.81,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 23999.0,
+   "n": 11,
+   "lo": 10000.0,
+   "hi": 36999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Super Saiyan 4 Son Gokou (GT)|04 Two Dimensions|Super Saiyan 4 Goku": {
+  "mercari": {
+   "price": 119100.0,
+   "n": 6,
+   "lo": 115000.0,
+   "hi": 150000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "SMSP — The Vegeta|01 The Brush|Vegeta SSJ": {
+  "ebay": {
+   "price": 376.0,
+   "n": 1,
+   "lo": 376.0,
+   "hi": 376.0,
+   "window": "y25",
+   "low": true
+  },
+  "mercari": {
+   "price": 100000.0,
+   "n": 4,
+   "lo": 66201.0,
+   "hi": 163333.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Vegeta|02 The Original|Vegeta SSJ": {
+  "mercari": {
+   "price": 274900.0,
+   "n": 8,
+   "lo": 227000.0,
+   "hi": 312000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Vegeta|03 The Tones|Vegeta SSJ": {
+  "mercari": {
+   "price": 250000.0,
+   "n": 5,
+   "lo": 180000.0,
+   "hi": 298000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "SMSP — The Vegeta|04 Two Dimensions|Vegeta SSJ": {
+  "mercari": {
+   "price": 450000.0,
+   "n": 3,
+   "lo": 400000.0,
+   "hi": 784999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Saiyajin, Koko ni Kiwamareri|Prize A|UI Goku": {
+  "mercari": {
+   "price": 7777.0,
+   "n": 9,
+   "lo": 3999.0,
+   "hi": 8300.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Saiyajin, Koko ni Kiwamareri|Prize B|Super Saiyan Goku": {
+  "mercari": {
+   "price": 6300.0,
+   "n": 12,
+   "lo": 5400.0,
+   "hi": 7999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Saiyajin, Koko ni Kiwamareri|Prize D|Goku": {
+  "mercari": {
+   "price": 7999.0,
+   "n": 7,
+   "lo": 7200.0,
+   "hi": 18888.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Saiyajin, Koko ni Kiwamareri|Prize E|Super Saiyan 'Rose' Goku Black": {
+  "ebay": {
+   "price": 377.98,
+   "n": 3,
+   "lo": 340.2,
+   "hi": 450.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 46000.0,
+   "n": 6,
+   "lo": 33100.0,
+   "hi": 51111.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Spectacle Battle|LOP|Super Saiyan Son Goku": {
+  "ebay": {
+   "price": 90.87,
+   "n": 6,
+   "lo": 84.55,
+   "hi": 186.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8999.0,
+   "n": 50,
+   "lo": 7900.0,
+   "hi": 22000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spectacle Battle|Prize A|Son Goku": {
+  "ebay": {
+   "price": 107.77,
+   "n": 6,
+   "lo": 84.55,
+   "hi": 154.53,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6999.0,
+   "n": 32,
+   "lo": 5600.0,
+   "hi": 9500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spectacle Battle|Prize B|Son Gohan": {
+  "ebay": {
+   "price": 35.6,
+   "n": 8,
+   "lo": 32.4,
+   "hi": 48.19,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 2199.0,
+   "n": 17,
+   "lo": 1800.0,
+   "hi": 2500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spectacle Battle|Prize C|Piccolo": {
+  "ebay": {
+   "price": 50.0,
+   "n": 7,
+   "lo": 45.02,
+   "hi": 58.45,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 2000.0,
+   "n": 26,
+   "lo": 1500.0,
+   "hi": 2300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spectacle Battle|Prize D|Vegeta": {
+  "ebay": {
+   "price": 48.7,
+   "n": 6,
+   "lo": 48.45,
+   "hi": 56.42,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 2199.0,
+   "n": 29,
+   "lo": 1900.0,
+   "hi": 2790.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spectacle Battle|Prize E|Super Saiyan Son Goku & Super Saiyan 2 Son Gohan": {
+  "ebay": {
+   "price": 84.99,
+   "n": 9,
+   "lo": 55.44,
+   "hi": 99.99,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 16980.0,
+   "n": 61,
+   "lo": 13399.0,
+   "hi": 18999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spirit of the Saiyan|LOP|Son Goku & Son Gohan": {
+  "ebay": {
+   "price": 139.0,
+   "n": 3,
+   "lo": 124.97,
+   "hi": 143.02,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 9000.0,
+   "n": 77,
+   "lo": 7888.0,
+   "hi": 15999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spirit of the Saiyan|Prize A|Son Goku": {
+  "ebay": {
+   "price": 55.0,
+   "n": 3,
+   "lo": 39.6,
+   "hi": 57.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2925.0,
+   "n": 24,
+   "lo": 2555.0,
+   "hi": 4090.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spirit of the Saiyan|Prize B|Super Saiyan Gohan": {
+  "ebay": {
+   "price": 56.05,
+   "n": 4,
+   "lo": 50.0,
+   "hi": 57.2,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2500.0,
+   "n": 42,
+   "lo": 2000.0,
+   "hi": 3000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spirit of the Saiyan|Prize C|Son Goten": {
+  "ebay": {
+   "price": 44.0,
+   "n": 6,
+   "lo": 34.0,
+   "hi": 54.78,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 2300.0,
+   "n": 41,
+   "lo": 1650.0,
+   "hi": 2600.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spirit of the Saiyan|Prize D|Bardock": {
+  "ebay": {
+   "price": 70.0,
+   "n": 10,
+   "lo": 50.0,
+   "hi": 130.5,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 4099.5,
+   "n": 30,
+   "lo": 3500.0,
+   "hi": 8700.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Spirit of the Saiyan|Prize E|Raditz": {
+  "ebay": {
+   "price": 60.94,
+   "n": 6,
+   "lo": 47.0,
+   "hi": 70.0,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 2575.0,
+   "n": 24,
+   "lo": 2222.0,
+   "hi": 2900.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Strong Chains!!|LOP|Krillin & Gohan": {
+  "ebay": {
+   "price": 281.4,
+   "n": 7,
+   "lo": 212.5,
+   "hi": 304.8,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 33600.0,
+   "n": 5,
+   "lo": 30000.0,
+   "hi": 35555.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Strong Chains!!|Prize A|Master Roshi / Jackie Chun": {
+  "ebay": {
+   "price": 158.39,
+   "n": 4,
+   "lo": 100.0,
+   "hi": 180.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 12499.0,
+   "n": 9,
+   "lo": 8200.0,
+   "hi": 14000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Strong Chains!!|Prize B|Krillin": {
+  "ebay": {
+   "price": 158.0,
+   "n": 3,
+   "lo": 105.5,
+   "hi": 199.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 16999.0,
+   "n": 9,
+   "lo": 12500.0,
+   "hi": 19000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Strong Chains!!|Prize C|Vegeta": {
+  "ebay": {
+   "price": 324.0,
+   "n": 6,
+   "lo": 235.0,
+   "hi": 600.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 46999.0,
+   "n": 11,
+   "lo": 26000.0,
+   "hi": 64000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Strong Chains!!|Prize D|Goku": {
+  "ebay": {
+   "price": 309.0,
+   "n": 6,
+   "lo": 250.0,
+   "hi": 420.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 46666.0,
+   "n": 7,
+   "lo": 32000.0,
+   "hi": 55555.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes Saga|LOP|Super Saiyan 4 Dark Broly": {
+  "ebay": {
+   "price": 219.99,
+   "n": 3,
+   "lo": 210.0,
+   "hi": 247.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 16900.0,
+   "n": 13,
+   "lo": 14800.0,
+   "hi": 19999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes Saga|Prize A|Super Saiyan 4 Broly": {
+  "ebay": {
+   "price": 129.99,
+   "n": 3,
+   "lo": 129.99,
+   "hi": 130.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8199.0,
+   "n": 6,
+   "lo": 7233.0,
+   "hi": 8880.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes Saga|Prize B|Super Saiyan God Xeno Trunks": {
+  "ebay": {
+   "price": 63.77,
+   "n": 12,
+   "lo": 53.11,
+   "hi": 89.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4099.5,
+   "n": 6,
+   "lo": 2500.0,
+   "hi": 5699.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes Saga|Prize C|Super Saiyan Blue Gogeta": {
+  "ebay": {
+   "price": 102.49,
+   "n": 4,
+   "lo": 75.0,
+   "hi": 113.71,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 6390.0,
+   "n": 3,
+   "lo": 4999.0,
+   "hi": 6800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes Saga|Prize D|Super Saiyan Rose Goku Black": {
+  "ebay": {
+   "price": 88.99,
+   "n": 3,
+   "lo": 66.55,
+   "hi": 100.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4599.0,
+   "n": 7,
+   "lo": 4200.0,
+   "hi": 5450.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes Saga|Prize E|UI Goku": {
+  "ebay": {
+   "price": 68.0,
+   "n": 3,
+   "lo": 51.56,
+   "hi": 100.0,
+   "window": "y24",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 3rd Mission|LOP|Super Saiyan 4 Broly": {
+  "ebay": {
+   "price": 139.98,
+   "n": 9,
+   "lo": 117.0,
+   "hi": 182.14,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 9800.0,
+   "n": 7,
+   "lo": 4200.0,
+   "hi": 15555.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 3rd Mission|Prize A|Super Saiyan 4 Broly": {
+  "mercari": {
+   "price": 6700.0,
+   "n": 3,
+   "lo": 5555.0,
+   "hi": 7300.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 3rd Mission|Prize B|Super Saiyan 4 Xeno Vegito": {
+  "ebay": {
+   "price": 123.99,
+   "n": 5,
+   "lo": 95.0,
+   "hi": 130.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6750.0,
+   "n": 6,
+   "lo": 5550.0,
+   "hi": 7777.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 3rd Mission|Prize C|Super Saiyan Blue Vegito": {
+  "ebay": {
+   "price": 69.98,
+   "n": 5,
+   "lo": 66.01,
+   "hi": 102.99,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 6999.0,
+   "n": 9,
+   "lo": 5900.0,
+   "hi": 8555.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 3rd Mission|Prize D|Super Saiyan Rose Crimson Masked Saiyan": {
+  "ebay": {
+   "price": 74.16,
+   "n": 5,
+   "lo": 40.45,
+   "hi": 89.9,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4700.0,
+   "n": 4,
+   "lo": 3800.0,
+   "hi": 6900.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 3rd Mission|Prize E|Super Saiyan 4 Xeno Goku": {
+  "ebay": {
+   "price": 137.78,
+   "n": 7,
+   "lo": 116.0,
+   "hi": 199.98,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 10000.0,
+   "n": 7,
+   "lo": 9000.0,
+   "hi": 13000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 3rd Mission|Prize F|Supreme Kai of Time": {
+  "ebay": {
+   "price": 48.61,
+   "n": 6,
+   "lo": 47.23,
+   "hi": 62.82,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2833.0,
+   "n": 4,
+   "lo": 2500.0,
+   "hi": 3500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 4th Mission|LOP|Super Saiyan 4 Xeno Gogeta": {
+  "ebay": {
+   "price": 98.34,
+   "n": 3,
+   "lo": 98.34,
+   "hi": 100.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6400.0,
+   "n": 6,
+   "lo": 5000.0,
+   "hi": 7300.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 4th Mission|Prize A|Super Saiyan 3 Rose Crimson Masked Saiyan": {
+  "ebay": {
+   "price": 100.0,
+   "n": 4,
+   "lo": 99.99,
+   "hi": 131.98,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 5550.0,
+   "n": 8,
+   "lo": 5000.0,
+   "hi": 5900.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 4th Mission|Prize B|Super Saiyan Warrior in Black": {
+  "ebay": {
+   "price": 79.56,
+   "n": 9,
+   "lo": 45.0,
+   "hi": 103.46,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3900.0,
+   "n": 11,
+   "lo": 3000.0,
+   "hi": 4200.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 4th Mission|Prize C|Super Saiyan 4 Xeno Goku": {
+  "ebay": {
+   "price": 88.0,
+   "n": 3,
+   "lo": 80.0,
+   "hi": 117.97,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 7099.5,
+   "n": 6,
+   "lo": 5999.0,
+   "hi": 7980.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 4th Mission|Prize D|Super Saiyan 4 Xeno Vegeta": {
+  "ebay": {
+   "price": 72.61,
+   "n": 3,
+   "lo": 59.99,
+   "hi": 100.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4149.5,
+   "n": 8,
+   "lo": 3500.0,
+   "hi": 4999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 4th Mission|Prize E|Super Saiyan 4 Xeno Gogeta": {
+  "ebay": {
+   "price": 65.25,
+   "n": 10,
+   "lo": 50.0,
+   "hi": 80.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 4800.0,
+   "n": 7,
+   "lo": 3600.0,
+   "hi": 5800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 5th Mission|LOP|Full Power Super Saiyan Rose Crimson Masked Saiyan": {
+  "ebay": {
+   "price": 90.0,
+   "n": 5,
+   "lo": 88.73,
+   "hi": 120.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6199.5,
+   "n": 12,
+   "lo": 3600.0,
+   "hi": 8500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 5th Mission|Prize A|Full Power Super Saiyan Rose Crimson Masked Saiyan": {
+  "ebay": {
+   "price": 94.99,
+   "n": 4,
+   "lo": 81.97,
+   "hi": 104.99,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 4500.0,
+   "n": 5,
+   "lo": 4000.0,
+   "hi": 7550.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 5th Mission|Prize B|Super Saiyan Blue Goku (Universe Tree Power)": {
+  "ebay": {
+   "price": 56.8,
+   "n": 7,
+   "lo": 34.77,
+   "hi": 69.7,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3500.0,
+   "n": 7,
+   "lo": 2900.0,
+   "hi": 4600.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 5th Mission|Prize C|Super Saiyan 3 Warrior in Black": {
+  "ebay": {
+   "price": 75.56,
+   "n": 7,
+   "lo": 57.43,
+   "hi": 107.88,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3550.0,
+   "n": 6,
+   "lo": 3000.0,
+   "hi": 4222.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes: 5th Mission|Prize D|Super Saiyan 3 Broly": {
+  "ebay": {
+   "price": 187.0,
+   "n": 20,
+   "lo": 152.98,
+   "hi": 259.8,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 15555.0,
+   "n": 9,
+   "lo": 13500.0,
+   "hi": 17999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes|LOP|Super Saiyan 4 Xeno Gogeta": {
+  "mercari": {
+   "price": 4900.0,
+   "n": 7,
+   "lo": 3999.0,
+   "hi": 5999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes|Prize A|Super Saiyan 4 Xeno Vegito": {
+  "ebay": {
+   "price": 76.49,
+   "n": 3,
+   "lo": 55.0,
+   "hi": 109.99,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 4900.0,
+   "n": 6,
+   "lo": 3999.0,
+   "hi": 5999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes|Prize B|UI Goku": {
+  "mercari": {
+   "price": 2888.0,
+   "n": 5,
+   "lo": 2200.0,
+   "hi": 3200.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes|Prize C|Super Saiyan Blue Vegito": {
+  "mercari": {
+   "price": 3580.0,
+   "n": 3,
+   "lo": 3200.0,
+   "hi": 3600.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes|Prize D|The Masked Saiyan": {
+  "ebay": {
+   "price": 45.0,
+   "n": 8,
+   "lo": 32.97,
+   "hi": 100.84,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3200.0,
+   "n": 3,
+   "lo": 2700.0,
+   "hi": 4222.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Super Dragon Ball Heroes|Prize E|Super Saiyan 4 Gogeta": {
+  "ebay": {
+   "price": 36.0,
+   "n": 3,
+   "lo": 32.97,
+   "hi": 59.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 4900.0,
+   "n": 5,
+   "lo": 3800.0,
+   "hi": 7999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The 20th Film|LOP|Super Saiyan Broly": {
+  "mercari": {
+   "price": 8900.0,
+   "n": 10,
+   "lo": 6800.0,
+   "hi": 11708.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The 20th Film|Prize A|Super Saiyan Broly": {
+  "ebay": {
+   "price": 136.99,
+   "n": 3,
+   "lo": 74.0,
+   "hi": 136.99,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 6555.0,
+   "n": 5,
+   "lo": 5000.0,
+   "hi": 7555.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The 20th Film|Prize B|Super Saiyan Blue Gogeta": {
+  "mercari": {
+   "price": 3000.0,
+   "n": 9,
+   "lo": 1400.0,
+   "hi": 3800.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The 20th Film|Prize C|Super Saiyan Gogeta": {
+  "ebay": {
+   "price": 53.93,
+   "n": 3,
+   "lo": 50.0,
+   "hi": 82.41,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 3300.0,
+   "n": 3,
+   "lo": 2999.0,
+   "hi": 4199.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The 20th Film|Prize D|Super Saiyan Blue Goku": {
+  "ebay": {
+   "price": 130.77,
+   "n": 3,
+   "lo": 109.99,
+   "hi": 131.72,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 10999.0,
+   "n": 13,
+   "lo": 8999.0,
+   "hi": 15500.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The 20th Film|Prize E|Super Saiyan Goku": {
+  "mercari": {
+   "price": 9750.0,
+   "n": 10,
+   "lo": 7555.0,
+   "hi": 15999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The Chronicle of Goku|LOP|Great Ape Goku (SOFVICS)": {
+  "ebay": {
+   "price": 136.99,
+   "n": 12,
+   "lo": 103.95,
+   "hi": 199.8,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6999.0,
+   "n": 35,
+   "lo": 5999.0,
+   "hi": 8999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Chronicle of Goku|Prize A|Kid Goku": {
+  "ebay": {
+   "price": 50.63,
+   "n": 20,
+   "lo": 26.5,
+   "hi": 98.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2500.0,
+   "n": 42,
+   "lo": 1300.0,
+   "hi": 2900.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Chronicle of Goku|Prize B|Bulma": {
+  "ebay": {
+   "price": 132.0,
+   "n": 3,
+   "lo": 132.0,
+   "hi": 137.94,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 6199.0,
+   "n": 36,
+   "lo": 5500.0,
+   "hi": 10800.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Chronicle of Goku|Prize C|Super Saiyan Goku": {
+  "ebay": {
+   "price": 95.0,
+   "n": 10,
+   "lo": 67.37,
+   "hi": 135.07,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 7900.0,
+   "n": 101,
+   "lo": 6700.0,
+   "hi": 12000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Chronicle of Goku|Prize D|Super Saiyan 2 Goku": {
+  "ebay": {
+   "price": 153.23,
+   "n": 10,
+   "lo": 68.16,
+   "hi": 295.9,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8400.0,
+   "n": 44,
+   "lo": 7000.0,
+   "hi": 9999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Chronicle of Goku|Prize E|Majin Vegeta": {
+  "ebay": {
+   "price": 64.74,
+   "n": 15,
+   "lo": 41.0,
+   "hi": 110.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3000.0,
+   "n": 13,
+   "lo": 2888.0,
+   "hi": 3333.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Chronicle of Goku|Prize F|Ultra Instinct Goku": {
+  "ebay": {
+   "price": 65.0,
+   "n": 16,
+   "lo": 38.87,
+   "hi": 74.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 2750.0,
+   "n": 19,
+   "lo": 2300.0,
+   "hi": 3500.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Ginyu Force!! Invasion|LOP|Ginyu (in Goku's body)": {
+  "ebay": {
+   "price": 87.85,
+   "n": 5,
+   "lo": 68.99,
+   "hi": 98.0,
+   "window": "3mo",
+   "low": false
+  },
+  "mercari": {
+   "price": 4555.0,
+   "n": 8,
+   "lo": 4400.0,
+   "hi": 4999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Ginyu Force!! Invasion|Prize A|Kaioken Goku": {
+  "ebay": {
+   "price": 49.71,
+   "n": 4,
+   "lo": 38.0,
+   "hi": 72.6,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3450.0,
+   "n": 20,
+   "lo": 2499.0,
+   "hi": 4980.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Ginyu Force!! Invasion|Prize B|Captain Ginyu": {
+  "ebay": {
+   "price": 55.03,
+   "n": 7,
+   "lo": 35.0,
+   "hi": 57.95,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 3499.0,
+   "n": 11,
+   "lo": 2400.0,
+   "hi": 3777.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Ginyu Force!! Invasion|Prize C|Recoome": {
+  "ebay": {
+   "price": 100.0,
+   "n": 7,
+   "lo": 89.99,
+   "hi": 133.99,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 11000.0,
+   "n": 14,
+   "lo": 8300.0,
+   "hi": 12000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The Ginyu Force!! Invasion|Prize D|Burter": {
+  "ebay": {
+   "price": 75.0,
+   "n": 6,
+   "lo": 40.0,
+   "hi": 130.37,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 9550.0,
+   "n": 10,
+   "lo": 7499.0,
+   "hi": 9999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The Ginyu Force!! Invasion|Prize E|Jeice": {
+  "ebay": {
+   "price": 92.0,
+   "n": 7,
+   "lo": 59.49,
+   "hi": 151.91,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8450.0,
+   "n": 6,
+   "lo": 7200.0,
+   "hi": 9000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Ginyu Force!! Invasion|Prize F|Guldo": {
+  "ebay": {
+   "price": 101.0,
+   "n": 6,
+   "lo": 89.99,
+   "hi": 190.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 8400.0,
+   "n": 9,
+   "lo": 7200.0,
+   "hi": 9999.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The Greatest Saiyan|LOP|Golden Great Ape (Oozaru)": {
+  "mercari": {
+   "price": 74800.0,
+   "n": 3,
+   "lo": 60000.0,
+   "hi": 81739.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "The Greatest Saiyan|Prize A|Super Saiyan 4 Gogeta": {
+  "ebay": {
+   "price": 200.0,
+   "n": 3,
+   "lo": 175.99,
+   "hi": 238.87,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 48934.0,
+   "n": 22,
+   "lo": 44000.0,
+   "hi": 64700.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Greatest Saiyan|Prize B|Super Saiyan 4 Goku": {
+  "ebay": {
+   "price": 200.0,
+   "n": 3,
+   "lo": 195.82,
+   "hi": 200.0,
+   "window": "ytd",
+   "low": false
+  },
+  "mercari": {
+   "price": 24400.0,
+   "n": 12,
+   "lo": 20999.0,
+   "hi": 31128.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "The Greatest Saiyan|Prize C|Super Saiyan 4 Vegeta": {
+  "ebay": {
+   "price": 284.98,
+   "n": 11,
+   "lo": 150.0,
+   "hi": 319.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 36999.0,
+   "n": 11,
+   "lo": 34999.0,
+   "hi": 38999.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ultimate Variation|LOP|Shenron": {
+  "ebay": {
+   "price": 552.72,
+   "n": 8,
+   "lo": 400.0,
+   "hi": 925.0,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 114666.5,
+   "n": 6,
+   "lo": 93100.0,
+   "hi": 125000.0,
+   "window": "3mo",
+   "low": false
+  }
+ },
+ "Ultimate Variation|Prize A|Super Saiyan Goku": {
+  "ebay": {
+   "price": 80.88,
+   "n": 5,
+   "lo": 41.0,
+   "hi": 83.5,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 4300.0,
+   "n": 7,
+   "lo": 3000.0,
+   "hi": 5250.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Ultimate Variation|Prize B|UI Goku": {
+  "ebay": {
+   "price": 47.66,
+   "n": 5,
+   "lo": 41.79,
+   "hi": 55.0,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 2900.0,
+   "n": 5,
+   "lo": 2200.0,
+   "hi": 3000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Ultimate Variation|Prize C|Super Saiyan Broly": {
+  "ebay": {
+   "price": 100.0,
+   "n": 13,
+   "lo": 51.0,
+   "hi": 160.98,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 6400.0,
+   "n": 11,
+   "lo": 3900.0,
+   "hi": 8000.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Ultimate Variation|Prize D|Super Saiyan Blue Gogeta": {
+  "ebay": {
+   "price": 74.39,
+   "n": 11,
+   "lo": 47.21,
+   "hi": 89.99,
+   "window": "y24",
+   "low": false
+  },
+  "mercari": {
+   "price": 6600.0,
+   "n": 9,
+   "lo": 4499.0,
+   "hi": 7777.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Ultimate Variation|Prize E|UI \"Sign\" Goku": {
+  "mercari": {
+   "price": 3222.0,
+   "n": 3,
+   "lo": 2800.0,
+   "hi": 4700.0,
+   "window": "ytd",
+   "low": false
+  }
+ },
+ "Ultimate Variation|Prize F|Super Saiyan Blue Vegeta": {
+  "ebay": {
+   "price": 71.68,
+   "n": 5,
+   "lo": 54.0,
+   "hi": 101.65,
+   "window": "y25",
+   "low": false
+  },
+  "mercari": {
+   "price": 3900.0,
+   "n": 3,
+   "lo": 3100.0,
+   "hi": 4500.0,
+   "window": "ytd",
+   "low": false
+  }
+ }
+}

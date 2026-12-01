@@ -2,7 +2,7 @@ name: Site check
 
 # Runs after every upload to main (and on demand from the Actions tab).
 # A failure means a picture, page or data file the site needs is missing
-# or damaged; GitHub emails the repo owner with the details.
+# or damaged, or a price no longer matches the price rules; GitHub emails the repo owner with the details.
 on:
   push:
     branches: [main]
@@ -18,3 +18,8 @@ jobs:
           python-version: '3.12'
       - name: Check pictures, pages and data files
         run: python scripts/check_site.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Price tests (site maths vs the price tools)
+        run: node scripts/test_prices.js
