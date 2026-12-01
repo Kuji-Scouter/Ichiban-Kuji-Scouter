@@ -4826,9 +4826,10 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   #controls .ctrl-year:not(.ctrl-sort){grid-area:2/1}
   #controls .ctrl-saga{grid-area:2/2}
   #controls .ctrl-set-type{grid-area:2/3}
-  #controls .range-group{grid-area:2/4/3/6}
-  /* Sort: end of row 2, the size of one Wishlist capsule, lined up under it */
-  #controls .ctrl-sort{grid-area:2/6;justify-self:start;width:calc(50% - 16px)}
+  /* Row 2 lines up with row 1: Sort under Anime (a normal capsule), the Price
+     pair under the LOP/Grail pair (same size), "More filters" under Wishlist/Collection. */
+  #controls .ctrl-sort{grid-area:2/4}
+  #controls .range-group{grid-area:2/5}
   #controls .prize-filter-buttons,#controls .view-tab-buttons{gap:32px}
   #controls .range-group .price-range{gap:32px}
   /* a little more room for the longest labels */
