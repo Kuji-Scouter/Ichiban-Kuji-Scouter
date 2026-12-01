@@ -4990,3 +4990,4 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   #cal-pop{flex-direction:column;gap:8px}
   #cal-pop .cal-t{white-space:normal}
 }
+#cal-chip .cc-ico{flex:none;color:#FFD700;margin-right:-2px}

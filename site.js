@@ -6348,7 +6348,7 @@ function renderReleaseCalendar(){
     });
   }
   chip.title = 'Next Ichiban Kuji releases in Japan';
-  chip.innerHTML = '<b>Next kuji</b><span class="cc-name">' + esc(short) + '</span><span class="cc-d">' + esc(next.date ? nl.big + ' ' + nl.top.split(' ')[0] : nl.line) + '</span>'
+  chip.innerHTML = '<svg class="cc-ico" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 2a1 1 0 0 1 1 1v1h8V3a1 1 0 1 1 2 0v1h1a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h1V3a1 1 0 0 1 1-1zm13 8H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9zM8 13h3v3H8v-3z"/></svg><b>Next kuji</b><span class="cc-name">' + esc(short) + '</span><span class="cc-d">' + esc(next.date ? nl.big + ' ' + nl.top.split(' ')[0] : nl.line) + '</span>'
     + (ncd ? '<small>' + esc(ncd) + '</small>' : '') + '<i aria-hidden="true">▾</i>';
   if(!pop){ pop = document.createElement('div'); pop.id = 'cal-pop'; pop.hidden = true; chip.after(pop); }
   pop.innerHTML = list.map(r => { const l = _relLabel(r), cd = _countdown(r);
