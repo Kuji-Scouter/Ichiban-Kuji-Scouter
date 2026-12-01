@@ -198,7 +198,7 @@ let grailOnly = false;
 let collapsedSets = new Set();
 // Drop any prior persisted value left over from a previous version.
 try{ localStorage.removeItem('kuji.collapsedSets.v1'); }catch(e){}
-// 2.1/2.9 View mode — 'all' | 'watchlist' | 'collection' | 'set' (set-detail)
+// 2.1/2.9 View mode — 'all' | 'watchlist' | 'collection' ('set' is no longer used: no set page)
 let viewMode = 'all';
 let activeSet = null;        // when viewMode==='set' this is the set name
 // 1.3 URL-state machinery — set to true while we're WRITING the URL so the
@@ -748,104 +748,29 @@ function writeUrlState(){
   }
 }
 
-// ── 2.2 Hash routing for set-detail pages ───────────────────────────
+// ── Set links (#/sets/<slug>) ─────────────────────────────────────────
+// There is no separate set page any more (removed 2026-11-30: it repeated the
+// rows and its "value per ticket" ignored real kuji odds). Set links, old ones
+// shared on Discord / YouTube included, open the main list filtered to that
+// set, unfolded, and scroll to its heading. The hash is swapped for ?s=…
 function applyHashRoute(){
   const m = /^#\/sets\/([a-z0-9-]+)/i.exec(location.hash || '');
-  if(m){
-    const slug = m[1].toLowerCase();
-    const setName = SET_BY_SLUG[slug];
-    if(setName){
-      activeSet = setName;
-      viewMode = 'set';
-      renderSetDetail(setName);
-      showSetDetailView(true);
-      return;
-    }
-  }
-  // No (or invalid) hash → return to whichever tab is active.
-  showSetDetailView(false);
-  if(viewMode === 'set'){
-    viewMode = 'all';
-    setActiveTab('all');
-  }
-  activeSet = null;
-}
-function showSetDetailView(show){
-  const view = document.getElementById('set-detail-view');
-  const figs = document.getElementById('figures-view');
-  const controls = document.getElementById('controls');
-  if(!view || !figs) return;
-  view.hidden = !show;
-  figs.hidden = show;
-  // Hide the filter strip and the result-info line (which now also
-  // contains the Reset button) when on set-detail — neither applies
-  // to a single-set view. Stats stay visible since they're global.
-  if(controls) controls.style.display = show ? 'none' : '';
-  const infoLine = document.getElementById('result-info-line');
-  if(infoLine) infoLine.style.display = show ? 'none' : '';
-  // Phones: the set page sits below the logo, top 3 and buttons, so jump
-  // straight to it instead of leaving the visitor mid-page.
-  if(show && window.innerWidth <= 700){
-    setTimeout(() => { try{ window.scrollTo({top: view.getBoundingClientRect().top + window.scrollY - 8, behavior: 'auto'}); }catch(e){} }, 120);
-  }
-}
-
-function renderSetDetail(setName){
-  const items = DATA.filter(d => d.set === setName);
-  if(items.length === 0){
-    document.getElementById('set-detail-heading').textContent = setName;
-    document.getElementById('set-detail-meta').textContent = '';
-    document.getElementById('set-detail-stats').innerHTML = '';
-    document.getElementById('set-detail-prizes').innerHTML = '<p style="padding:24px;color:var(--grey);text-align:center">No prize data available for this set.</p>';
-    return;
-  }
-  const first = items[0];
-  document.getElementById('set-detail-heading').textContent = setName;
-  const typeLabel = ({masterlise:'Masterlise','non-masterlise':'Non-Masterlise',smsp:'SMSP','40th':'40th Anniversary'})[first.type] || first.type;
-  document.getElementById('set-detail-meta').innerHTML =
-    `${esc(typeLabel)} · ${esc(first.dateStr)} · ${items.length} prize${items.length!==1?'s':''}`;
-
-  // EV-per-ticket math (audit item 2.3 hook): sum all known secondary-market
-  // values, divided by prize count, in the user's display currency.
-  // Uses Mercari → JPY → display, eBay → USD → display, prefers eBay when both.
-  let totalSecondary = 0, totalSamples = 0, totalMsrp = 0, msrpSamples = 0;
-  items.forEach(d => {
-    const valUsd = (d.ebay != null) ? d.ebay
-                 : (d.mercari != null) ? yenToUsd(d.mercari)
-                 : null;
-    if(valUsd != null){ totalSecondary += valUsd; totalSamples++; }
-    if(d.bbts != null){ totalMsrp += d.bbts; msrpSamples++; }
-  });
-  const avgSecondary = totalSamples ? totalSecondary / totalSamples : null;
-  const avgMsrp = msrpSamples ? totalMsrp / msrpSamples : null;
-  // EV per ticket = expected payout per pull, *if* you got a uniformly random
-  // prize out of this set's prize pool. This is a first-order approximation;
-  // real Kuji odds usually have weighted prize tiers — this is NOT a betting
-  // recommendation, just a reference number. Currency-converted on display.
-  const evPerTicketUsd = totalSamples ? (totalSecondary / items.length) : null;
-  const ratio = (evPerTicketUsd != null && avgMsrp != null && avgMsrp > 0)
-    ? (evPerTicketUsd / avgMsrp) : null;
-
-  const fmt = (usd) => usd == null ? '—' : formatCurrency(convertFromTo(usd, 'USD', displayCurrency), displayCurrency);
-  const stats = [
-    {label:'Prizes', value: items.length, sub:''},
-    {label:'Avg Secondary', value: fmt(avgSecondary), sub:`${totalSamples} sampled`},
-    {label:'Avg MSRP', value: fmt(avgMsrp), sub:`${msrpSamples} known`},
-    {label:'EV / Ticket', value: fmt(evPerTicketUsd), sub: ratio != null ? (ratio>=1?'≥':'<')+' break-even' : 'reference only',
-     extra: ratio != null && ratio>=1 ? 'ev-positive' : (ratio != null ? 'ev-negative' : '')},
-  ];
-  document.getElementById('set-detail-stats').innerHTML = stats.map(s =>
-    `<div class="set-stat ${s.extra||''}">
-       <div class="ss-label">${s.label}</div>
-       <div class="ss-value">${s.value}</div>
-       <div class="ss-sub">${s.sub}</div>
-     </div>`).join('');
-
-  // Prize list — re-uses the figure-card markup so we don't ship a third
-  // layout. Set-detail is mobile-friendly by default.
-  document.getElementById('set-detail-prizes').innerHTML = items.map(d => buildFigureCard(d, /*hideSet=*/true)).join('');
-  // Wire up newly-rendered card actions.
-  bindCardActions(document.getElementById('set-detail-prizes'));
+  if(!m) return false;
+  const setName = SET_BY_SLUG[m[1].toLowerCase()];
+  suppressUrlSync = true;
+  history.replaceState(null, '', location.pathname + location.search);
+  suppressUrlSync = false;
+  if(!setName) return false;
+  if(viewMode !== 'all'){ viewMode = 'all'; setActiveTab('all'); }
+  collapsedSets.delete(setName);
+  const sel = document.getElementById('filter-set');
+  if(sel){ sel.value = setName; sel.dispatchEvent(new Event('change', {bubbles: true})); }
+  setTimeout(() => {
+    const h = [...document.querySelectorAll('tr.set-header, .card-set-header')]
+      .find(el => el.dataset.setName === setName && el.offsetParent !== null);
+    if(h) window.scrollTo({top: h.getBoundingClientRect().top + window.scrollY - 70, behavior: 'smooth'});
+  }, 250);
+  return true;
 }
 
 // ── 2.1 / 2.9 Watchlist + Collection helpers ────────────────────────
@@ -2350,7 +2275,6 @@ function renderTable(){
         <span class="sh-meta">${esc(dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
         <span class="set-balls-slot">${setBallsHtml(sn)}</span>
         <span class="set-own-slot">${ownAllBtnHtml(sn)}</span>
-        <a class="sh-details" href="#/sets/${setSlug}" title="All prizes, value per ticket and a shareable link">Set details ›</a>
         <img class="sh-card" alt="" aria-hidden="true" decoding="async">
         <button type="button" class="set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
       </div></td></tr>`);
@@ -2424,7 +2348,7 @@ function renderMobileCards(filtered){
         <h3>${esc(sn)}</h3>
         <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}${isUnreleased(items[0]) ? ' <span class="sh-soon">Next time…</span>' : ''}</div>
         <div class="set-balls-slot">${setBallsHtml(sn)}</div>
-        <div class="set-own-slot">${ownAllBtnHtml(sn)}<a class="sh-details" href="#/sets/${setSlug}">Set details ›</a></div>
+        <div class="set-own-slot">${ownAllBtnHtml(sn)}</div>
         <img class="sh-card" alt="" aria-hidden="true" decoding="async">
         <button type="button" class="set-collapse-btn card-set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
       </div>
@@ -3113,7 +3037,7 @@ document.querySelectorAll('.view-tab').forEach(tab => {
     } else {
       nextMode = v;
     }
-    // Leaving set-detail mode (if any) when switching tabs.
+    // Drop any leftover #/sets/… link when switching tabs.
     if(location.hash){
       suppressUrlSync = true;
       history.replaceState(null, '', location.pathname + location.search);
@@ -3123,7 +3047,6 @@ document.querySelectorAll('.view-tab').forEach(tab => {
     playEyecatch(nextMode === 'watchlist' ? 'Wishlist' : nextMode === 'collection' ? 'Collection' : 'All figures', () => {
       viewMode = nextMode;
       setActiveTab(nextMode);
-      showSetDetailView(false);
       renderTable();
     });
   });
@@ -3146,29 +3069,10 @@ document.getElementById('currency-select').addEventListener('change', e => {
   renderTable();
   renderStats();
   renderTop10();
-  // If the set-detail view is open, refresh its EV math too.
-  if(viewMode === 'set' && activeSet) renderSetDetail(activeSet);
 });
 
-// ── 2.2 Set-detail back button + hash routing ─────────────────────────
-document.getElementById('set-detail-back').addEventListener('click', () => {
-  suppressUrlSync = true;
-  history.replaceState(null, '', location.pathname + location.search);
-  suppressUrlSync = false;
-  applyHashRoute();
-  renderTable();
-});
-window.addEventListener('hashchange', () => {
-  applyHashRoute();
-  // When entering set-detail we don't need to re-render the table; when
-  // leaving it we do, so re-render unconditionally — it's cheap.
-  renderTable();
-});
-window.addEventListener('popstate', () => {
-  // Re-read URL state then re-render.
-  applyHashRoute();
-  renderTable();
-});
+// ── Set links opened while the page is already showing ────────────────
+window.addEventListener('hashchange', () => { if(applyHashRoute()) renderTable(); });
 
 // ── About / credit modal ──────────────────────────────────────────────
 (function(){
@@ -5499,9 +5403,8 @@ function updateCollectorPanelsVisibility(){
   if(!wrap) return;
   const sc = document.getElementById('set-completion-section');
   const anyVisible = (sc && !sc.hidden);
-  // Hide the whole wrap on the set-detail page; otherwise show iff
-  // the set-completion child has content.
-  wrap.hidden = !anyVisible || (viewMode === 'set');
+  // Show the wrap iff the set-completion child has content.
+  wrap.hidden = !anyVisible;
 }
 
 // ── Event wiring (idempotent — runs once at boot) ──
@@ -5576,9 +5479,7 @@ document.addEventListener('click', e => {
   else scCollapsedRows.add(setName);
   if(typeof renderSetCompletion === 'function') renderSetCompletion();
 });
-// View-tab switch + hash change: collector panels should hide on the
-// set-detail page (the existing renderers and showSetDetailView don't
-// know about them).
+// View-tab switch + hash change: refresh whether the collector panels show.
 document.querySelectorAll('.view-tab').forEach(tab => {
   tab.addEventListener('click', () => setTimeout(updateCollectorPanelsVisibility, 0));
 });

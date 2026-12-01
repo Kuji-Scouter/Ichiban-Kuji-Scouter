@@ -2054,43 +2054,6 @@ button.footer-link{font-size:12px;font-weight:600;line-height:inherit}
    .is-comparing on the button when toggleCompare fires. */
 .lightbox-actions .lb-compare.is-comparing{background:rgba(127,230,255,.18);border-color:var(--accent-cyan);color:var(--accent-cyan)}
 
-/* ── 2.2 Set detail view ──────────────────────────────────────────────── */
-.set-detail-view{
-  max-width:var(--container-max);margin:0 auto;
-  padding:0 clamp(12px,1.2vw,28px) clamp(16px,2vw,32px);
-}
-.set-detail-back{
-  background:transparent;border:1px solid #2a2a3a;color:var(--grey);
-  font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;
-  padding:8px 14px;border-radius:6px;cursor:pointer;margin-bottom:14px;
-}
-.set-detail-back:hover{border-color:var(--orange);color:var(--orange)}
-.set-detail-header{
-  background:linear-gradient(180deg,#1f1f2c 0%,#16161f 100%);
-  border-left:6px solid var(--orange);border-radius:8px;
-  padding:18px 22px;margin-bottom:16px;
-}
-.set-detail-header h2{
-  font-family:'Bebas Neue', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;font-size:clamp(28px,3vw,42px);
-  color:var(--orange);letter-spacing:1.2px;line-height:1.1;
-}
-.set-detail-meta{font-size:13px;color:var(--grey);margin-top:6px}
-.set-detail-stats{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-  gap:10px;margin-bottom:18px;
-}
-.set-stat{
-  background:var(--surface);border:1px solid #2a2a3a;
-  border-top:2px solid var(--orange);border-radius:8px;
-  padding:14px 18px;text-align:center;
-}
-.set-stat .ss-label{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--grey);font-weight:700}
-.set-stat .ss-value{font-family:'Bebas Neue', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;font-size:28px;color:var(--gold);margin-top:4px;line-height:1.1}
-.set-stat .ss-sub{font-size:11px;color:var(--grey);margin-top:2px}
-.set-stat.ev-positive .ss-value{color:#4caf50}
-.set-stat.ev-negative .ss-value{color:#ff4444}
-.set-detail-prizes{display:flex;flex-direction:column;gap:8px}
-
 /* ── 1.2 Mobile card layout ───────────────────────────────────────────── */
 .card-list{display:none;flex-direction:column;gap:10px}
 .figure-card{
@@ -3508,9 +3471,6 @@ tr.set-header .sh-name,.card-set-header h3{text-shadow:0 2px 0 #000,0 0 12px rgb
 tr.set-header .sh-meta,.card-set-header .csh-meta{text-shadow:0 1px 2px #000}
 tr.set-header td,.card-set-header{cursor:pointer}
 tr.set-header:hover td{filter:brightness(1.12)}
-.sh-details{display:inline-block;margin-left:8px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.45);color:#d6d6e0;font:800 12px 'Nunito',system-ui,sans-serif;text-decoration:none;white-space:nowrap;vertical-align:middle;text-shadow:none}
-.sh-details:hover{border-color:var(--orange);color:#fff}
-.card-set-header .sh-details{margin-left:8px}
 /* LOP: no yellow row; a small gold LOP label in the Prize column is enough */
 tr.data-row.lop-row td{background:transparent}
 tr.data-row.lop-row:hover td{background:rgba(255,255,255,.03)}
@@ -4710,8 +4670,6 @@ body:has(#compare-bar:not([hidden])) #nimbus-top{bottom:80px}
   .pl-ladder{grid-template-columns:repeat(3,1fr);gap:8px}
   /* Figure pop-up: smaller picture so prices and the chart come sooner */
   #lightbox-img{max-height:30vh}
-  /* Set page: the four stat tiles two by two */
-  .set-detail-stats{grid-template-columns:1fr 1fr}
 }
 @media(max-width:360px){
   /* very small phones: let the sales caption wrap and tighten the buttons */
@@ -4815,16 +4773,30 @@ tr.set-header .sh-row > *{margin-left:0;margin-right:0;flex:0 0 auto}
 tr.set-header .sh-row .sh-name{flex:0 1 auto;min-width:0}
 .sh-row .set-badge,.sh-row .sh-meta,.sh-row .sh-soon{white-space:nowrap}
 .sh-row .set-own-slot{display:inline-flex}
-tr.set-header .sh-row .sh-details{margin-left:-4px}
 .sh-row .set-collapse-btn{float:none}
 .sh-card{display:block;width:auto;height:70px;border:2px solid rgba(255,255,255,.9);border-radius:6px;
   box-shadow:0 6px 18px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6);background:#12121a}
 tr.set-header .sh-row .sh-card{margin-left:auto}
 .sh-card:not([src]){display:none}
-tr.set-header .sh-card:not([src]) + .set-collapse-btn{margin-left:auto}
 @media(max-width:1180px){ .sh-card{height:58px} }
-@media(max-width:960px){ .sh-row .sh-card{display:none} tr.set-header .sh-row .set-collapse-btn{margin-left:auto} }
+@media(max-width:960px){ .sh-row .sh-card{display:none} }
 @media(max-width:700px){
   .card-set-header .sh-card{position:absolute;right:10px;bottom:10px;height:42px;border-width:1.5px;border-radius:5px}
   .card-set-header{min-height:105px}
 }
+
+/* The banner card sits flush with the right edge; the fold arrow is a plain
+   chevron (no box) laid over the card's top-right corner, on a soft dark dot
+   so it stays visible on bright banners. The whole heading still folds/opens. */
+tr.set-header td{position:relative;padding-right:13px}
+tr.set-header .sh-row .set-collapse-btn,
+.card-set-header .set-collapse-btn{
+  position:absolute;top:16px;right:17px;margin:0;float:none;
+  width:26px;height:26px;padding:0;border:1.5px solid rgba(255,255,255,.55);border-radius:50%;
+  background:rgba(10,10,15,.78);color:#fff;font-size:12px;line-height:23px;text-align:center;opacity:1;z-index:2;
+  box-shadow:0 2px 6px rgba(0,0,0,.5);
+}
+tr.set-header .sh-row .set-collapse-btn:hover,
+.card-set-header .set-collapse-btn:hover{opacity:1;color:var(--orange);background:rgba(0,0,0,.75)}
+.card-set-header .set-collapse-btn{top:8px;right:8px}
+@media(max-width:960px){ tr.set-header .sh-row .set-collapse-btn{top:50%;transform:translateY(-50%)} }

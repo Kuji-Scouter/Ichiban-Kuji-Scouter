@@ -1003,3 +1003,16 @@ small banners in `img/sets/` are unchanged.
   - Bug fixed: on phones, collected set balls showed dark brown/black. All balls
     shared one gradient id per ball number and the first copy sat in the
     hidden desktop table; each ball now gets its own id (`dragonBallSvg()`).
+- **No separate set page; banner card flush right** (2026-11-30, Cole's call):
+  - The "Set details ›" button and the in-page set view (`#set-detail-view`,
+    `renderSetDetail()`, its stat tiles) are gone. They repeated the rows, and
+    "value per ticket" treated every prize as equally likely (Last One Prize
+    included), which real kuji odds aren't.
+  - Set links (`#/sets/<slug>`, used by the per-set Google pages, figure cards,
+    the collection progress cards and links already shared) now open the main
+    list filtered to that set (`?s=<set>`), unfolded, scrolled to its heading
+    (`applyHashRoute()`).
+  - The banner card sits flush right (even 13px around it). The fold arrow is a
+    plain chevron on a small dark dot over the card's top-right corner (centred
+    at the right edge when the card is hidden on mid-size screens). Clicking
+    anywhere on a heading still folds/opens it.
