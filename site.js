@@ -6000,7 +6000,7 @@ window.addEventListener('unhandledrejection', ev => {
 // Manually-bumped on each deploy so visitors see when the static site
 // itself was last refreshed (distinct from the price-data refresh,
 // which comes from DATA's per-prize ebayUpdated / mercariUpdated).
-const SITE_BUILD_DATE = '2026-11-30';
+const SITE_BUILD_DATE = '2026-12-01';
 
 // Populate the footer "Site status" strip: Mercari JP + eBay refresh
 // pills with staleness-tiered dot color, plus the latest set name
