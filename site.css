@@ -4896,10 +4896,10 @@ tr.set-header .sh-row .set-collapse-btn:hover,
 .pl-share:hover{filter:brightness(1.08)}
 .pl-share:disabled{opacity:.7;cursor:wait}
 
-/* MFC link in the table: a small pill (2026-12-01, Cole picked this size and
-   spot), in its own column as before. */
+/* MFC link in the table: a small white/grey pill (2026-12-01, Cole picked this
+   size, spot and colour, so it no longer looks like the blue MSRP price). */
 #main-table td.col-mfc a,#main-table td.col-mfc a.mfc-direct{
   display:inline-block;padding:0 7px;border-radius:999px;line-height:18px;
   font:800 11px 'Nunito',system-ui,sans-serif;letter-spacing:.2px;text-decoration:none;
-  background:none;border:1px solid rgba(127,230,255,.4);color:#7fe6ff}
-#main-table td.col-mfc a:hover{background:#7fe6ff;color:#000;border-color:#7fe6ff}
+  background:none;border:1px solid rgba(255,255,255,.45);color:#e6e6ee}
+#main-table td.col-mfc a:hover{background:#e6e6ee;color:#000;border-color:#e6e6ee}
