@@ -753,3 +753,54 @@ The page used to be one ~590 KB `index.html`. It is now three files, with no vis
 **Rule when changing `site.css` or `site.js`:** bump the `?v=` on BOTH in `index.html` (e.g. `site.css?v=2026-11-30a` → `?v=2026-12-05a`) and in the `PRECACHE` list in `sw.js`. The service worker serves these files cache-first by their full address, so a new `?v=` is what makes returning visitors download the new version. When the list of cached files changes, also bump `VERSION` in `sw.js` (now `kuji-v5`) so old caches are cleared.
 
 **Automatic check:** `.github/workflows/site-check.yml` ("Site check") runs `scripts/check_site.py` after every push to `main`, and can be run by hand from the repo's **Actions** tab. It fails (and GitHub emails the repo owner) when a data file is no longer valid JSON, when a picture/font/script/page that the site points to is missing or spelled with different capital letters (GitHub Pages is case-sensitive, a Mac is not), or when a sitemap entry has no page. It warns, without failing, when a set has no page in `sets/` or a price entry matches no figure. Run it locally with `python3 scripts/check_site.py`.
+
+## Lighter pictures (2026-11-30)
+
+- Pictures the page shows small are served as resized WebP copies in
+  `img/opt/` (logo, the two watermarks, the five title-ball frames, the
+  Nimbus, the Wishlist / Collection / LOP icons). The originals stay in
+  `img/` untouched. App and tab icons are `favicons/site-icon-*.png`.
+- The gallery shelf and the saga banner use 420px-tall WebP copies in
+  `img/opt/thumb/<name>.webp` (via `_artThumb()` in `site.js`, falling back
+  to the original if a copy is missing). The full picture loads only in the
+  viewer. **When adding a gallery or saga picture, also add its thumb copy.**
+- Result: pictures on the first screen went from about 4.3 MB to 1.0 MB, and
+  for a visitor who scrolls the whole page from 5.8 MB to 2.0 MB.
+
+## Price tests (2026-11-30)
+
+`scripts/test_prices.js` runs on every push (Actions → "Site check"):
+
+1. Small hand-made examples pin down each price rule (windows, median,
+   new-only, 2024 floor, 3-sales-per-listing cap, low confidence).
+2. Every figure's eBay and Mercari price is recomputed with the site's own
+   code and compared with `tests/expected-prices.json`, which the separate
+   Python price tools write (`audit/expected_prices.py` in the private
+   tools repo). Two independent implementations must agree to the cent.
+
+After a price refresh, regenerate `tests/expected-prices.json` before pushing,
+or the check fails. On its first run the test caught one Mercari sale that
+the outlier rule should already have removed (VS Omnibus D Broly, ¥15,555).
+Prices are rounded the way the site does (halves round up).
+
+## Code cleanup (2026-11-30)
+
+Removed CSS for classes the site no longer produces (old Top-10 list, old
+set-progress tiles, the first sales chart, unused Shenron and podium
+variants), 2 duplicate rules, 4 empty media blocks and 15 unused animations,
+plus 3 unused JS functions (`priceTier`, `startEdit`, `LC_SURFACE`).
+`site.css` is 16 KB smaller. Old and new computed styles were compared on
+desktop and phone across 14 screens: no visible change.
+
+Still to tidy: some selectors are redefined up to 10 times because later
+passes overrode earlier ones (e.g. `#controls .view-tab`,
+`#controls .prize-filter-buttons button`, `.ctrl-*::after`). Fold these
+together one block at a time, with the same before/after style comparison.
+
+## Visitor counter (2026-11-30)
+
+Every page loads Cloudflare Web Analytics (`static.cloudflareinsights.com`,
+no cookies, no cross-site tracking); the privacy policy says so. Visits show
+in the owner's Cloudflare account under Observability → Analytics → Web
+analytics. The beacon only reports from the real address, not from a local
+test server. New set pages get it from `setpages/build.py`.
