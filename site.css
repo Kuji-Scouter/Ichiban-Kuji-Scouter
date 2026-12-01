@@ -3569,8 +3569,20 @@ table{min-width:920px}
 .flist .fl-pic img{width:64px;height:40px;object-fit:cover;border-radius:5px;flex:0 0 auto;border:1px solid #2a2a3a;background:#1a1a24}
 /* Compare: pictures stay a sensible size when only two figures share the width */
 .cm-col-thumb{max-width:240px;margin-left:auto;margin-right:auto}
-/* "Coming soon" tag on set headings for sets that are not out yet */
-.sh-soon{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid rgba(110,220,255,.55);color:#6edcff;font:800 10.5px 'Nunito',system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;vertical-align:middle}
+/* Set headings: the set's banner fills the row, faded dark behind the name */
+tr.set-header td.strip-on,.card-set-header.strip-on{
+  background-color:#12121a;
+  background-image:linear-gradient(90deg,rgba(18,18,26,1) 0%,rgba(18,18,26,1) 38%,rgba(18,18,26,.6) 52%,rgba(18,18,26,.08) 75%,rgba(18,18,26,.25) 100%),var(--strip);
+  background-size:100% 100%,62% auto;background-position:0 0,right var(--strip-y,35%);background-repeat:no-repeat;
+}
+tr.set-header td.strip-on{height:64px}
+tr.set-header.is-soon td.strip-on,.card-set-header.is-soon.strip-on{
+  background-image:linear-gradient(90deg,rgba(18,18,26,1) 0%,rgba(18,18,26,1) 38%,rgba(18,18,26,.7) 52%,rgba(18,18,26,.3) 75%,rgba(18,18,26,.45) 100%),var(--strip);
+}
+tr.set-header .sh-name,.card-set-header h3{text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.8)}
+tr.set-header .sh-meta,.card-set-header .csh-meta{text-shadow:0 1px 2px #000}
+/* "Next time…" tag (like the anime's episode previews) on sets not out yet */
+.sh-soon{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:3px;background:var(--gold);color:#111;font:900 10.5px 'Nunito',system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;vertical-align:middle;transform:skew(-10deg);text-shadow:none}
 /* Compare on phones: side by side instead of one figure under the other.
    Two columns fill the window; a third or fourth swipes in from the right. */
 @media(max-width:700px){

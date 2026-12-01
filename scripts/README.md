@@ -945,3 +945,18 @@ no price ever changes on hover. Skipped for visitors who ask for less motion.
 - **No "Last updated: …" line under each price** in the table: the date
   repeated in every cell, and the page header already says when prices were
   checked. (The per-figure dates stay in the data files.)
+
+## Set headings show the set's banner (2026-11-30)
+
+Each set heading (table and phone cards) shows the set's official banner
+across the right ~60% of the row, fading into a dark area behind the name;
+sets not out yet are slightly muted with a yellow "Next time…" tag (after the
+anime's episode previews). The banners are Bandai's 1280×720 versions from
+each set's 1kuji.com page (`top_banner`; Daima sets use their site's
+`ogp.png`), converted to 1200px WebP in `img/opt/set-strips/<slug>.webp`
+(~100 KB each) and loaded only when a heading comes near the screen
+(`loadSetStrips`). The two mail-order sets (Masterlise Outside,
+Genkidamatsuri) have none and use their own picture (`SET_NO_STRIP`).
+`SET_STRIP_FOCUS` can move the visible band of a banner up or down.
+**New set: download its top banner and add its set-strip.** The original
+small banners in `img/sets/` are unchanged.

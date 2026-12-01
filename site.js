@@ -2076,6 +2076,30 @@ function buildFigureCard(d, hideSet){
 }
 
 // ── Render Table ───────────────────────────────────────────────────────
+// ── Set headings show the set's own banner across the whole row ──
+// The banner is painted as the heading's background (behind a dark fade on
+// the left so the name stays readable), loaded only when the heading comes
+// near the screen. SET_STRIP_FOCUS moves the visible band up or down for a
+// banner whose best part isn't in the middle (0% = top, 100% = bottom).
+const SET_STRIP_FOCUS = {};
+const SET_NO_STRIP = new Set(['Masterlise Outside', 'Dragon Ball Genkidamatsuri']);
+function setStripAttr(sn){
+  const s = RAW_SETS.find(x => x.set === sn);
+  // Sharp 1200px banners from Bandai's set pages (img/opt/set-strips/<slug>.webp);
+  // the two mail-order sets have none, so they use their own banner / figure.
+  let img = (s && !SET_NO_STRIP.has(sn)) ? 'img/opt/set-strips/' + (SLUG_BY_SET[sn] || slugifySetName(sn)) + '.webp' : (s && s.setImg);
+  if(!img){ const d = DATA.find(x => x.set === sn && x.dbKujiImg); img = d ? d.dbKujiImg : ''; }
+  if(!img) return '';
+  return ' data-strip="' + esc(img) + '" style="--strip-y:' + (SET_STRIP_FOCUS[sn] != null ? SET_STRIP_FOCUS[sn] : 35) + '%"';
+}
+let _stripIO = null;
+function loadSetStrips(root){
+  const els = (root || document).querySelectorAll('[data-strip]:not(.strip-on)');
+  const show = el => { el.style.setProperty('--strip', 'url("' + el.dataset.strip + '")'); el.classList.add('strip-on'); };
+  if(!('IntersectionObserver' in window)){ els.forEach(show); return; }
+  if(!_stripIO) _stripIO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ show(e.target); _stripIO.unobserve(e.target); } }), {rootMargin: '600px 0px'});
+  els.forEach(el => _stripIO.observe(el));
+}
 function renderTable(){
   // Grouped under set headings, rows don't repeat the set: the column shows saga and series.
   const setTh = document.querySelector('#main-table thead th:nth-child(2)');
@@ -2343,10 +2367,10 @@ function renderTable(){
       const isCollapsed = collapsedSets.has(sn);
       const collapsedClass = isCollapsed ? ' collapsed' : '';
       const dataSetAttr = ` data-set-name="${esc(sn)}"`;
-      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}"${sagaAttrHtml}${dataSetAttr}><td colspan="10">
+      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${sagaAttrHtml}${dataSetAttr}><td colspan="10"${setStripAttr(sn)}>
         <a class="sh-name set-detail-link" href="#/sets/${setSlug}">${esc(sn)}</a>
         <span class="set-badge ${bd.cls}">${bd.label}</span>
-        ${isUnreleased(items[0]) ? '<span class="sh-soon">Coming soon</span>' : ''}
+        ${isUnreleased(items[0]) ? '<span class="sh-soon">Next time…</span>' : ''}
         <span class="sh-meta">${esc(dateStr)} &nbsp;·&nbsp; ${items.length} prize${items.length!==1?'s':''}</span>
         <span class="set-balls-slot">${setBallsHtml(sn)}</span>
         <span class="set-own-slot">${ownAllBtnHtml(sn)}</span>
@@ -2365,6 +2389,7 @@ function renderTable(){
   }
 
   tbody.innerHTML = rows.join('');
+  loadSetStrips(tbody);
 
   // ── 1.2 Mobile card list — same data, stacked card layout ─────────
   // Renders all rows from `filtered` (ignoring set-header grouping; the
@@ -2420,9 +2445,9 @@ function renderMobileCards(filtered){
       return html.replace(/^<article/, '<article data-set-name="' + esc(sn) + '"' + hiddenAttr);
     }).join('');
     return `
-      <div class="card-set-header ${headerCls}${collapsedClass}"${sagaAttrHtml} data-set-name="${esc(sn)}">
+      <div class="card-set-header ${headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${sagaAttrHtml} data-set-name="${esc(sn)}"${setStripAttr(sn)}>
         <h3><a href="#/sets/${setSlug}" style="color:inherit;text-decoration:none">${esc(sn)}</a></h3>
-        <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}</div>
+        <div class="csh-meta">${esc(items[0].dateStr)} · ${items.length} prize${items.length!==1?'s':''}${isUnreleased(items[0]) ? ' <span class="sh-soon">Next time…</span>' : ''}</div>
         <div class="set-balls-slot">${setBallsHtml(sn)}</div>
         <div class="set-own-slot">${ownAllBtnHtml(sn)}</div>
         <button type="button" class="set-collapse-btn card-set-collapse-btn" data-set-collapse="${esc(sn)}" aria-label="${isCollapsed?'Expand':'Collapse'} ${esc(sn)}" title="${isCollapsed?'Expand':'Collapse'} this set">${isCollapsed?'▸':'▾'}</button>
@@ -2431,6 +2456,7 @@ function renderMobileCards(filtered){
     `;
   }).join('');
   list.innerHTML = html;
+  loadSetStrips(list);
   bindCardActions(list);
 }
 
