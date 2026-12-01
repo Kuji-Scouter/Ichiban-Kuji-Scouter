@@ -2053,7 +2053,7 @@ function buildFigureCard(d, hideSet){
         <a href="${mercariUsaSearchUrl(d)}" target="_blank" rel="noopener">Mercari US ↗</a>
         <a href="${buyeeMercariUrl(d)}" target="_blank" rel="noopener">Buyee ↗</a>
         </span>
-        <button class="watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button" aria-pressed="${watchOn}"><img class="btn-icon" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
+        <button class="watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button" aria-pressed="${watchOn}"><img class="btn-icon" src="img/radar-icon-knob.svg" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
         <button class="own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button" aria-pressed="${ownOn}"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
         ${ownershipExtrasHtml(d.id)}
         <button class="compare-btn ${isComparing(d.id)?'is-comparing':''}" data-fig-id="${d.id}" type="button" aria-pressed="${isComparing(d.id)}">${isComparing(d.id)?'✓ Comparing':'⚖ Compare'}</button>
@@ -2131,7 +2131,7 @@ function renderTable(){
         <img src="${Math.random() < 0.5 ? 'img/empty-wishlist-shenron.jpg' : 'img/art-bulma-goku-drive.jpg'}" alt=""/>
         <div class="empty-state-text">
           <h2>Start your wishlist</h2>
-          <p>Tap the <img class="copy-icon" src="img/opt/radar-128.webp" alt="Wishlist"/> on any figure to track it here. Once you mark one, it'll show up so you can see what you're chasing at a glance.</p>
+          <p>Tap the <img class="copy-icon" src="img/radar-icon-knob.svg" alt="Wishlist"/> on any figure to track it here. Once you mark one, it'll show up so you can see what you're chasing at a glance.</p>
         </div>
       </div>`;
     } else if(viewMode === 'collection' && collection.size === 0){
@@ -2281,7 +2281,7 @@ function renderTable(){
     const cmpOn = isComparing(d.id);
     const actionsCell = `<td class="col-actions">
       <button class="fig-action-btn watch-btn ${watchOn?'is-watching':''}" data-fig-id="${d.id}" type="button"
-              aria-pressed="${watchOn}" title="${watchOn?'Remove from watchlist':'Add to watchlist'}"><img class="btn-icon" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"></button>
+              aria-pressed="${watchOn}" title="${watchOn?'Remove from watchlist':'Add to watchlist'}"><img class="btn-icon" src="img/radar-icon-knob.svg" alt="" onerror="this.style.display='none'"></button>
       <button class="fig-action-btn own-btn ${ownOn?'is-owned':''}" data-fig-id="${d.id}" type="button"
               aria-pressed="${ownOn}" title="${ownOn?'Remove from collection':'Mark as owned'}"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'"></button>
       ${ownershipExtrasHtml(d.id)}
@@ -2584,7 +2584,7 @@ function openLightbox(e){
     <a href="${mfcUrl(d)}" target="_blank" rel="noopener">MFC ↗</a>
     <a href="${ebaySearchUrl(d)}" target="_blank" rel="noopener">eBay Sold ↗</a>
     <a href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener">Mercari JP ↗</a>
-    <button type="button" class="lb-watch ${watchOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/opt/radar-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
+    <button type="button" class="lb-watch ${watchOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/radar-icon-knob.svg" alt="" onerror="this.style.display='none'"><span class="btn-label">${watchOn?'Watching':'Watch'}</span></button>
     <button type="button" class="lb-own ${ownOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
     ${ownershipExtrasHtml(id)}
     <button type="button" class="lb-compare compare-btn ${cmpOn?'is-comparing':''}" data-fig-id="${id}" aria-pressed="${cmpOn}">${cmpOn?'✓ Comparing':'⚖ Compare'}</button>

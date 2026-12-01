@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Dragon Radar with its top button, drawn for small sizes (2026-12-01):
+       used on the Wishlist capsule, Watch buttons and help text. -->
+  <defs>
+    <radialGradient id="scr" cx="40%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#4fe07f"/><stop offset=".6" stop-color="#22a24a"/><stop offset="1" stop-color="#127432"/>
+    </radialGradient>
+    <radialGradient id="ball" cx="38%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#fffbe0"/><stop offset=".5" stop-color="#ffe24a"/><stop offset="1" stop-color="#f29a00"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="32" cy="36" r="23"/></clipPath>
+  </defs>
+  <rect x="25" y="1.5" width="14" height="8" rx="2.5" fill="#eef0ec" stroke="#6f756e" stroke-width="1.5"/>
+  <circle cx="32" cy="36" r="27" fill="#d9ddd6" stroke="#6f756e" stroke-width="2"/>
+  <circle cx="32" cy="36" r="23" fill="url(#scr)" stroke="#0c4a20" stroke-width="1.5"/>
+  <g clip-path="url(#c)" stroke="#0b5a26" stroke-width="1.4" opacity=".75">
+    <path d="M20.5 8v60M32 8v60M43.5 8v60M4 24.5h56M4 36h56M4 47.5h56"/>
+  </g>
+  <path clip-path="url(#c)" d="M8 52 L44 16 L50 22 L14 58 Z" fill="#fff" opacity=".13"/>
+  <circle cx="20" cy="25" r="4.8" fill="url(#ball)" stroke="#9a5a00" stroke-width=".9"/>
+  <circle cx="45" cy="47" r="4.8" fill="url(#ball)" stroke="#9a5a00" stroke-width=".9"/>
+  <path d="M32 28 L39 41.5 L25 41.5 Z" fill="#ff2626" stroke="#6e0000" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>
