@@ -757,7 +757,35 @@ function writeUrlState(){
 // rows and its "value per ticket" ignored real kuji odds). Set links, old ones
 // shared on Discord / YouTube included, open the main list filtered to that
 // set, unfolded, and scroll to its heading. The hash is swapped for ?s=…
+// ── Figure links (2026-12-01) ─────────────────────────────────────────
+// Every figure has a stable address: #/f/<set slug>/<prize slug>, plus the
+// character when two prizes in a set share a prize name.
+const _slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+let _figSlugs = null;
+function _buildFigSlugs(){
+  _figSlugs = {byId: {}, bySlug: {}};
+  const seen = {};
+  DATA.forEach(d => { const k = d.set + '|' + d.prize; seen[k] = (seen[k] || 0) + 1; });
+  DATA.forEach(d => {
+    const base = (SLUG_BY_SET[d.set] || slugifySetName(d.set)) + '/' + _slug(d.prize);
+    const sl = seen[d.set + '|' + d.prize] > 1 ? base + '-' + _slug(d.character) : base;
+    _figSlugs.byId[d.id] = sl; _figSlugs.bySlug[sl] = d;
+  });
+}
+function figureSlug(d){ if(!_figSlugs) _buildFigSlugs(); return _figSlugs.byId[d.id]; }
+function figureBySlug(sl){ if(!_figSlugs) _buildFigSlugs(); return _figSlugs.bySlug[sl] || null; }
+function figureLink(d){ return location.origin + location.pathname + '#/f/' + figureSlug(d); }
 function applyHashRoute(){
+  // Figure links (#/f/<set>/<prize>, 2026-12-01): open that figure's pop-up.
+  const fm = /^#\/f\/([a-z0-9-]+\/[a-z0-9-]+)/i.exec(location.hash || '');
+  if(fm){
+    const d = figureBySlug(fm[1].toLowerCase());
+    if(d) setTimeout(() => openFigure(d.id), 300);
+    return false;
+  }
+  // Move-collection links (#/move/<data>): offer to add them on this device.
+  const mv = /^#\/move\/([A-Za-z0-9_-]+)/.exec(location.hash || '');
+  if(mv){ setTimeout(() => offerMovedCollection(mv[1]), 600); return false; }
   const m = /^#\/sets\/([a-z0-9-]+)/i.exec(location.hash || '');
   if(!m) return false;
   const setName = SET_BY_SLUG[m[1].toLowerCase()];
@@ -2616,7 +2644,16 @@ function openLightbox(e){
     <button type="button" class="lb-own ${ownOn?'is-on':''}" data-fig-id="${id}"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'"><span class="btn-label">${ownOn?'Owned':'Own'}</span></button>
     ${ownershipExtrasHtml(id)}
     <button type="button" class="lb-compare compare-btn ${cmpOn?'is-comparing':''}" data-fig-id="${id}" aria-pressed="${cmpOn}">${cmpOn?'✓ Comparing':'⚖ Compare'}</button>
+    <button type="button" class="lb-link" title="Copy a link that opens this figure">🔗 Share link</button>
   `;
+  actions.querySelector('.lb-link').addEventListener('click', async ev => {
+    const b = ev.currentTarget, url = figureLink(d);
+    const touch = window.matchMedia('(pointer:coarse)').matches;
+    if(touch && navigator.share){ try{ await navigator.share({title: d.character + ' · ' + d.set, url}); }catch(e){} return; }
+    try{ await navigator.clipboard.writeText(url); b.textContent = '✓ Link copied'; }
+    catch(e){ prompt('Copy this link:', url); }
+    setTimeout(() => { b.textContent = '🔗 Share link'; }, 1800);
+  });
   actions.querySelectorAll('.lb-watch').forEach(btn => btn.addEventListener('click', () => {
     toggleWatch(id);
     const on = isWatching(id);
@@ -2658,6 +2695,8 @@ function openLightbox(e){
   lb.classList.add('open');
   lb.setAttribute('aria-hidden','false');
   lockLightbox();
+  // the address bar now points at this figure, so it can be copied as-is
+  try{ history.replaceState(null, '', location.pathname + location.search + '#/f/' + figureSlug(d)); }catch(e){}
   // Move focus inside the dialog (close button is a stable focus target).
   setTimeout(() => document.getElementById('lightbox-close')?.focus(), 0);
 }
@@ -2671,6 +2710,7 @@ function closeLightbox(){
   const chartEl = document.getElementById('lightbox-chart');
   if(chartEl){ chartEl.innerHTML = ''; chartEl.hidden = true; }
   _lightboxFigureId = null;
+  if(/^#\/f\//.test(location.hash)){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){} }
   if(_lastFocusBeforeLightbox && _lastFocusBeforeLightbox.focus){
     try{ _lastFocusBeforeLightbox.focus(); }catch(e){}
   }
@@ -4006,7 +4046,8 @@ window.addEventListener('resize', () => {
       +   '<div class="pl-bar" role="img" aria-label="Progress to the next rank: ' + Math.round(pct) + '%"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
       +   '<div class="pl-next">' + nextLine + '</div>'
       +   '<div class="pl-how">Power level = the value of the figures you own, in US dollars: the shop price while a shop still sells it, the resale price once it is sold out.</div>'
-      +   '<button type="button" class="pl-share" data-share-card="1">Share my Scouter card</button></div>'
+      +   '<div class="pl-btns"><button type="button" class="pl-share" data-share-card="1">Share my Scouter card</button>'
+      +   '<button type="button" class="pl-share pl-move" data-move-collection>⇄ Move to phone</button></div></div>'
       + '<div class="ams-title">Ranks</div>'
       + '<ol class="pl-ladder">' + POWER_RANKS.map((r, i) => {
           const got = i <= ri, short = r.name.replace(/ \(.*\)$/, '');
@@ -5938,7 +5979,8 @@ fetch('data/ebay-prices.json', {cache: 'no-cache'})
     }
     renderRefreshBadge();
   })
-  .catch(() => { renderRefreshBadge(); /* graceful: keep in-HTML data */ });
+  .catch(() => { renderRefreshBadge(); /* graceful: keep in-HTML data */ })
+  .finally(() => _priceFeedDone());
 
 // Shop prices (data/retail-prices.json): {key: {usd, store, url, inStock, checked}}.
 // Only used for what a figure counts for in a collection; see ownValueUsd().
@@ -5956,7 +5998,8 @@ fetch('data/retail-prices.json?d=' + new Date().toISOString().slice(0, 10))
       if(typeof updateScouterBtnPower === 'function') updateScouterBtnPower();
     }
   })
-  .catch(() => {});
+  .catch(() => {})
+  .finally(() => _priceFeedDone());
 
 // Mercari Japan: same method as eBay above. data/mercari-prices.json holds
 // only brand-new ("新品、未使用") sold listings, one row per sale
@@ -5988,7 +6031,8 @@ fetch('data/mercari-prices.json', {cache: 'no-cache'})
     }
     renderRefreshBadge();
   })
-  .catch(() => { /* graceful: keep the older Mercari numbers */ });
+  .catch(() => { /* graceful: keep the older Mercari numbers */ })
+  .finally(() => _priceFeedDone());
 
 // Cheap insurance: surface any unhandled promise rejections in the
 // console instead of letting them disappear. Useful during the maintainer's
@@ -6074,3 +6118,168 @@ renderRefreshBadge();
   io.observe(spine);
 })();
 
+
+// ── Since your last visit (2026-12-01) ────────────────────────────────
+// Once all three price files have loaded, compare the wishlist and
+// collection with what this browser saw last time. Only after a new price
+// refresh, and only when something moved, a pop-up says what changed.
+let _priceFeedsLeft = 3;
+function _priceFeedDone(){ if(--_priceFeedsLeft === 0) setTimeout(_sinceLastVisit, 1200); }
+function _sinceLastVisit(){
+  const KEY = 'kuji.lastSeen.v1';
+  let checked = '';
+  DATA.forEach(d => [d.ebayUpdated, d.mercariUpdated].forEach(v => { if(typeof v === 'string' && v > checked) checked = v; }));
+  checked = checked.slice(0, 10);
+  const price = d => { const v = ownValueUsd(d); return v && v.usd ? Math.round(v.usd) : null; };
+  const now = {checked, w: {}, c: {}};
+  DATA.forEach(d => {
+    if(watchlist.has(d.key)){ const p = price(d); if(p) now.w[d.key] = p; }
+    if(collection.has(d.key)){ const p = price(d); if(p) now.c[d.key] = p * (getOwnedCount(d.key) || 1); }
+  });
+  let prev = null;
+  try{ prev = JSON.parse(localStorage.getItem(KEY) || 'null'); }catch(e){}
+  try{ localStorage.setItem(KEY, JSON.stringify(now)); }catch(e){}
+  if(!prev || !prev.checked || !checked || prev.checked >= checked) return;
+  let cheaper = 0, pricier = 0, cDelta = 0;
+  Object.entries(prev.w || {}).forEach(([k, p]) => { const n = now.w[k]; if(!n) return; if(n < p * .97) cheaper++; else if(n > p * 1.03) pricier++; });
+  Object.entries(prev.c || {}).forEach(([k, p]) => { const n = now.c[k]; if(n) cDelta += n - p; });
+  cDelta = Math.round(cDelta);
+  const parts = [];
+  if(cheaper) parts.push('<b>' + cheaper + '</b> wishlist figure' + (cheaper > 1 ? 's' : '') + ' got cheaper');
+  if(pricier) parts.push('<b>' + pricier + '</b> went up');
+  if(Math.abs(cDelta) >= 1) parts.push('your collection is ' + (cDelta > 0 ? 'up' : 'down') + ' <b>' + _usd0(Math.abs(cDelta)) + '</b>');
+  if(!parts.length || !window.showAchievement) return;
+  const day = new Date(checked + 'T00:00:00').toLocaleDateString('en-GB', {day: 'numeric', month: 'short'});
+  window.showAchievement({
+    label: 'Since your last visit',
+    title: 'Prices refreshed',
+    what: parts.join(' · ') + '.',
+    next: 'New prices checked ' + day + '. Open Wishlist or Collection to see them.',
+    art: 'img/scouter-bg-reticle.jpg',   // the scouter taking a new reading
+  });
+}
+
+// ── Move my collection to another device (2026-12-01) ─────────────────
+// No accounts: the wishlist and collection are packed into a link (each
+// figure as a 3-byte fingerprint of its key), shown as a QR code to scan
+// with a phone. Opening the link offers to add them in that browser.
+function _fp(key){ let h = 0x811c9dc5; for(let i = 0; i < key.length; i++){ h ^= key.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 8) & 0xffffff; }
+function _b64u(bytes){ let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function _unb64u(t){ const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(s, c => c.charCodeAt(0)); }
+function packCollection(){
+  const out = [1], vint = n => { while(n > 127){ out.push((n & 127) | 128); n >>>= 7; } out.push(n); };
+  const fp3 = k => { const h = _fp(k); out.push(h >>> 16, (h >>> 8) & 255, h & 255); };
+  const owned = DATA.filter(d => collection.has(d.key)), watched = DATA.filter(d => watchlist.has(d.key));
+  vint(owned.length); owned.forEach(d => fp3(d.key));
+  const multi = owned.map((d, i) => [i, getOwnedCount(d.key) || 1]).filter(x => x[1] > 1);
+  vint(multi.length); multi.forEach(([i, n]) => { vint(i); out.push(Math.min(255, n)); });
+  vint(watched.length); watched.forEach(d => fp3(d.key));
+  return {code: _b64u(out), owned: owned.length, watched: watched.length};
+}
+function unpackCollection(code){
+  const b = _unb64u(code); let p = 0;
+  const vint = () => { let n = 0, sh = 0, x; do{ x = b[p++]; n |= (x & 127) << sh; sh += 7; } while(x & 128); return n; };
+  const fp3 = () => (b[p++] << 16) | (b[p++] << 8) | b[p++];
+  if(b[p++] !== 1) throw new Error('version');
+  const byFp = {}; DATA.forEach(d => { byFp[_fp(d.key)] = d.key; });
+  const owned = []; for(let n = vint(), i = 0; i < n; i++) owned.push(byFp[fp3()] || null);
+  const counts = {}; for(let n = vint(), i = 0; i < n; i++){ const ix = vint(); counts[ix] = b[p++]; }
+  const watched = []; for(let n = vint(), i = 0; i < n; i++) watched.push(byFp[fp3()] || null);
+  return {owned: owned.map((k, i) => k && [k, counts[i] || 1]).filter(Boolean), watched: watched.filter(Boolean)};
+}
+function _kModal(html){
+  const ov = document.createElement('div'); ov.className = 'k-modal'; ov.innerHTML = '<div class="k-modal-box" role="dialog" aria-modal="true">' + html + '</div>';
+  ov.addEventListener('click', e => { if(e.target === ov || e.target.closest('[data-k-close]')) ov.remove(); });
+  document.addEventListener('keydown', function esc(e){ if(e.key === 'Escape'){ ov.remove(); document.removeEventListener('keydown', esc); } });
+  document.body.appendChild(ov); return ov;
+}
+function openMoveCollection(){
+  const pk = packCollection();
+  if(!pk.owned && !pk.watched){ _kModal('<h3>Move to another device</h3><p>Your collection and wishlist are empty on this device, so there is nothing to move yet.</p><div class="k-modal-btns"><button type="button" data-k-close>OK</button></div>'); return; }
+  const url = location.origin + location.pathname + '#/move/' + pk.code;
+  let qr = ''; try{ qr = qrSvg(url); }catch(e){ qr = ''; }
+  const ov = _kModal('<h3>Move to another device</h3>'
+    + '<p>' + pk.owned + ' figure' + (pk.owned === 1 ? '' : 's') + ' in your collection and ' + pk.watched + ' on your wishlist.</p>'
+    + (qr ? '<div class="k-qr">' + qr + '</div><p class="k-small">Point your phone\'s camera at the code. The site opens and asks to add them; nothing is removed from either device.</p>'
+          : '<p class="k-small">Your collection is too big for a code, so send yourself this link instead.</p>')
+    + '<div class="k-modal-btns"><button type="button" class="k-copy">🔗 Copy link</button><button type="button" data-k-close>Done</button></div>');
+  ov.querySelector('.k-copy').addEventListener('click', async ev => {
+    const btn = ev.currentTarget;
+    if(window.matchMedia('(pointer:coarse)').matches && navigator.share){ try{ await navigator.share({title: 'My Ichiban Kuji collection', url}); }catch(e){} return; }
+    try{ await navigator.clipboard.writeText(url); btn.textContent = '✓ Link copied'; }catch(e){ prompt('Copy this link:', url); }
+  });
+}
+function offerMovedCollection(code){
+  try{ history.replaceState(null, '', location.pathname + location.search); }catch(e){}
+  let data; try{ data = unpackCollection(code); }catch(e){ return; }
+  const newOwned = data.owned.filter(([k, n]) => !collection.has(k) || (getOwnedCount(k) || 1) < n);
+  const newWatch = data.watched.filter(k => !watchlist.has(k));
+  if(!newOwned.length && !newWatch.length){ _kModal('<h3>Already here</h3><p>Everything in that link is already on this device.</p><div class="k-modal-btns"><button type="button" data-k-close>OK</button></div>'); return; }
+  const ov = _kModal('<h3>Add a moved collection?</h3><p>This link adds <b>' + newOwned.length + '</b> figure' + (newOwned.length === 1 ? '' : 's') + ' to your collection and <b>' + newWatch.length + '</b> to your wishlist on this device. Nothing already here is removed.</p>'
+    + '<div class="k-modal-btns"><button type="button" class="k-yes">Add them</button><button type="button" data-k-close>Cancel</button></div>');
+  ov.querySelector('.k-yes').addEventListener('click', () => {
+    newOwned.forEach(([k, n]) => { collection.add(k); if(n > 1) collectionCounts.set(k, Math.max(n, collectionCounts.get(k) || 1)); });
+    newWatch.forEach(k => watchlist.add(k));
+    saveFigureSet(COLLECTION_KEY, collection); saveCollectionCounts(); saveFigureSet(WATCHLIST_KEY, watchlist);
+    ov.remove();
+    updateViewCounts(); renderTable(); if(typeof renderSetCompletion === 'function') renderSetCompletion(); updateCollectorPanelsVisibility();
+    window.showAchievement && window.showAchievement({label: 'Collection moved', title: 'Added to this device',
+      what: '<b>' + newOwned.length + '</b> to your collection, <b>' + newWatch.length + '</b> to your wishlist.', art: 'img/empty-collection-capsules.jpg'});
+  });
+}
+
+// ── QR code (byte mode, error level L, versions 1–20) ─────────────────
+// Small self-contained encoder for the move-collection link.
+function qrSvg(text){
+  const L = {1:[7,[[1,19]]],2:[10,[[1,34]]],3:[15,[[1,55]]],4:[20,[[1,80]]],5:[26,[[1,108]]],6:[18,[[2,68]]],7:[20,[[2,78]]],8:[24,[[2,97]]],9:[30,[[2,116]]],10:[18,[[2,68],[2,69]]],11:[20,[[4,81]]],12:[24,[[2,92],[2,93]]],13:[26,[[4,107]]],14:[30,[[3,115],[1,116]]],15:[22,[[5,87],[1,88]]],16:[24,[[5,98],[1,99]]],17:[28,[[1,107],[5,108]]],18:[30,[[5,120],[1,121]]],19:[28,[[3,113],[4,114]]],20:[28,[[3,107],[5,108]]]};
+  const AL = {2:[6,18],3:[6,22],4:[6,26],5:[6,30],6:[6,34],7:[6,22,38],8:[6,24,42],9:[6,26,46],10:[6,28,50],11:[6,30,54],12:[6,32,58],13:[6,34,62],14:[6,26,46,66],15:[6,26,48,70],16:[6,26,50,74],17:[6,30,54,78],18:[6,30,56,82],19:[6,30,58,86],20:[6,34,62,90]};
+  const bytes = Array.from(new TextEncoder().encode(text));
+  let ver = 0;
+  for(let v = 1; v <= 20; v++){ const cap = L[v][1].reduce((a, [n, c]) => a + n * c, 0) * 8; if(4 + (v < 10 ? 8 : 16) + bytes.length * 8 <= cap){ ver = v; break; } }
+  if(!ver) throw new Error('too long');
+  const [ecLen, groups] = L[ver], dataCw = groups.reduce((a, [n, c]) => a + n * c, 0), size = 17 + 4 * ver;
+  const bits = [], put = (v, n) => { for(let i = n - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+  put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+  put(0, Math.min(4, dataCw * 8 - bits.length)); while(bits.length % 8) bits.push(0);
+  const data = []; for(let i = 0; i < bits.length; i += 8) data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+  for(let pad = 0xEC; data.length < dataCw; pad ^= 0xEC ^ 0x11) data.push(pad);
+  const mul = (x, y) => { let z = 0; for(let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const div = []; for(let i = 0; i < ecLen - 1; i++) div.push(0); div.push(1);
+  for(let i = 0, root = 1; i < ecLen; i++){ for(let j = 0; j < div.length; j++){ div[j] = mul(div[j], root); if(j + 1 < div.length) div[j] ^= div[j + 1]; } root = mul(root, 2); }
+  const rem = blk => { const r = div.map(() => 0); blk.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= mul(c, f); }); }); return r; };
+  const blocks = []; let off = 0;
+  groups.forEach(([n, c]) => { for(let i = 0; i < n; i++){ const d = data.slice(off, off + c); off += c; blocks.push({d, e: rem(d)}); } });
+  const final = [], maxD = Math.max(...blocks.map(b => b.d.length));
+  for(let i = 0; i < maxD; i++) blocks.forEach(b => { if(i < b.d.length) final.push(b.d[i]); });
+  for(let i = 0; i < ecLen; i++) blocks.forEach(b => final.push(b.e[i]));
+  const M = [...Array(size)].map(() => Array(size).fill(false)), F = [...Array(size)].map(() => Array(size).fill(false));
+  const set = (x, y, d) => { M[y][x] = d; F[y][x] = true; };
+  for(let i = 0; i < size; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  [[3, 3], [size - 4, 3], [3, size - 4]].forEach(([cx, cy]) => { for(let dy = -4; dy <= 4; dy++) for(let dx = -4; dx <= 4; dx++){ const x = cx + dx, y = cy + dy; if(x >= 0 && x < size && y >= 0 && y < size){ const dist = Math.max(Math.abs(dx), Math.abs(dy)); set(x, y, dist !== 2 && dist !== 4); } } });
+  const al = AL[ver] || [], last = al.length - 1;
+  al.forEach((ax, i) => al.forEach((ay, j) => { if((i === 0 && j === 0) || (i === 0 && j === last) || (i === last && j === 0)) return; for(let dy = -2; dy <= 2; dy++) for(let dx = -2; dx <= 2; dx++) set(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  const fmt = mask => { const d = (1 << 3) | mask; let r = d; for(let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537); const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+    for(let i = 0; i <= 5; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8)); for(let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for(let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i)); for(let i = 8; i < 15; i++) set(8, size - 15 + i, g(i)); set(8, size - 8, true); };
+  fmt(0);
+  if(ver >= 7){ let r = ver; for(let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25); const b = (ver << 12) | r;
+    for(let i = 0; i < 18; i++){ const c = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, bb = Math.floor(i / 3); set(a, bb, c); set(bb, a, c); } }
+  let k = 0;
+  for(let right = size - 1; right >= 1; right -= 2){ if(right === 6) right = 5;
+    for(let vert = 0; vert < size; vert++) for(let j = 0; j < 2; j++){ const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+      if(!F[y][x] && k < final.length * 8){ M[y][x] = ((final[k >>> 3] >>> (7 - (k & 7))) & 1) === 1; k++; } } }
+  const MASKS = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => x * y % 2 + x * y % 3 === 0, (x, y) => (x * y % 2 + x * y % 3) % 2 === 0, (x, y) => ((x + y) % 2 + x * y % 3) % 2 === 0];
+  const applyMask = m => { for(let y = 0; y < size; y++) for(let x = 0; x < size; x++) if(!F[y][x] && MASKS[m](x, y)) M[y][x] = !M[y][x]; };
+  const penalty = () => { let p = 0, dark = 0;
+    for(let pass = 0; pass < 2; pass++) for(let a = 0; a < size; a++){ let run = 1; for(let b = 1; b <= size; b++){ const cur = b < size && (pass ? M[b][a] : M[a][b]) === (pass ? M[b - 1][a] : M[a][b - 1]); if(cur) run++; else { if(run >= 5) p += run - 2; run = 1; } } }
+    for(let y = 0; y < size - 1; y++) for(let x = 0; x < size - 1; x++){ const c = M[y][x]; if(c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+    const pat = [1,0,1,1,1,0,1,0,0,0,0], tap = pat.slice().reverse();
+    for(let y = 0; y < size; y++) for(let x = 0; x <= size - 11; x++) [pat, tap].forEach(q => { if(q.every((v, i) => M[y][x + i] === !!v)) p += 40; if(q.every((v, i) => M[x + i][y] === !!v)) p += 40; });
+    M.forEach(r => r.forEach(c => { if(c) dark++; })); p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10; return p; };
+  let best = 0, bestP = Infinity;
+  for(let m = 0; m < 8; m++){ applyMask(m); fmt(m); const pn = penalty(); if(pn < bestP){ bestP = pn; best = m; } applyMask(m); }
+  applyMask(best); fmt(best);
+  let path = ''; for(let y = 0; y < size; y++) for(let x = 0; x < size; x++) if(M[y][x]) path += 'M' + (x + 4) + ' ' + (y + 4) + 'h1v1h-1z';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + (size + 8) + ' ' + (size + 8) + '" shape-rendering="crispEdges" aria-label="QR code"><rect width="100%" height="100%" fill="#fff"/><path d="' + path + '" fill="#000"/></svg>';
+}
+document.addEventListener('click', e => { if(e.target.closest('[data-move-collection]')) openMoveCollection(); });
