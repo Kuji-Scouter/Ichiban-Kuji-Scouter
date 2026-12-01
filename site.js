@@ -3178,8 +3178,8 @@ function updateClearLink(shown){
   if(!btn) return;
   const inList = viewMode === 'watchlist' || viewMode === 'collection', filt = anyFilterOn();
   btn.hidden = !(inList || filt || sortChanged());
-  // a changed sort alone: "Back to newest first"; otherwise Clear filters also resets the sort
-  btn.textContent = inList ? 'Show all figures ×' : filt ? 'Clear filters ×' : 'Back to newest first ×';
+  // a changed sort alone: "Reset"; otherwise Clear filters also resets the sort
+  btn.textContent = inList ? 'Show all figures ×' : filt ? 'Clear filters ×' : 'Reset ×';
 }
 document.getElementById('clear-filters').addEventListener('click',()=>{
   FILTER_FIELDS.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
