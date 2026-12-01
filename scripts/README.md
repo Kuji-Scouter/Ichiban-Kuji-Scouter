@@ -1,35 +1,32 @@
 # scripts/
 
-Helpers for the **on-demand** eBay price refresh workflow.
+Maintenance notes for Ichiban Kuji Scouter: how prices are collected and
+calculated, the rules every change follows, and a dated history of changes
+(newest sections at the bottom).
 
-Prices are not on a schedule — Claude only scrapes when **you ask**.
-You decide which figures need a refresh and when (the cadence will
-naturally vary: weekly for the SMSP grails, monthly for the long tail,
-case-by-case for a figure you're actively negotiating).
+Prices are refreshed **only when the site owner asks**. The tools that collect
+and check sales live in the private repo `kuji-scouter-price-tools` (cloned
+into `.claude/pricing/` inside this folder); see its `HANDOVER.md`.
+
+How a change reaches the live site (since 2026-11-30):
 
 ```
-You: "Claude, refresh eBay prices for these 5 figures…"
+Change made in the local folder and committed
         │
         ▼
-Claude opens eBay sold-listings per figure, reads + filters the
-listings carefully (excludes lots / broken / parts / wrong character),
-and pastes accepted sales into data/ebay-prices.json under each
-figure's `{set}|{prize}|{character}` key.
+Owner clicks "Push origin" in GitHub Desktop
         │
         ▼
-You commit + push the JSON.
-        │
-        ▼
-GitHub Pages serves it; index.html fetches it on the next page load
-and merges fresh prices into the table / sparklines / Top 10.
+GitHub Pages publishes main (about a minute); the "Site check"
+workflow runs scripts/check_site.py and emails the owner if it fails
 ```
 
 ## Files
 
 | File | Role |
 | --- | --- |
-| `extract_catalog.py` | Stdlib-only Python that reads `index.html`, parses the `RAW_SETS` + `GRAIL_FIGURES` literals, and writes a flat figure list to `data/figures-catalog.json` (388 figures with `set / prize / character / isLOP / isGrail` flags). Re-run it whenever you add or rename a figure in `index.html`. |
-| `check_images.py` | Stdlib-only Python that confirms every figure and set image named in `data/raw-sets.js` is a file stored in this repo and actually exists. Run `python3 scripts/check_images.py` after adding or changing any figure; it must print `OK`. |
+| `check_site.py` | Runs on every push (and locally: `python3 scripts/check_site.py`). Fails if a picture, page, font or data file the site points to is missing, misspelled or unreadable; warns about set pages or price keys that do not match the catalogue. |
+| `test_prices.js` | Tests for the site's price maths (see "Price tests" below). |
 
 ## When to ask Claude for a refresh
 
@@ -71,17 +68,15 @@ Standing instructions when adding or changing a figure or set:
 5. Do not download from MyFigureCollection; it sits behind a bot check.
    Use Kuji Collection, the official Dragon Ball site, a retailer's
    product photo, or a photo the site owner supplies.
-6. Keep each folder at 100 files or fewer. The site owner publishes by
-   dragging folders into GitHub's web uploader, which accepts at most
-   100 files per drop. Start a new folder when one fills up.
+6. (Retired 2026-11-30: the 100-files-per-folder limit only applied to
+   GitHub's web uploader; changes now go out with GitHub Desktop.)
 7. To replace a picture, save it under a **new file name** and update
    `raw-sets.js`. Visitors' browsers keep old pictures cached by name.
 8. If no trustworthy picture can be found, leave the image slot `null`
    (the site then shows the set banner) and tell the site owner which
    figure needs a photo.
-9. Finish by running `python3 scripts/check_images.py` and tell the
-   site owner exactly which image folders or files to upload, and to
-   upload the pictures **before** `raw-sets.js`.
+9. Finish by running `python3 scripts/check_site.py`; it must print
+   "All good". Then commit and ask the site owner to push.
 
 Three figures currently have no picture of their own and show their set
 banner: SMSP — The Son Goku "Lunar New Year Ver." and "Xenoverse 2
