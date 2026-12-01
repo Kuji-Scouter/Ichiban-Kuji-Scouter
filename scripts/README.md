@@ -804,3 +804,28 @@ no cookies, no cross-site tracking); the privacy policy says so. Visits show
 in the owner's Cloudflare account under Observability → Analytics → Web
 analytics. The beacon only reports from the real address, not from a local
 test server. New set pages get it from `setpages/build.py`.
+
+## Celebrations, Compare, character banners (2026-11-30)
+
+- **Celebrations take turns.** Full-screen moments (the Shenron summon for a
+  completed set, the rank-up screen) go through `queueTakeover()` and play one
+  after another; achievement pop-ups wait until none is playing
+  (`_fxQueued`). Shenron is summoned for the first set completed on a visit
+  only (`celebrateSetComplete`); later completions get the pop-up. Pop-ups
+  with the same title but a different set are no longer dropped as
+  duplicates.
+- **Compare cards line up** row for row (CSS subgrid on `.cm-col`, 8 rows:
+  picture, name, details, MSRP, height, Mercari, eBay, buttons). Adding a row
+  to the card means changing `span 8` in `site.css`.
+- **Figure height** comes from `data/figure-sizes.json`
+  (`{key: {cm, kind: official|retailer, source, note}}`), shown on the
+  Compare cards and table and as the "Height" tile in the figure pop-up
+  (it replaced "Year", which the line above already shows). Unknown heights
+  say "not listed"; nothing is estimated.
+- **Character banners** show that character's own figures, most traded
+  first (`figurePopularity`: confirmed new sales on both markets in the last
+  12 months), so the figures people collect most are the ones that fit.
+  The site cannot see what visitors own (collections stay in each browser),
+  so sales volume stands in for "most owned".
+- **"Gohan" means Goku's son**: the character search and banner leave out
+  Grandpa Gohan unless "grandpa" is typed (`characterMatches`).

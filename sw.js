@@ -1,4 +1,4 @@
-const VERSION = 'kuji-v7';
+const VERSION = 'kuji-v8';
 const SHELL = `${VERSION}-shell`;
 
 const PRECACHE = [
@@ -6,8 +6,8 @@ const PRECACHE = [
   './index.html',
   // Page styles and code. Served cache-first by full URL, so index.html
   // bumps the ?v= on both whenever either file changes.
-  './site.css?v=2026-11-30c',
-  './site.js?v=2026-11-30c',
+  './site.css?v=2026-11-30e',
+  './site.js?v=2026-11-30e',
   './manifest.webmanifest',
   './img/opt/logo-320.webp',
   './data/raw-sets.js',
@@ -75,7 +75,8 @@ self.addEventListener('fetch', (e) => {
     url.pathname.endsWith('/data/ebay-prices.json') ||
     url.pathname.endsWith('/data/mercari-prices.json') ||
     // shop prices can be refreshed more than once a day
-    url.pathname.endsWith('/data/retail-prices.json');
+    url.pathname.endsWith('/data/retail-prices.json') ||
+    url.pathname.endsWith('/data/figure-sizes.json');
 
   e.respondWith(isFreshAsset ? networkFirst(req) : cacheFirst(req));
 });

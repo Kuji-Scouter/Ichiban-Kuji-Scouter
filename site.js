@@ -861,6 +861,34 @@ function summonShenron(title, sub){
     }).catch(() => { _shenronBusy = false; resolve(false); });
   });
 }
+// ── Celebrations take turns ──
+// Full-screen moments (the Shenron summon for a completed set, the rank-up
+// screen) play one after another, never on top of each other, with a short
+// pause between. The small achievement pop-ups wait until no full-screen
+// moment is playing (see the showAchievement wrapper further down).
+// Shenron is summoned for the FIRST set completed on each visit only; later
+// completions on the same visit get the pop-up and the lit dragon balls.
+let _fxQueued = 0, _shenronSeenThisVisit = false;   // full-screen moments waiting or playing
+function queueTakeover(play){
+  _fxQueued++;
+  window._fxChain = (window._fxChain || Promise.resolve())
+    .then(() => Promise.resolve().then(play).catch(() => false))
+    .then(r => new Promise(ok => setTimeout(() => { _fxQueued--; ok(r); }, 350)));
+  return window._fxChain;
+}
+function fxIdle(){ return (window._fxChain || Promise.resolve()).then(() => {}, () => {}); }
+function celebrateSetComplete(setName){
+  const toast = () => window.showAchievement && window.showAchievement({
+    title: 'Set complete!',
+    sub: setName + ' — every figure collected',
+    art: 'img/art-goku-f1-victory.jpg',
+  });
+  if(_shenronSeenThisVisit){ toast(); return; }
+  _shenronSeenThisVisit = true;
+  // The dragon is summoned first; the usual pop-up follows (or stands in
+  // for it when motion is reduced or the frames could not be loaded).
+  queueTakeover(() => summonShenron('Set complete!', setName)).then(toast);
+}
 function _ownedInSet(setName){
   let count = 0, total = 0;
   for(const d of DATA){
@@ -879,14 +907,7 @@ function _checkSetTriggers(setName, prev, now, total){
       art: 'img/art-reaching-for-grail.jpg',
     });
   } else if(prev === total - 1 && now === total){
-    const toast = () => window.showAchievement && window.showAchievement({
-      title: 'Set complete!',
-      sub: `${setName} — every figure collected`,
-      art: 'img/art-goku-f1-victory.jpg',
-    });
-    // The dragon is summoned first; the usual toast follows (or stands in
-    // for it when motion is reduced or the frames could not be loaded).
-    window._fxChain = (window._fxChain || Promise.resolve()).then(() => summonShenron('Set complete!', setName)).then(() => { toast(); });
+    celebrateSetComplete(setName);
   }
 }
 
@@ -1428,6 +1449,26 @@ function populateFilters(){
   ANIMES.forEach(an=>{const o=document.createElement('option');o.value=an;o.textContent=an;animeSel.appendChild(o);});
 }
  
+// Character search: plain text match, except that "Gohan" means Goku's son,
+// never Grandpa Gohan (a different character). Typing "grandpa" finds him.
+function characterMatches(name, q){
+  const n = String(name || '').toLowerCase();
+  if(!q || !n.includes(q)) return !q;
+  if(q.includes('gohan') && !q.includes('grandpa') && n.includes('grandpa gohan')){
+    return n.split('grandpa gohan').join(' ').includes(q);
+  }
+  return true;
+}
+// How much a figure trades: confirmed brand-new sales on eBay and Mercari in
+// the last 12 months. Used to put the most collected figures first.
+function figurePopularity(d){
+  const since = Date.now() - 365 * 864e5;
+  let n = 0;
+  (d.ebayHistory || []).forEach(r => { if(r && r.condition === 'new' && Date.parse(r.date) >= since) n += Math.max(1, Math.min(3, Math.round(+r.qty || 1))); });
+  (d.mercariHistory || []).forEach(r => { if(r && Date.parse(r.date) >= since) n++; });
+  return n;
+}
+
 // ── Filter & Sort ──────────────────────────────────────────────────────
 function getFiltered(){
   const q = document.getElementById('search-input').value.trim().toLowerCase();
@@ -1489,7 +1530,7 @@ function getFiltered(){
       const inDisp = convertFromTo(usd, 'USD', displayCurrency);
       if(inDisp < minMs || inDisp > maxMs) return false;
     }
-    if(cq && !d.character.toLowerCase().includes(cq)) return false;
+    if(cq && !characterMatches(d.character, cq)) return false;
     // Generalised search — matches across set name, prize letter,
     // character, saga, anime, and year so the "Search anything…" placeholder
     // is accurate. d.prize is the full token ("Prize A" / "LOP" / "Collab
@@ -2081,7 +2122,7 @@ function openLightbox(e){
     <div class="lightbox-stat"><div class="ls-label">MSRP</div><div class="ls-value">${msrpDisp}</div></div>
     <div class="lightbox-stat"><div class="ls-label">Mercari JP</div><div class="ls-value">${mDisp}</div></div>
     <div class="lightbox-stat"><div class="ls-label">eBay</div><div class="ls-value">${eDisp}</div></div>
-    <div class="lightbox-stat"><div class="ls-label">Year</div><div class="ls-value">${d.year}</div></div>
+    <div class="lightbox-stat" title="${esc(figureHeightTitle(d))}"><div class="ls-label">Height</div><div class="ls-value">${esc(figureHeightText(d, true))}</div></div>
   `;
 
   renderLightboxChart(id, d);
@@ -2493,9 +2534,7 @@ function ownAllInSet(setName){
   ownFx(null, 210);
   const afterSet = _ownedInSet(setName), afterStats = _globalCollectionStats();
   if(afterSet.total >= 2 && beforeSet.count < afterSet.total && afterSet.count === afterSet.total){
-    window._fxChain = (window._fxChain || Promise.resolve()).then(() => summonShenron('Set complete!', setName)).then(() => {
-      window.showAchievement && window.showAchievement({title: 'Set complete!', sub: setName + ' — every figure collected', art: 'img/art-goku-f1-victory.jpg'});
-    });
+    celebrateSetComplete(setName);
   }
   _checkMilestoneTriggers(beforeStats, afterStats);
   _checkRankUp(beforeStats, afterStats);
@@ -2569,7 +2608,7 @@ function _checkRankUp(prev, now){
   const pa = Math.round(prev.worthUsd), pb = Math.round(now.worthUsd);
   const a = _rankIndex(pa), b = _rankIndex(pb);
   if(b <= a) return;
-  window._fxChain = (window._fxChain || Promise.resolve()).then(() => showRankUp(R[a], R[b], R[b + 1], pa, pb, now.figs));
+  queueTakeover(() => showRankUp(R[a], R[b], R[b + 1], pa, pb, now.figs));
 }
 function showRankUp(from, to, next, pa, pb, figs){
   return new Promise(resolve => {
@@ -2902,7 +2941,7 @@ function _bannerSubject(){
   const st = val('filter-set'), cq = val('character-input').trim(), sg = val('filter-saga'), an = val('filter-anime');
   if(st){ const rows = DATA.filter(d => d.set === st); if(rows.length) return {kind: 'set', key: 'set:' + st, title: st, rows}; }
   if(cq.length >= 3){
-    const q = cq.toLowerCase(), rows = DATA.filter(d => (d.character || '').toLowerCase().includes(q));
+    const q = cq.toLowerCase(), rows = DATA.filter(d => characterMatches(d.character, q));
     if(rows.length) return {kind: 'char', key: 'char:' + q, title: cq, rows, q};
   }
   if(sg && SAGA_ART[sg] && SAGA_ART[sg].length){ const rows = DATA.filter(d => d.saga === sg); if(rows.length) return {kind: 'saga', key: sg, title: sg, rows}; }
@@ -2923,14 +2962,12 @@ function _bannerPool(sub){
     const art = allArt(order.filter(sn => mine.has(sn)));
     return art.length ? art : figs(sub.rows);
   }
-  // character: saga pictures whose caption names the character, then the
-  // character's own figures (most valuable first) to fill any space left
-  const STOP = new Set(['super','saiyan','son','ssj','ss','god','blue','kid','mini','great','ape','full','power','form','final','ultra','instinct','the','and','vs','of','in','a']);
-  const words = sub.q.split(/[^a-z0-9]+/).filter(w => w.length > 1);
-  const core = words.filter(w => !STOP.has(w)), need = core.length ? core : words;
-  const art = allArt(Object.keys(SAGA_ART)).filter(p => { const c = (p[1] || '').toLowerCase(); return c && need.every(w => c.includes(w)); });
-  const byValue = sub.rows.slice().sort((x, y) => ((figureValueUsd(y) || {}).usd || 0) - ((figureValueUsd(x) || {}).usd || 0));
-  return art.length >= 4 ? art : art.concat(figs(byValue));
+  // character: the character's own figures, each one tap away from its
+  // details, the most traded first (sales in the last 12 months, then value)
+  // so the figures people collect most are the ones that fit in the banner.
+  const val = d => (figureValueUsd(d) || {}).usd || 0;
+  const byPopularity = sub.rows.slice().sort((x, y) => (figurePopularity(y) - figurePopularity(x)) || (val(y) - val(x)));
+  return figs(byPopularity);
 }
 let _bannerTimer = null;
 function renderSagaCard(){
@@ -2956,7 +2993,11 @@ function _drawBanner(sub){
   const rows = sub.rows, sg = sub.title;
   const isNewSaga = _sagaCardPicks.saga !== sub.key;
   let rot = null;
-  if(isNewSaga){ rot = _sagaSeq(sub.key, pool); _sagaCardPicks = {saga: sub.key, seq: rot.seq, picks: rot.seq.slice(0, 1)}; }
+  if(isNewSaga){
+    // a character banner keeps its most-traded-first order instead of rotating
+    rot = sub.kind === 'char' ? {seq: pool.slice(), commit: () => {}} : _sagaSeq(sub.key, pool);
+    _sagaCardPicks = {saga: sub.key, seq: rot.seq, picks: rot.seq.slice(0, 1)};
+  }
   const sets = new Set(rows.map(d => d.set)).size;
   let top = null, tv = 0, total = 0;
   rows.forEach(d => { const v = (figureValueUsd(d) || {}).usd || 0; total += v; if(v > tv){ tv = v; top = d; } });
@@ -3393,7 +3434,7 @@ window.addEventListener('resize', () => {
       { opacity: 0, transform: 'translateY(20px) scale(0.96)' },
       { opacity: 1, transform: 'translateY(0) scale(1)'      },
     ], 350);
-    lastTitle = payload.title;
+    lastTitle = payload.title + '|' + (payload.sub || '');
     setTimeout(hide, 3500);
   }
   function hide(){
@@ -3417,8 +3458,14 @@ window.addEventListener('resize', () => {
   }
   window.showAchievement = function(payload){
     if(!payload || !payload.title) return;
+    // Never pop up over the Shenron summon or the rank-up screen: wait
+    // until they have finished, then show in the usual order.
+    if(typeof _fxQueued !== 'undefined' && _fxQueued > 0){
+      fxIdle().then(() => window.showAchievement(payload));
+      return;
+    }
     // Dedupe consecutive identical fires.
-    if(payload.title === lastTitle && active) return;
+    if(payload.title + '|' + (payload.sub || '') === lastTitle && active) return;
     if(active){ queue.push(payload); return; }
     active = true;
     show(payload);
@@ -4103,6 +4150,33 @@ function cmpMarketHtml(d, market){
     + '<div class="cm-mkt-note">' + note + native + '</div>'
     + '</div>';
 }
+// ── Figure height (data/figure-sizes.json: {key: {cm, kind, source, note}}) ──
+// Collectors like to know how big a figure is before buying. Heights come
+// from Bandai's own prize pages where possible ("official"), otherwise from a
+// retailer's listing ("retailer"); figures with no trustworthy source show
+// "not listed" rather than a guess.
+function figureHeightText(d, short){
+  const z = d && d.size;
+  if(!z || !(+z.cm > 0)) return short ? '—' : 'not listed';
+  const cm = +z.cm, inch = Math.round(cm / 2.54 * 10) / 10;
+  const cmTxt = (Math.round(cm * 10) / 10).toString().replace(/\.0$/, '');
+  return short ? cmTxt + ' cm / ' + inch + ' in' : 'about ' + cmTxt + ' cm (' + inch + ' in)';
+}
+function figureHeightTitle(d){
+  const z = d && d.size;
+  if(!z || !(+z.cm > 0)) return 'No height found in an official or retailer listing yet';
+  return 'Height from ' + (z.kind === 'official' ? "Bandai's official prize page" : 'a retailer listing') + (z.note ? ' (' + z.note + ')' : '');
+}
+fetch('data/figure-sizes.json', {cache: 'no-cache'})
+  .then(r => r.ok ? r.json() : null)
+  .then(sizes => {
+    if(!sizes || typeof sizes !== 'object') return;
+    const byKey = new Map(DATA.map(d => [d.key, d]));
+    Object.entries(sizes).forEach(([k, v]) => { const d = byKey.get(k); if(d && v && +v.cm > 0) d.size = v; });
+    const cm = document.getElementById('compare-modal');
+    if(cm && cm.getAttribute('aria-hidden') === 'false' && typeof renderCompareModal === 'function') renderCompareModal();
+  })
+  .catch(() => {});
 function renderCompareModal(){
   const grid = document.getElementById('cm-grid');
   if(!grid) return;
@@ -4126,6 +4200,7 @@ function renderCompareModal(){
       + '<div class="cm-col-name">' + (d.isGrail ? GRAIL_MARK_HTML : '') + esc(d.character) + '</div>'
       + '<div class="cm-col-meta">' + esc(d.prize) + ' · ' + esc(d.set) + (d.year != null ? ' · ' + d.year : '') + '</div>'
       + '<div class="cm-msrp">MSRP ' + esc(msrpDisp) + times + '</div>'
+      + '<div class="cm-size" title="' + esc(figureHeightTitle(d)) + '">Height: ' + esc(figureHeightText(d)) + '</div>'
       + cmpMarketHtml(d, 'mercari')
       + cmpMarketHtml(d, 'ebay')
       + '<div class="cm-col-actions">'
@@ -4206,6 +4281,7 @@ function renderCompareVerdict(figs){
       + row('Recent new sales', figs.map((d, i) => cell(sales[i] != null ? sales[i] + ' sale' + (sales[i] === 1 ? '' : 's') : '—', i === mostSold)))
       + row('Price trend', figs.map(d => cell(trendTxt(d))))
       + row('Against MSRP', figs.map(d => cell(+d.bbts > 0 && +d.ebay > 0 ? (d.ebay / d.bbts).toFixed(1) + '× its ' + esc(money(d.bbts, 'USD')) + ' MSRP' : (+d.bbts > 0 ? 'MSRP ' + esc(money(d.bbts, 'USD')) : 'No MSRP on file'))))
+      + row('Height', figs.map(d => cell(esc(figureHeightText(d, true)))))
       + row('Line', figs.map(d => cell(esc(d.line || LINE[d.type] || '—'))))
       + row('Released', figs.map(d => cell(esc(d.dateStr || (d.year != null ? String(d.year) : '—')))))
       + '</table></div><div class="h2h-key"><span class="win">Tick</span> = the cheaper price, or the one that sells more often.</div></div>';

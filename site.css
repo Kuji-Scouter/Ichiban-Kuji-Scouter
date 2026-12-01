@@ -3512,6 +3512,15 @@ table{min-width:920px}
 .cm-slot-empty b{font-size:30px;line-height:1;color:var(--accent-cyan);font-weight:400}
 .cm-slot-empty:hover{border-color:var(--accent-cyan);color:var(--white)}
 
+/* Compare cards: every card's rows line up with its neighbours' (picture,
+   name, details, MSRP, height, Mercari, eBay, buttons), even when one
+   figure's name or set wraps onto more lines. */
+.cm-size{font-size:11.5px;color:#a9a9b8;line-height:1.4}
+@supports (grid-template-rows: subgrid){
+  .cm-grid{row-gap:6px}
+  .cm-col{display:grid;grid-row:span 8;grid-template-rows:subgrid;row-gap:6px;align-content:start}
+  .cm-slot-empty{grid-row:span 8}
+}
 /* Compare on phones: side by side instead of one figure under the other.
    Two columns fill the window; a third or fourth swipes in from the right. */
 @media(max-width:700px){
@@ -3527,7 +3536,8 @@ table{min-width:920px}
   .cm-col{padding:7px;gap:5px}
   .cm-col-name{font-size:13px}
   .cm-col-meta{font-size:10px;letter-spacing:.2px}
-  .cm-msrp,.cm-mkt-note{font-size:10.5px}
+  .cm-msrp,.cm-size,.cm-mkt-note{font-size:10.5px}
+  .cm-col{row-gap:5px}
   .cm-mkt{padding-top:6px;margin-top:2px}
   .cm-mkt-head{flex-wrap:wrap;gap:2px 6px}
   .cm-mkt-line{flex-wrap:wrap;gap:2px 6px}
