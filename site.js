@@ -1346,14 +1346,18 @@ function trendArrowHtml(d, market){
 // (d.ebayStats, set when data/ebay-prices.json is merged) say so and show
 // how many sales and the low-high range; fewer than 3 sales gets a
 // "Low confidence" tag. Everything else keeps the older caption.
-function priceStatsNoteHtml(st, fromCurrency, fallbackLabel){
+function priceStatsNoteHtml(st, fromCurrency, fallbackLabel, extra){
   if(!st) return `<span class="price-avg-note">${fallbackLabel}</span>`;
   const money = v => formatCurrency(convertFromTo(v, fromCurrency, displayCurrency), displayCurrency);
   const span = st.window === '3mo' ? 'last 3 mo' : st.window === 'ytd' ? 'since Jan 2026' : st.window === 'y24' ? 'since 2024' : 'since 2025';
   const range = st.n > 1 && st.hi > st.lo ? ` · ${esc(money(st.lo))}–${esc(money(st.hi))}` : '';
   const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
-  return `<span class="price-avg-note">Typical new · ${span}</span>`
-       + `<span class="price-updated-note">${st.n} new sale${st.n === 1 ? '' : 's'}${range}</span>${low}`;
+  // Two lines (2026-12-01, slimmer rows): sales + period, then range + the
+  // native-currency price. "Typical new" is in the column heading.
+  const rng = st.n > 1 && st.hi > st.lo ? `${esc(money(st.lo))}–${esc(money(st.hi))}` : '';
+  const line2 = [rng, extra || ''].filter(Boolean).join(' · ');
+  return `<span class="price-avg-note">${st.n} new sale${st.n === 1 ? '' : 's'} · ${span}</span>`
+       + (line2 ? `<span class="price-updated-note">${line2}</span>` : '') + low;
 }
 // Phone-card version of the caption: sale count and window on one short
 // line, plus the same "Low confidence" tag the table shows.
@@ -1363,11 +1367,11 @@ function cardStatsNoteHtml(st){
   const low = st.low ? '<span class="price-lowconf" title="Fewer than 3 confirmed-new sales, or only one seller. Treat this price as a rough guide.">Low confidence</span>' : '';
   return `<span class="fc-note">${st.n} sale${st.n === 1 ? '' : 's'} · ${span}</span>${low}`;
 }
-function ebayStatsNoteHtml(d){
-  return priceStatsNoteHtml(d && d.ebayStats, 'USD', 'Last 3-mo avg (eBay)');
+function ebayStatsNoteHtml(d, extra){
+  return priceStatsNoteHtml(d && d.ebayStats, 'USD', 'Last 3-mo avg (eBay)', extra);
 }
-function mercariStatsNoteHtml(d){
-  return priceStatsNoteHtml(d && d.mercariStats, 'JPY', 'Last 3-mo avg (Mercari JP)');
+function mercariStatsNoteHtml(d, extra){
+  return priceStatsNoteHtml(d && d.mercariStats, 'JPY', 'Last 3-mo avg (Mercari JP)', extra);
 }
 
 // ── Stats ──────────────────────────────────────────────────────────────
@@ -2301,7 +2305,7 @@ function renderTable(){
       ? `<span class="price-avg-note" style="opacity:.7">≈ ¥${mercariNative.toLocaleString()}</span>` : '';
     const mercariSearchBtn = `<a class="price-search-btn" title="Search Mercari Japan (sold listings)" href="${mercariJpSearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search Mercari Japan for ${esc(d.character)}">🔍</a>`;
     const mercariCell = mercariConverted != null
-      ? `<span class="price-main">${mercariArrow}${mercariDisplay}${mercariSearchBtn}</span>${salesSparkSvg(d, 'mercari', d.id)}${mercariStatsNoteHtml(d)}${mercariNativeNote}`
+      ? `<span class="price-main">${mercariArrow}${mercariDisplay}${mercariSearchBtn}</span>${salesSparkSvg(d, 'mercari', d.id)}${d.mercariStats ? mercariStatsNoteHtml(d, mercariNative != null && displayCurrency !== 'JPY' ? '≈ ¥' + mercariNative.toLocaleString() : '') : mercariStatsNoteHtml(d) + mercariNativeNote}`
       : `<span class="price-main">${mercariDisplay}${mercariSearchBtn}</span>${noPriceNoteHtml(d)}`;
 
     // eBay — directional arrow + avg price + 🔍 search button + per-site refresh timestamp.
@@ -2326,7 +2330,7 @@ function renderTable(){
     // don't sprout an empty box.
     const ebayCell = ebayConverted == null
       ? `<span class="price-main">${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${noPriceNoteHtml(d)}`
-      : `<span class="price-main">${ebayArrow}${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${salesSparkSvg(d, 'ebay', d.id)}${ebayStatsNoteHtml(d)}${ebayNativeNote}`;
+      : `<span class="price-main">${ebayArrow}${ebayDisplay}<a class="price-search-btn" title="Search eBay (sold + completed listings)" href="${ebaySearchUrl(d)}" target="_blank" rel="noopener" aria-label="Search eBay for ${esc(d.character)}">🔍</a></span>${salesSparkSvg(d, 'ebay', d.id)}${d.ebayStats ? ebayStatsNoteHtml(d, ebayNative != null && displayCurrency !== 'USD' ? '≈ $' + ebayNative.toLocaleString() : '') : ebayStatsNoteHtml(d) + ebayNativeNote}`;
 
     // 2.1/2.9 actions cell — star + own toggle. Pressing either one
     // updates the in-memory Set, persists to localStorage, and re-renders
@@ -2373,7 +2377,6 @@ function renderTable(){
       <td class="col-prize"><span class="${prizeClass}">${d.isGrail?GRAIL_MARK_HTML:''}${esc(prizeName(d))}</span></td>
       <td class="col-char">${esc(d.character)}${lineTagHtml(d)}</td>
       <td class="col-mfc"><a class="${mfcClass}" href="${mfcHref}" target="_blank" rel="noopener">${mfcLabel}</a></td>
-      <td class="col-year">${d.year}</td>
       <td class="col-edit" style="text-align:right">${bbtsCell}</td>
       <td class="col-price-cell">${mercariCell}</td>
       <td class="col-price-cell">${ebayCell}</td>
@@ -2428,7 +2431,7 @@ function renderTable(){
       const isCollapsed = collapsedSets.has(sn);
       const collapsedClass = isCollapsed ? ' collapsed' : '';
       const dataSetAttr = ` data-set-name="${esc(sn)}"`;
-      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${dataSetAttr}><td colspan="10"${setStripAttr(sn)}><div class="sh-row">
+      rows.push(`<tr class="set-header ${bd.headerCls}${collapsedClass}${isUnreleased(items[0]) ? ' is-soon' : ''}"${dataSetAttr}><td colspan="9"${setStripAttr(sn)}><div class="sh-row">
         <span class="sh-name">${esc(sn)}</span>
         ${setType === 'masterlise' ? '' : `<span class="set-badge ${bd.cls}">${bd.label}</span>`}
         ${isUnreleased(items[0]) ? '<span class="sh-soon">Next time…</span>' : ''}
