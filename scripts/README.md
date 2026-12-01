@@ -977,3 +977,9 @@ small banners in `img/sets/` are unchanged.
   bottom; the text stays on one line as before. `SET_STRIP_FOCUS` is set for
   this size from the per-banner face bands.
 - The scroll window was tried and removed the same day ("this is too much"): headings show the still band again.
+- **"Anime slash" set headings (trying out):** at the original height, the
+  banner sits in an angled panel on the right (56% of the row on desktop, 46%
+  on phones) cut diagonally, with two speed lines at the cut in the set's
+  colour (saga colour for Masterlise, purple / cyan / green for the other
+  types). Drawn with `::before` / `::after` on the heading; the previous
+  soft-fade version is in the tools repo as `site.before-slash.css`.
