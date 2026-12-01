@@ -171,7 +171,7 @@
 })();
 </script>
 
-<link rel="stylesheet" href="site.css?v=2026-12-01a"/>
+<link rel="stylesheet" href="site.css?v=2026-12-01b"/>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e375de55ee6e424fbefd021fc57412a9"}'></script>
 </head>
 <body>
@@ -417,6 +417,15 @@
     <label class="ctrl-label" for="search-input">Search</label>
     <input type="text" id="search-input" placeholder="Search anything…"/>
   </div>
+  <!-- Phones only: there are no column headings to click, so sorting gets its own capsule. -->
+  <div class="ctrl-group ctrl-year ctrl-sort">
+    <label class="ctrl-label" for="sort-select">Sort</label>
+    <select id="sort-select">
+      <option value="">Newest first</option>
+      <option value="price|desc">Price: high to low</option>
+      <option value="price|asc">Price: low to high</option>
+    </select>
+  </div>
   <!-- Mobile-only "Filters ▾" toggle. On desktop this is forced display:none.
        On mobile it sits below Search and toggles the rest of the controls
        (everything wrapped in #filter-collapse-body below). -->
@@ -426,19 +435,21 @@
     <span class="fct-chevron" aria-hidden="true">▾</span>
   </button>
   <div id="filter-collapse-body">
+  <!-- Row 1: Character, Kuji Set, Anime, LOP/Grail, Wishlist/Collection (Search sits before the
+       phone "Filters" toggle above). Row 2, folded behind "More filters" on desktop:
+       Year, Saga, Set Type, Price. Desktop places them on one even grid (site.css). -->
   <div class="ctrl-group ctrl-character">
     <label class="ctrl-label" for="character-input">Character</label>
     <input type="text" id="character-input" placeholder="Filter by character…"/>
-  </div>
-  <div class="ctrl-group ctrl-year">
-    <label class="ctrl-label" for="filter-year">Year</label>
-    <select id="filter-year"><option value="">All Years</option></select>
   </div>
   <div class="ctrl-group ctrl-kuji-set">
     <label class="ctrl-label" for="filter-set">Kuji Set</label>
     <select id="filter-set"><option value="">All Sets</option></select>
   </div>
-  <!-- Prize Filter promoted to row 1 — swapped with Set Type. -->
+  <div class="ctrl-group ctrl-anime">
+    <label class="ctrl-label" for="filter-anime">Anime</label>
+    <select id="filter-anime"><option value="">All Anime</option></select>
+  </div>
   <div class="ctrl-group prize-filter-group">
     <label class="ctrl-label">Prize Filter</label>
     <div class="prize-filter-buttons">
@@ -446,10 +457,6 @@
       <button id="grail-toggle" type="button" aria-pressed="false"><img class="btn-icon" src="img/dbz-z.png" alt="" onerror="this.style.display='none'">Grail</button>
     </div>
   </div>
-  <!-- View ctrl-group on row 1 — Wishlist + Collection live here. The
-       "All" view-toggle and the global Reset live in their own cluster
-       at the end of row 2, splitting the previous 2×2 grid into two
-       same-shape pill clusters that mirror Prize Filter's pattern. -->
   <div class="ctrl-group view-tab-group">
     <label class="ctrl-label">View</label>
     <div class="view-tab-buttons" id="view-tabs" role="tablist" aria-label="View mode">
@@ -457,24 +464,15 @@
       <button class="view-tab" data-view="collection" type="button"><img class="btn-icon" src="img/opt/dragonball-128.webp" alt="" onerror="this.style.display='none'">Collection</button>
     </div>
   </div>
-  <!-- Hard flex-break — pins the layout to exactly six controls on
-       row 1 regardless of viewport width. Without this, very wide
-       screens were squeezing 7+ controls onto row 1, which made the
-       layout look different from what's seen on a standard desktop. -->
   <div class="row-break" aria-hidden="true"></div>
-  <!-- Saga is the first item of row 2 by source order, so it lands
-       immediately after the row-break above. -->
+  <div class="ctrl-group ctrl-year">
+    <label class="ctrl-label" for="filter-year">Year</label>
+    <select id="filter-year"><option value="">All Years</option></select>
+  </div>
   <div class="ctrl-group ctrl-saga">
     <label class="ctrl-label" for="filter-saga">Saga</label>
     <select id="filter-saga"><option value="">All Sagas</option></select>
   </div>
-  <div class="ctrl-group ctrl-anime">
-    <label class="ctrl-label" for="filter-anime">Anime</label>
-    <select id="filter-anime"><option value="">All Anime</option></select>
-  </div>
-  <!-- Set Type sits to the left of the secondary-market range so the
-       categorical filters (Saga / Anime / Set Type) cluster together
-       at the start of row 2 and the price ranges follow. -->
   <div class="ctrl-group ctrl-set-type">
     <label class="ctrl-label" for="filter-type">Set Type</label>
     <select id="filter-type">
@@ -485,48 +483,23 @@
       <option value="40th">40th Anniversary</option>
     </select>
   </div>
-  <!-- Currency-aware secondary-market range. Replaces the previous
-       eBay-USD + Mercari-JPY pair. We compare against whichever value
-       the row has, in the currently-selected display currency, so a
-       user typing "100 to 300" in EUR mode means "row's eBay/Mercari
-       value, converted into EUR, is between 100 and 300". -->
   <div class="ctrl-group range-group">
-    <label class="ctrl-label" id="label-secondary">Secondary Market <span class="range-cur" id="cur-secondary">($)</span></label>
+    <label class="ctrl-label" id="label-secondary">Price <span class="range-cur" id="cur-secondary">($)</span></label>
     <div class="price-range">
       <span class="range-cap"><input type="number" id="min-secondary" placeholder="Min" min="0" aria-labelledby="label-secondary"/></span>
       <span aria-hidden="true">–</span>
       <span class="range-cap"><input type="number" id="max-secondary" placeholder="Max" min="0" aria-labelledby="label-secondary"/></span>
     </div>
   </div>
-  <div class="ctrl-group range-group">
-    <label class="ctrl-label" id="label-msrp">MSRP <span class="range-cur" id="cur-msrp">($)</span></label>
-    <div class="price-range">
-      <span class="range-cap"><input type="number" id="min-msrp" placeholder="Min" min="0" aria-labelledby="label-msrp"/></span>
-      <span aria-hidden="true">–</span>
-      <span class="range-cap"><input type="number" id="max-msrp" placeholder="Max" min="0" aria-labelledby="label-msrp"/></span>
-    </div>
-  </div>
-  <!-- Reset cluster at the right end of row 2 — mirrors the View
-       cluster on row 1's right end. The "All" view-toggle (returns
-       to the full catalogue) and the global Reset (clears every
-       filter) live here together. Same button typography as Prize
-       Filter / View so the right-end of every row reads as one
-       uniform pill cluster. -->
-  <div class="ctrl-group reset-group">
-    <div class="reset-buttons">
-      <button class="view-tab vt-all active" data-view="all" type="button">All <span class="view-count" id="count-all">—</span></button>
-      <button id="reset-btn" type="button" title="Reset all filters">↺ Reset</button>
-    </div>
-  </div>
   </div><!-- /#filter-collapse-body -->
 </section>
 
-<!-- Result count line. Reset has moved into the View ctrl-group above
-     (stacked under the "All" button), so this line is just the count. -->
+<!-- Result count line, with a "Clear filters ×" / "Show all figures ×" link that
+     appears only when something narrows the list (replaces Reset and "All"). -->
 <div id="result-info-line">
   <div id="result-info"></div>
-  <!-- Folds the second filter row (Saga, Anime, Set type, price ranges,
-       All, Reset) away. Never more than two rows of capsules. -->
+  <button id="clear-filters" type="button" hidden>Clear filters ×</button>
+  <!-- Folds the second filter row (Year, Saga, Set type, Price) away on desktop. -->
   <button id="more-filters-toggle" type="button" aria-expanded="false" aria-controls="controls">
     <span>More filters</span>
     <span class="mf-count" id="mf-count" hidden></span>
@@ -804,9 +777,9 @@
 
 <!-- RAW_SETS dataset (extracted from index.html). Loaded before the main
      script so window.RAW_SETS is defined by the time the app runs. -->
-<script src="data/raw-sets.js?v=2026-12-01a"></script>
+<script src="data/raw-sets.js?v=2026-12-01b"></script>
 
-<script src="site.js?v=2026-12-01a"></script>
+<script src="site.js?v=2026-12-01b"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

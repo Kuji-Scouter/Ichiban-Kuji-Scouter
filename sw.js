@@ -6,11 +6,11 @@ const PRECACHE = [
   './index.html',
   // Page styles and code. Served cache-first by full URL, so index.html
   // bumps the ?v= on both whenever either file changes.
-  './site.css?v=2026-12-01a',
-  './site.js?v=2026-12-01a',
+  './site.css?v=2026-12-01b',
+  './site.js?v=2026-12-01b',
   './manifest.webmanifest',
   './img/opt/logo-320.webp',
-  './data/raw-sets.js?v=2026-12-01a',
+  './data/raw-sets.js?v=2026-12-01b',
 ];
 
 self.addEventListener('install', (e) => {

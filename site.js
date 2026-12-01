@@ -682,7 +682,6 @@ const URL_FIELDS = [
   ['filter-set','s'], ['filter-type','t'], ['filter-saga','sg'],
   ['filter-anime','an'],
   ['min-secondary','minSec'], ['max-secondary','maxSec'],
-  ['min-msrp','minMs'],       ['max-msrp','maxMs'],
 ];
 
 function readUrlState(){
@@ -1138,7 +1137,8 @@ function updateViewCounts(){
   // Wishlist and Collection counts were removed from the view tabs to
   // make room for the radar + dragon-ball icons. Only the "All" count
   // remains.
-  document.getElementById('count-all').textContent = DATA.length.toLocaleString();
+  const el = document.getElementById('count-all');   // the "All" button is gone (2026-11-30)
+  if(el) el.textContent = DATA.length.toLocaleString();
 }
 function setActiveTab(name){
   document.querySelectorAll('.view-tab').forEach(t =>
@@ -1791,8 +1791,6 @@ function getFiltered(){
   // before comparing.
   const minSec = parseFloat(document.getElementById('min-secondary').value)||0;
   const maxSec = parseFloat(document.getElementById('max-secondary').value)||Infinity;
-  const minMs  = parseFloat(document.getElementById('min-msrp').value)||0;
-  const maxMs  = parseFloat(document.getElementById('max-msrp').value)||Infinity;
  
   return DATA.filter(d=>{
     // 2.1/2.9 View-mode pre-filter: when on Watchlist or Collection tab,
@@ -1831,13 +1829,6 @@ function getFiltered(){
       const inDisp = convertFromTo(usd, 'USD', displayCurrency);
       if(inDisp < minSec || inDisp > maxSec) return false;
     }
-    // MSRP range — also follows the display currency.
-    if(minMs>0 || maxMs!==Infinity){
-      const usd = (d.bbts != null) ? +d.bbts : null;
-      if(usd == null) return false;
-      const inDisp = convertFromTo(usd, 'USD', displayCurrency);
-      if(inDisp < minMs || inDisp > maxMs) return false;
-    }
     if(cpq && !figureMatchesCharQuery(d, cpq)) return false;
     // Generalised search — matches across set name, prize letter,
     // character, saga, anime, and year so the "Search anything…" placeholder
@@ -1870,9 +1861,15 @@ function getSortedGrouped(filtered){
 // unit with their children riding along. The set name is still visible
 // per-row via the existing "Ichiban Kuji Set" column, so the user keeps
 // the set context even though the visual grouping is gone.
+// "price" (the phone Sort capsule) uses the Mercari price, or eBay when a
+// figure has no Mercari sales, both in USD.
+function _sortVal(d){
+  if(sortCol === 'price') return d.mercari != null ? yenToUsd(d.mercari) : (d.ebay != null ? +d.ebay : null);
+  return d[sortCol];
+}
 function getSortedFlat(filtered){
   return [...filtered].sort((a,b)=>{
-    let av=a[sortCol], bv=b[sortCol];
+    let av=_sortVal(a), bv=_sortVal(b);
     if(av==null && bv==null) return 0;
     if(av==null) return 1;          // nulls sort to the end regardless of direction
     if(bv==null) return -1;
@@ -2007,6 +2004,18 @@ function loadSetStrips(root){
   if(!_stripIO) _stripIO = new IntersectionObserver(es => es.forEach(e => { if(e.isIntersecting){ show(e.target); _stripIO.unobserve(e.target); } }), {rootMargin: '600px 0px'});
   els.forEach(el => _stripIO.observe(el));
 }
+// "Showing 408 figures across 71 sets", or "Showing 60 of 408 figures" once
+// something narrows the list.
+function figureCountText(n, sets){
+  const narrowed = anyFilterOn() || viewMode === 'watchlist' || viewMode === 'collection';
+  return narrowed
+    ? `Showing ${n} of ${DATA.length} figures`
+    : `Showing ${n} figure${n!==1?'s':''} across ${sets} set${sets!==1?'s':''}`;
+}
+function sortLabel(){
+  if(sortCol === 'price') return sortDir === 'desc' ? 'price high to low' : 'price low to high';
+  return 'sorted by ' + sortCol + ' (' + sortDir + ')';
+}
 function renderTable(){
   // Grouped under set headings, rows don't repeat the set: the column shows saga and series.
   const setTh = document.querySelector('#main-table thead th:nth-child(2)');
@@ -2052,12 +2061,14 @@ function renderTable(){
         <img src="${repairArt}" alt=""/>
         <div class="empty-state-text">
           <h2>Scouter recalibrating…</h2>
-          <p>No targets locked in this configuration. Widen your saga, year, or set filter — or hit Reset to clear them all.</p>
+          <p>No targets locked in this configuration. Widen your saga, year, or set filter, or use Clear filters to start over.</p>
         </div>
       </div>`;
     }
     noRes.style.display='block';
     info.textContent='';
+    updateClearLink();
+    writeUrlState();
     return;
   }
   noRes.style.display='none';
@@ -2238,7 +2249,7 @@ function renderTable(){
     // grouped branch below, restoring the original nested layout.
     const sortedFlat = getSortedFlat(filtered);
     const totalSets = new Set(sortedFlat.map(d=>d.set)).size;
-    info.textContent=`Showing ${sortedFlat.length} figure${sortedFlat.length!==1?'s':''} across ${totalSets} set${totalSets!==1?'s':''} · sorted by ${sortCol} (${sortDir})`;
+    info.textContent=figureCountText(sortedFlat.length, totalSets) + ' · ' + sortLabel();
     sortedFlat.forEach(d=>rows.push(buildDataRow(d)));
   } else {
     // ── Default grouped view ─────────────────────────────────────────
@@ -2247,7 +2258,7 @@ function renderTable(){
     // from RAW_SETS. This is the original/default behaviour.
     const {setOrder, setMap} = getSortedGrouped(filtered);
     const totalSets = setOrder.length;
-    info.textContent=`Showing ${filtered.length} figure${filtered.length!==1?'s':''} across ${totalSets} set${totalSets!==1?'s':''}`;
+    info.textContent=figureCountText(filtered.length, totalSets);
  
     setOrder.forEach(sn=>{
       const items = setMap[sn];
@@ -2298,6 +2309,9 @@ function renderTable(){
   // mobile list inserts a single card-set-header per group instead of a
   // colspan row). Visible only at <700px via CSS.
   renderMobileCards(filtered);
+  updateClearLink();
+  const sortSel = document.getElementById('sort-select');
+  if(sortSel){ const v = sortCol ? sortCol + '|' + sortDir : ''; sortSel.value = [...sortSel.options].some(o => o.value === v) ? v : ''; }
 
   // Lightbox listeners
   tbody.querySelectorAll('.thumb-box').forEach(el=>{
@@ -2317,6 +2331,13 @@ function renderMobileCards(filtered){
   if(!list) return;
   if(!filtered || filtered.length === 0){
     list.innerHTML = '<p style="padding:24px;color:var(--grey);text-align:center">No figures match your filters.</p>';
+    return;
+  }
+  // Sorted (phone Sort capsule or a column sort): one flat list, each card
+  // naming its set.
+  if(sortCol){
+    list.innerHTML = getSortedFlat(filtered).map(d => buildFigureCard(d, false)).join('');
+    bindCardActions(list);
     return;
   }
   // Group by set, in the same order as the table view.
@@ -2583,8 +2604,15 @@ document.querySelectorAll('thead th.sortable').forEach(th=>{
   });
 });
  
+// ── Phone Sort capsule ─────────────────────────────────────────────────
+document.getElementById('sort-select').addEventListener('change', e => {
+  const [col, dir] = (e.target.value || '').split('|');
+  sortCol = col || null; sortDir = dir || 'asc';
+  document.querySelectorAll('thead th.sortable').forEach(t => t.classList.remove('sort-asc','sort-desc'));
+  renderTable();
+});
 // ── Filter listeners ───────────────────────────────────────────────────
-['search-input','character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary','min-msrp','max-msrp']
+['search-input','character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary']
   .forEach(id => document.getElementById(id).addEventListener('input', renderTable));
 ['filter-year','filter-set','filter-type','filter-saga','filter-anime']
   .forEach(id => document.getElementById(id).addEventListener('change', renderTable));
@@ -2952,7 +2980,7 @@ document.getElementById('grail-toggle').addEventListener('click',function(){
   // Recompute the active-filter badge whenever an input changes.
   function refreshBadge(){
     if(!badge) return;
-    const fields = ['character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary','min-msrp','max-msrp'];
+    const fields = ['character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary'];
     let n = 0;
     fields.forEach(id => { const el = document.getElementById(id); if(el && el.value) n++; });
     if(typeof lopOnly !== 'undefined' && lopOnly) n++;
@@ -2967,20 +2995,33 @@ document.getElementById('grail-toggle').addEventListener('click',function(){
   setTimeout(refreshBadge, 0);
 })();
 
-document.getElementById('reset-btn').addEventListener('click',()=>{
-  ['search-input','character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary','min-msrp','max-msrp']
-    .forEach(id => document.getElementById(id).value = '');
+// ── Clear filters / Show all figures ────────────────────────────────
+// A link beside the figure count, shown only when something narrows the
+// list. In Wishlist / Collection it reads "Show all figures" and also goes
+// back to every figure. (Replaces the old Reset and "All" capsules.)
+const FILTER_FIELDS = ['search-input','character-input','filter-year','filter-set','filter-type','filter-saga','filter-anime','min-secondary','max-secondary'];
+function anyFilterOn(){
+  return lopOnly || grailOnly || FILTER_FIELDS.some(id => { const el = document.getElementById(id); return el && el.value; });
+}
+function updateClearLink(shown){
+  const btn = document.getElementById('clear-filters');
+  if(!btn) return;
+  const inList = viewMode === 'watchlist' || viewMode === 'collection';
+  btn.hidden = !(inList || anyFilterOn());
+  btn.textContent = inList ? 'Show all figures ×' : 'Clear filters ×';
+}
+document.getElementById('clear-filters').addEventListener('click',()=>{
+  FILTER_FIELDS.forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
   lopOnly=false;
   grailOnly=false;
   document.getElementById('lop-toggle').classList.remove('active');
   document.getElementById('lop-toggle').setAttribute('aria-pressed','false');
   document.getElementById('grail-toggle').classList.remove('active');
   document.getElementById('grail-toggle').setAttribute('aria-pressed','false');
-  sortCol=null; sortDir='asc';
-  document.querySelectorAll('thead th.sortable').forEach(t=>t.classList.remove('sort-asc','sort-desc'));
-  // Tab back to "All" too — Reset is the user's "panic button".
   viewMode = 'all';
   setActiveTab('all');
+  // let the capsule labels, badges and "More filters" count catch up
+  FILTER_FIELDS.forEach(id => { const el = document.getElementById(id); if(el) el.dispatchEvent(new Event('change', {bubbles: true})); });
   renderTable();
 });
 
@@ -3350,7 +3391,7 @@ function showRankUp(from, to, next, pa, pb, figs){
   const btn = document.getElementById('more-filters-toggle');
   const badge = document.getElementById('mf-count');
   if(!controls || !btn) return;
-  const HIDDEN = ['filter-saga','filter-anime','filter-type','min-secondary','max-secondary','min-msrp','max-msrp'];
+  const HIDDEN = ['filter-year','filter-saga','filter-type','min-secondary','max-secondary'];
   const active = () => HIDDEN.filter(id => { const el = document.getElementById(id); return el && el.value; }).length;
   function setOpen(open){
     controls.classList.toggle('more-closed', !open);

@@ -1016,3 +1016,19 @@ small banners in `img/sets/` are unchanged.
     plain chevron on a small dark dot over the card's top-right corner (centred
     at the right edge when the card is hidden on mid-size screens). Clicking
     anywhere on a heading still folds/opens it.
+- **Filters tidied** (2026-11-30, Cole approved the mock-up):
+  - Desktop: both rows on one six-column grid lined up with the table (the
+    last capsule's knob ends at the table edge); pairs (LOP/Grail,
+    Wishlist/Collection, Price min/max) sit closer than separate filters.
+    Row 1: Search, Character, Kuji Set, Anime, LOP/Grail, Wishlist/Collection.
+    Row 2 (behind "More filters"): Year, Saga, Set Type, Price.
+  - Removed: the MSRP min/max filter, the "All" view button (clicking the lit
+    Wishlist/Collection again already returns to all figures) and the Reset
+    capsule. "Secondary Market" is now "Price".
+  - `#clear-filters` beside the count: "Clear filters ×" when any filter is on,
+    "Show all figures ×" in Wishlist/Collection (also returns to all figures).
+    The count reads "Showing 60 of 408 figures" once something narrows the list.
+  - Phones: a Sort capsule under Search (`#sort-select`: newest, price high→low,
+    low→high; "price" = Mercari in USD, else eBay; sorted cards show as one flat
+    list), and the Filters panel shows two filters per row with nothing past the
+    right edge.
