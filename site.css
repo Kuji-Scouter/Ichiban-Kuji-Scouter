@@ -3743,7 +3743,15 @@ table{min-width:920px}
 .lockon-big .lk-br{border-width:5px;width:14%;height:14%}
 .lockon-big .lk-ret{border-width:3px;width:60%;margin:-30% 0 0 -30%}
 .lockon-big .lk-line{height:6px}
-.is-scrambling{color:#b7ffcf !important;text-shadow:0 0 8px rgba(0,232,102,.7)}
+/* Scouter reading: green climbing digits, then locked in gold */
+.is-reading{color:#8dff9a !important;text-shadow:0 0 8px rgba(125,255,138,.75);font-variant-numeric:tabular-nums}
+.is-locked{animation:scanLock .6s ease-out}
+@keyframes scanLock{0%{text-shadow:0 0 14px rgba(255,215,0,.95)}100%{text-shadow:none}}
+.scan-label{color:#8dff9a !important;font-family:ui-monospace,Menlo,Consolas,monospace !important;letter-spacing:1.5px;font-weight:700}
+.scan-label:not(.scan-locked){animation:scanBlink .35s steps(2) infinite}
+.scan-label.scan-locked{color:var(--gold) !important}
+@keyframes scanBlink{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){.is-locked,.scan-label{animation:none}}
 
 /* B. Versus screen when Compare opens with two or more figures */
 .cm-vs{position:absolute;inset:0;z-index:20;overflow:hidden;border-radius:8px;background:#07070d;display:flex;animation:vsOut .35s 1.75s ease-in forwards}

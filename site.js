@@ -1413,6 +1413,52 @@ function updatedNoteHtml(iso){
 // moves, the rest stays put. Calling it again with the same text does
 // nothing, so re-renders never restart the count; a new value counts on
 // from whatever is showing. Reduced-motion visitors get the value at once.
+// ── Scouter reading ──
+// Like a scouter in the anime: the number climbs up in green to the price and
+// locks in, with "SCANNING" then "LOCKED" on the line under it. Used once per
+// visit where a price first appears (Top 3, Top 10, a figure's pop-up). It
+// never runs on hover, so a price never seems to move once it is shown.
+const _readOnce = new Set();
+function readOnce(key){ if(_readOnce.has(key)) return false; _readOnce.add(key); return true; }
+function scouterReading(el, text, labelEl){
+  if(!el) return;
+  text = String(text);
+  el.dataset.countFinal = text;
+  const m = text.match(/^(.*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!m || still || document.hidden){ if(!el._scanRaf) el.textContent = text; else el._scan.text = text; return; }
+  const to = parseFloat(m[2].replace(/,/g, '')), dec = (m[2].split('.')[1] || '').length, grouped = m[2].indexOf(',') !== -1;
+  el._scan = {to, pre: m[1], post: m[3], text, dec, grouped};
+  if(el._scanRaf) return;                        // already climbing: it carries on to the new number
+  const fmt = (v, s) => s.grouped ? v.toLocaleString('en-US', {minimumFractionDigits: s.dec, maximumFractionDigits: s.dec}) : v.toFixed(s.dec);
+  el.classList.remove('is-locked'); el.classList.add('is-reading');
+  el.textContent = el._scan.pre + '0' + el._scan.post;   // start from zero, never from the price
+  if(labelEl){
+    if(!labelEl.classList.contains('scan-label')) labelEl.dataset.restore = labelEl.textContent;
+    labelEl.classList.add('scan-label'); labelEl.classList.remove('scan-locked');
+    labelEl.textContent = '▲ SCANNING';
+  }
+  const t0 = performance.now(), dur = 1300;
+  const step = now => {
+    const sc = el._scan, k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+    if(k < 1){
+      const v = sc.to * e / (1 + Math.random() * 0.06);   // climbs in uneven jumps, like the anime readout
+      el.textContent = sc.pre + fmt(Math.max(0, v), sc) + sc.post;
+      el._scanRaf = requestAnimationFrame(step);
+      return;
+    }
+    el._scanRaf = 0;
+    el.textContent = sc.text;
+    el._countShown = sc.to;
+    el.classList.remove('is-reading'); el.classList.add('is-locked');
+    if(labelEl){ labelEl.textContent = '▶ LOCKED'; labelEl.classList.add('scan-locked'); }
+    setTimeout(() => {
+      el.classList.remove('is-locked');
+      if(labelEl){ labelEl.classList.remove('scan-label', 'scan-locked'); labelEl.textContent = labelEl.dataset.restore || ''; }
+    }, 1500);
+  };
+  el._scanRaf = requestAnimationFrame(step);
+}
 function countUpText(el, text, ms){
   if(!el) return;
   text = String(text);
@@ -1476,8 +1522,10 @@ function renderTop3Tiles(ranked){
     const st = x.source === 'ebay' ? d.ebayStats : d.mercariStats;
     const where = x.source === 'ebay' ? 'eBay' : 'Mercari JP, converted';
     const basis = st ? where + ' · ' + st.n + ' new sale' + (st.n === 1 ? '' : 's') + (st.low ? ' · low confidence' : '') : where + ' · older average';
-    countUpText(tile.querySelector('.top3-price'), display);
-    tile.querySelector('.top3-basis').textContent = basis;
+    const priceEl = tile.querySelector('.top3-price'), basisEl = tile.querySelector('.top3-basis');
+    if(basisEl.classList.contains('scan-label')) basisEl.dataset.restore = basis; else basisEl.textContent = basis;
+    if(priceEl._scanRaf || readOnce('top3:' + d.id)) scouterReading(priceEl, display, basisEl);
+    else countUpText(priceEl, display);
     tile.setAttribute('aria-label', 'Number ' + (i + 1) + ' most valuable: ' + d.character + ', ' + display + '. Open details');
   });
 }
@@ -1584,6 +1632,12 @@ document.getElementById('top10-list').addEventListener('click', e => {
 });
 document.getElementById('top10-toggle').addEventListener('click',function(){
   const opened = this.classList.toggle('open');
+  if(opened && readOnce('top10')){
+    document.querySelectorAll('#top10-list .t10-card').forEach((c, i) => {
+      const p = c.querySelector('.t10-price');
+      if(p) setTimeout(() => scouterReading(p, p.textContent, c.querySelector('.t10-basis')), 120 + i * 90);
+    });
+  }
   document.getElementById('top10-body').classList.toggle('visible');
   this.setAttribute('aria-expanded', opened);
 });
@@ -2515,6 +2569,7 @@ function openLightbox(e){
   const mDisp = mNative ? formatCurrency(convertFromTo(+mNative, 'JPY', displayCurrency), displayCurrency) : '—';
   const eDisp = eNative ? formatCurrency(convertFromTo(+eNative, 'USD', displayCurrency), displayCurrency) : '—';
   const msrpDisp = msrp ? formatCurrency(convertFromTo(+msrp, 'USD', displayCurrency), displayCurrency) : '—';
+  stats.dataset.figId = id;
   stats.innerHTML = `
     <div class="lightbox-stat"><div class="ls-label">MSRP</div><div class="ls-value">${msrpDisp}</div></div>
     <div class="lightbox-stat"><div class="ls-label">Mercari JP</div><div class="ls-value">${mDisp}</div></div>
@@ -4977,30 +5032,6 @@ function renderCompareSearch(){
 }
 // ── Scouter lock-on (pictures) ──────────────────────────────────────────
 const MOTION_OK = () => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-// Scramble the digits of every price inside `root` for `ms`, then put the
-// real text back. Works on text nodes, so arrows, icons and links stay put.
-function scramblePrices(root, ms){
-  if(!root) return;
-  const els = root.matches('.ls-value') ? [root] : root.querySelectorAll('.price-main, .top3-price, .t10-price, .ls-value, .cm-mkt-price, .fc-price-value, .fc-price');
-  const nodes = [];
-  els.forEach(el => {
-    if(el._scrambling) return;
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    let n; const mine = [];
-    while((n = w.nextNode())){ if(/\d/.test(n.nodeValue)) mine.push({n, text: n.nodeValue}); }
-    if(mine.length){ el._scrambling = true; el.classList.add('is-scrambling'); nodes.push({el, mine}); }
-  });
-  if(!nodes.length) return;
-  const t0 = performance.now();
-  const tick = setInterval(() => {
-    const done = performance.now() - t0 >= ms;
-    nodes.forEach(({el, mine}) => {
-      mine.forEach(o => { o.n.nodeValue = done ? o.text : o.text.replace(/\d/g, () => Math.floor(Math.random() * 10)); });
-      if(done){ el._scrambling = false; el.classList.remove('is-scrambling'); }
-    });
-    if(done) clearInterval(tick);
-  }, 60);
-}
 const LOCK_PIC = '.thumb-box:not(.thumb-empty), .figure-card .fc-thumb, .t10-img, .top3-pic, .cm-col-thumb';
 const LOCK_HOST = 'tr, .figure-card, .t10-card, .top3-tile, .cm-col';
 function lockOverlay(big, tag){
@@ -5015,7 +5046,6 @@ function scouterLockOn(pic){
   pic._locking = true;
   const o = lockOverlay(false, false);
   pic.appendChild(o);
-  scramblePrices(pic.closest(LOCK_HOST), 650);
   setTimeout(() => { o.remove(); pic._locking = false; }, 1250);
 }
 // Whole card for the Top 3 tiles and the Top 10 cards, the picture itself
@@ -5037,8 +5067,8 @@ document.addEventListener('pointerdown', e => {
   const t = lockTargetFor(e.target);
   if(t) scouterLockOn(t.pic);
 }, {passive: true});
-// Figure pop-up: a bigger lock-on over the large picture, and the three
-// prices under it scramble before they settle.
+// Figure pop-up: a bigger lock-on over the large picture, and (the first time
+// a figure is opened per visit) a scouter reading on its prices.
 function lockLightbox(){
   if(!MOTION_OK()) return;
   const inner = document.getElementById('lightbox-inner'), img = document.getElementById('lightbox-img');
@@ -5049,7 +5079,13 @@ function lockLightbox(){
     const o = lockOverlay(true, true);
     o.style.cssText = 'inset:auto;left:' + img.offsetLeft + 'px;top:' + img.offsetTop + 'px;width:' + img.offsetWidth + 'px;height:' + img.offsetHeight + 'px;border-radius:6px';
     inner.appendChild(o);
-    document.querySelectorAll('#lightbox-stats .ls-value').forEach(v => { if(!/^\d{4}$/.test(v.textContent.trim())) scramblePrices(v, 800); });   // prices only, not the year
+    const fid = document.getElementById('lightbox-stats').dataset.figId;
+    if(fid && readOnce('lb:' + fid)){
+      document.querySelectorAll('#lightbox-stats .lightbox-stat').forEach(t => {
+        const lab = t.querySelector('.ls-label'), v = t.querySelector('.ls-value');
+        if(v && lab && /msrp|mercari|ebay/i.test(lab.textContent)) scouterReading(v, v.textContent);   // prices only, not the height
+      });
+    }
     setTimeout(() => o.remove(), 1700);
   };
   if(img.complete && img.naturalWidth) setTimeout(run, 60);

@@ -902,3 +902,14 @@ least one character** (a new character needs a line in `CHARACTER_DEFS`).
   popularity poll (DRAGON BALL THE ONE, results 24 Jan 2026: Goku, Vegeta,
   Gohan, Piccolo, Vegito, Trunks, Bardock, Android 18, Cell, Frieza), then the
   rest by number of figures (`CHAR_POPULARITY`).
+
+## Scouter reading instead of scrambled prices (2026-11-30)
+
+Visitors read the old hover effect (random digits flickering) as the price
+itself changing. Now, like a scouter in the anime, a price climbs up in green
+to its value and locks in ("▲ SCANNING" → "▶ LOCKED" on the line under it):
+`scouterReading()` in `site.js`. It runs once per visit where a price first
+appears: the Top 3 tiles on load, the Top 10 the first time it is opened, and
+a figure's pop-up prices the first time that figure is opened (not the Height
+tile). Hovering a picture still shows the green lock-on over the picture, but
+no price ever changes on hover. Skipped for visitors who ask for less motion.
