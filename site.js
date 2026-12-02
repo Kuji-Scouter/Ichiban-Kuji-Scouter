@@ -3743,8 +3743,43 @@ function initArtShelf(){
   row.addEventListener('error', e => { const b = e.target.closest && e.target.closest('.as-item'); if(b) b.remove(); }, true);
   const nudge = dir => row.scrollBy({left: dir * row.clientWidth * .8, behavior: MOTION_OK() ? 'smooth' : 'auto'});
   const p = document.getElementById('as-prev'), n = document.getElementById('as-next');
-  if(p) p.onclick = () => nudge(-1);
-  if(n) n.onclick = () => nudge(1);
+  if(p) p.onclick = () => { holdShelf(); nudge(-1); };
+  if(n) n.onclick = () => { holdShelf(); nudge(1); };
+  startShelfDrift(row);
+}
+// Slow slideshow (2026-12-01): the shelf drifts on its own at a calm pace,
+// back and forth end to end. It stops while the mouse is over it, for a few
+// seconds after any touch, wheel or arrow press, while a picture is open,
+// when the shelf is off screen or the tab is hidden, and never runs for
+// people whose device asks for reduced motion. Snapping to each picture is
+// switched off while it runs, or the browser would keep pulling it back.
+let _shelfHoldUntil = 0;
+function holdShelf(ms){ _shelfHoldUntil = performance.now() + (ms || 5000); }
+function startShelfDrift(row){
+  if(!MOTION_OK() || !window.requestAnimationFrame) return;
+  const SPEED = 22;            // pixels per second
+  let onScreen = false, hover = false, dir = 1, last = 0, acc = 0, edgeWait = 0;
+  row.style.scrollSnapType = 'none';
+  if('IntersectionObserver' in window) new IntersectionObserver(es => { onScreen = es[0].isIntersecting; }, {threshold: .3}).observe(row);
+  else onScreen = true;
+  row.addEventListener('mouseenter', () => { hover = true; });
+  row.addEventListener('mouseleave', () => { hover = false; });
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(ev => row.addEventListener(ev, () => holdShelf(), {passive: true}));
+  const gv = document.getElementById('gal-view');
+  const tick = now => {
+    const dt = last ? Math.min(now - last, 100) : 0; last = now;
+    const paused = hover || !onScreen || document.hidden || now < _shelfHoldUntil || (gv && !gv.hidden);
+    if(!paused && now >= edgeWait){
+      acc += dir * SPEED * dt / 1000;
+      const whole = acc < 0 ? Math.ceil(acc) : Math.floor(acc);
+      if(whole){ row.scrollLeft += whole; acc -= whole; }
+      const end = row.scrollWidth - row.clientWidth;
+      if(dir > 0 && row.scrollLeft >= end - 1){ dir = -1; acc = 0; edgeWait = now + 2500; }
+      else if(dir < 0 && row.scrollLeft <= 0){ dir = 1; acc = 0; edgeWait = now + 2500; }
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initArtShelf); else initArtShelf();
 

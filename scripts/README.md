@@ -1076,3 +1076,11 @@ small banners in `img/sets/` are unchanged.
   - **Gallery:** 32 more pieces in `GALLERY_ART` (69 Toriyama pieces, 225 pictures in all).
   - **Sharper copies:** 19 existing gallery pieces replaced by the zip's larger versions of the same pictures (old ones kept in the tools repo, `art-backup/`, not committed).
 - **Tweaks** (2026-12-02, Cole): character banners add Toriyama art only when the character has 1–2 figures (King Piccolo, Tao, Pilaf, the Ginyu Force, Dodoria, Zarbon); everyone else shows figures only. A changed sort (Sort capsule or a column heading) now shows the reset link ("Reset ×", or "Clear filters ×" when filters are on too, which also resets the sort). Desktop Sort capsule is 128px, sized to its longest option.
+
+## Gallery slow slideshow (2026-12-01)
+The gallery shelf now drifts on its own (about 22 pixels a second), end to end and back,
+with a short rest at each end. It stops while the mouse is over it, for 5 seconds after a
+touch, wheel or arrow press, while a picture is open, when the shelf is off screen or the
+tab is hidden, and never runs when the device asks for reduced motion. Picture snapping is
+off while it runs. Code: `startShelfDrift()` and `holdShelf()` in site.js. Kuji box photos
+were looked at and declined.
