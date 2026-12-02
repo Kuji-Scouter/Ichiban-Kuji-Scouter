@@ -1137,3 +1137,10 @@ as img/scouter-recoome-shock.jpg plus img/opt/ms/scouter-recoome-shock.webp.
 
 ### "More filters" button on phones (2026-12-02, v 2026-12-02s)
 - Beside Sort the Filters button was a small dark box that was easy to miss (Cole thought the filters were gone). It now has a "More filters" heading lined up with "Sort", an orange outline with gold lettering, and reads "Show filters" / "Hide filters" (site.js, the mobile filter accordion). The orange count still shows how many filters are on. Applies up to 900px; desktop unchanged.
+
+### iPhone (Safari) pass (2026-12-02, v 2026-12-02t)
+- **Root cause of the overlapping filters on iPhone:** an old phone rule (`.ctrl-group{min-width:100%!important}`, max-width:600) makes every filter box as wide as the whole filter area in Safari/WebKit (Chrome reads the 100% as the box's own grid slot). So on iPhones Sort sat under the More filters button and the filter pairs piled up. Fixed with `#controls .ctrl-group{min-width:0!important}` in the ≤900px grid. Chrome's phone emulation does NOT show this: test phone layouts in WebKit (`.claude/pricing/ui/shot.swift` + `probe.js`; build with `swiftc -O shot.swift -o shot`, run `./shot URL WIDTH HEIGHT out.png "async JS"`).
+- **iPhone auto-zoom:** tapping a text box with lettering under 16px (Search, Character, Min, Max) zoomed the page in and left it zoomed. index.html now adds `maximum-scale=1.0` to the viewport on iPhone/iPad only (pinch-zoom still works there); Android untouched.
+- Drop-down words (and "$ USD") centred in Safari (`text-align-last:center`).
+- Phone footer has room under the last line so the flying-Goku back-to-top button no longer covers the disclaimer/privacy links.
+- Rank-up pop-up on phones: bigger picture, stats centred in a shorter panel (no empty band).

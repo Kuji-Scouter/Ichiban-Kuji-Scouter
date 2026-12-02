@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<!-- iPhones zoom the whole page in when a text box with lettering under 16px
+     is tapped (Search, Character, Min, Max), and it stays zoomed. On iPhone
+     and iPad only, stop that automatic zoom; pinch-to-zoom still works there.
+     Android is left alone so people can always pinch-zoom. (2026-12-02) -->
+<script>if(/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1.0, maximum-scale=1.0');}</script>
 <title>Ichiban Kuji Scouter — Dragon Ball Figure Price Tracker</title>
 
 <!-- ── SEO (3.1) ────────────────────────────────────────────────────── -->
@@ -171,7 +176,7 @@
 })();
 </script>
 
-<link rel="stylesheet" href="site.css?v=2026-12-02s"/>
+<link rel="stylesheet" href="site.css?v=2026-12-02t"/>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "e375de55ee6e424fbefd021fc57412a9"}'></script>
 </head>
 <body>
@@ -729,9 +734,9 @@
 
 <!-- RAW_SETS dataset (extracted from index.html). Loaded before the main
      script so window.RAW_SETS is defined by the time the app runs. -->
-<script src="data/raw-sets.js?v=2026-12-02s"></script>
+<script src="data/raw-sets.js?v=2026-12-02t"></script>
 
-<script src="site.js?v=2026-12-02s"></script>
+<script src="site.js?v=2026-12-02t"></script>
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {

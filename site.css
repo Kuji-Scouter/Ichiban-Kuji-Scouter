@@ -5100,3 +5100,26 @@ tr.set-header .sh-meta,.card-set-header .csh-meta{opacity:1;text-shadow:0 1px 1p
   #controls #filter-collapse-toggle .fct-chevron{margin-left:0;color:#FFD700}
   #controls #filter-collapse-toggle[aria-expanded="true"]{background:rgba(255,107,0,.28)}
 }
+
+/* iPhone fix, 2026-12-02 (Cole): an old phone rule (.ctrl-group
+   min-width:100%) made every filter box as wide as the whole filter area in
+   Safari (Chrome reads it differently), so on iPhones Sort sat under the
+   More filters button and the filter pairs piled on top of each other.
+   In the phone/tablet grid each box now fits its own slot. Safari also
+   left-aligned the words in the drop-downs; they are centred like Chrome. */
+@media(max-width:900px){
+  #controls .ctrl-group{min-width:0 !important;max-width:100%}
+}
+#controls select{text-align-last:center}
+#toolbar #currency-select{text-align-last:center}
+/* Phones: room under the footer so the flying-Goku "back to top" button
+   never covers the last line (the disclaimer and privacy links). 2026-12-02 */
+@media(max-width:700px){ #footer{padding-bottom:110px} }
+/* Rank-up pop-up on phones (2026-12-02): the stats sat at the bottom of a
+   tall blue panel with an empty band above them. The picture now gets more
+   of the screen and the stats sit in the middle of a shorter panel. */
+@media(max-width:700px),(orientation:portrait){
+  #rank-up .ru-panel{height:48%;justify-content:center;padding:6vh 5vw 4vh}
+  #rank-up.s3 .ru-por{inset:0 0 46% 0}
+  #rank-up .ru-big{top:44%}
+}
