@@ -5000,3 +5000,16 @@ tr.set-header .sh-row .set-collapse-btn:hover,
 /* Sort capsule sized to its words on desktop (2026-12-02): it read bigger than
    it needed to next to the Price pair. */
 @media(min-width:701px){ #controls .ctrl-sort{width:128px} }
+
+/* Even spacing between the header bands (2026-12-01): the gaps from the
+   stats line down to the column headings were 12/16/14/8px; now 20/20/16/14
+   on computers. Phones keep their own tighter spacing. */
+@media(min-width:701px){
+  #collector-panels{margin-bottom:20px}
+  #top10-section{margin-bottom:20px}
+  #controls{margin-bottom:16px}
+  #result-info-line{margin-bottom:14px}
+}
+/* Set banner countdown ("in 67 days · 6 prizes") sat on bright art and was
+   hard to read; a stronger dark halo keeps it legible on any picture. */
+tr.set-header .sh-meta,.card-set-header .csh-meta{opacity:1;text-shadow:0 1px 1px #000,0 0 4px #000,0 0 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)}

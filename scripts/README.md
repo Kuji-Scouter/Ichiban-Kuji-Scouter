@@ -1084,3 +1084,8 @@ touch, wheel or arrow press, while a picture is open, when the shelf is off scre
 tab is hidden, and never runs when the device asks for reduced motion. Picture snapping is
 off while it runs. Code: `startShelfDrift()` and `holdShelf()` in site.js. Kuji box photos
 were looked at and declined.
+
+## Even header spacing + readable countdowns (2026-12-01)
+On computers the gaps from the stats line to the column headings are now 20/20/16/14px
+(were 12/16/14/8). The set-banner line ("13 Mar 2027 · in 102 days · 5 prizes") has a
+stronger dark halo so it reads over bright art. Both are at the end of site.css.
