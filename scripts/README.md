@@ -1106,3 +1106,10 @@ using its pop-up scene. Reached = colour + gold border + tick (+ date when recor
 not reached = faint grey teaser with "x to go"; the next one per row has a progress bar.
 About 40% shorter. Small copies live in img/opt/ms/ (400px webp), falling back to the
 full picture. Code: _milestoneListHtml() in site.js, .msg-* rules at the end of site.css.
+
+## Milestones follow what you own now; $9,000 Nappa (2026-12-01)
+Profile tiles show "Reached" only while the collection still meets the milestone (the
+once-only pop-up record no longer counts). Value milestones are now $500, $1,000 and
+$9,000 (Nappa, "What!? 9000!?"); $5,000 and $10,000 were dropped. The value row has three
+tiles, centred, the same size as the figure tiles. Nappa's tile uses pos '50% 6%' so his
+face shows.

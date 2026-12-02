@@ -1046,8 +1046,9 @@ const WORTH_MILESTONES = [
   // Value = power level, so each is a scouter reading from the Saiyan saga (2026-12-01):
   { n: 500,   art: 'img/scouter-bg-piccolo.jpg' },  // Raditz scans Piccolo (322, then 408)
   { n: 1000,  art: 'img/scouter-bg-kid-goku.jpg' }, // Gohan's hidden power: the scouter reads 1,307
-  { n: 5000,  art: 'img/scouter-nappa-9000.jpg' }, // Nappa: "What!? 9000!?" (Dragon Ball Wiki screenshot)
-  { n: 10000, art: 'img/scouter-bg-vegeta.jpg' },   // Vegeta: "It's over 9000!" 
+  // Nappa: "What!? 9000!?", so this one is $9,000 (Cole, 2026-12-01; the old
+  // $5,000 and $10,000 steps were dropped). pos keeps his face in the tile.
+  { n: 9000,  art: 'img/scouter-nappa-9000.jpg', pos: '50% 6%' },
 ];
 
 // Profile milestones (redesigned 2026-12-01): two rows of picture tiles,
@@ -1060,8 +1061,8 @@ function _milestoneListHtml(figs, worthUsd){
   const day = iso => { try{ return new Date(iso).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); }catch(e){ return ''; } };
   const row = (list, kind, have) => {
     let nextShown = false;
-    return '<div class="msg-row">' + list.map((m, i) => {
-      const id = kind + '-' + m.n, left = m.n - have, got = !!fired[id] || left <= 0;
+    return '<div class="msg-row msg-n' + list.length + '">' + list.map((m, i) => {
+      const id = kind + '-' + m.n, left = m.n - have, got = left <= 0; // what you have now, not what you once had
       const label = kind === 'figs' ? m.n + ' figures' : _usd0(m.n) + ' worth';
       const small = 'img/opt/ms/' + m.art.replace(/^img\//, '').replace(/\.jpg$/, '.webp');
       let cls = got ? 'is-got' : '', bar = '', sub;
@@ -1074,7 +1075,7 @@ function _milestoneListHtml(figs, worthUsd){
           bar = '<span class="msg-bar"><i style="width:' + pct.toFixed(0) + '%"></i></span>';
         }
       }
-      return '<div class="msg ' + cls + '" title="' + esc(label) + ' · ' + esc(sub) + '"><span class="msg-pic"><img loading="lazy" decoding="async" src="' + small + '" onerror="this.onerror=null;this.src=\'' + m.art + '\'" alt=""><b>' + esc(label) + '</b></span>'
+      return '<div class="msg ' + cls + '" title="' + esc(label) + ' · ' + esc(sub) + '"><span class="msg-pic"><img loading="lazy" decoding="async" src="' + small + '"' + (m.pos ? ' style="object-position:' + m.pos + '"' : '') + ' onerror="this.onerror=null;this.src=\'' + m.art + '\'" alt=""><b>' + esc(label) + '</b></span>'
         + bar + '<small>' + esc(sub) + '</small></div>';
     }).join('') + '</div>';
   };
