@@ -1094,3 +1094,8 @@ stronger dark halo so it reads over bright art. Both are at the end of site.css.
 Mercari/eBay prices are always white; only the small ▲/▼ arrow and the trend line are
 green/red. MSRP is white with a faint outline and turns blue on hover. The MFC pill is
 unchanged (Cole picked it earlier). Rules at the end of site.css.
+
+## Fix: Move to phone inside the Profile window (2026-12-01)
+The Profile window stops clicks from bubbling up, so its "⇄ Move to phone" button never
+reached the page-wide listener (the footer button worked). The Profile's own click
+handler now opens it too. Any new button inside the Profile needs handling there.

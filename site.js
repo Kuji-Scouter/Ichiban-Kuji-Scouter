@@ -4142,6 +4142,8 @@ window.addEventListener('resize', () => {
       if(e.target.closest('[data-shenron]')) summonShenron('Shenron', 'Your wish has been granted');
       const sb = e.target.closest('[data-share-card]');
       if(sb && window._scouterCard) shareScouterCard(window._scouterCard, sb);
+      // Move to phone lives here too; the document-level listener never hears it.
+      if(e.target.closest('[data-move-collection]')) openMoveCollection();
     };
   }
   function open(){
