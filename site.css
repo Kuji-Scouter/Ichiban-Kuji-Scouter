@@ -5013,3 +5013,10 @@ tr.set-header .sh-row .set-collapse-btn:hover,
 /* Set banner countdown ("in 67 days · 6 prizes") sat on bright art and was
    hard to read; a stronger dark halo keeps it legible on any picture. */
 tr.set-header .sh-meta,.card-set-header .csh-meta{opacity:1;text-shadow:0 1px 1px #000,0 0 4px #000,0 0 10px rgba(0,0,0,.95),0 0 18px rgba(0,0,0,.8)}
+/* Calmer row colours (2026-12-01): Mercari/eBay prices stay white; the
+   small ▲/▼ arrow and the trend line alone carry green/red, so a falling
+   price no longer looks like a warning. MSRP is white too and turns blue
+   only on hover (it is still a link to the store). MFC pill unchanged. */
+.price-display.has-value.price-text-up,.price-display.has-value.price-text-down{color:var(--white)}
+.bbts-link{color:#e6e6ee;border-color:rgba(255,255,255,.22)}
+.bbts-link:hover{color:var(--cyan);border-color:var(--cyan);background:rgba(110,220,255,.12)}

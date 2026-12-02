@@ -1089,3 +1089,8 @@ were looked at and declined.
 On computers the gaps from the stats line to the column headings are now 20/20/16/14px
 (were 12/16/14/8). The set-banner line ("13 Mar 2027 · in 102 days · 5 prizes") has a
 stronger dark halo so it reads over bright art. Both are at the end of site.css.
+
+## Calmer row colours (2026-12-01)
+Mercari/eBay prices are always white; only the small ▲/▼ arrow and the trend line are
+green/red. MSRP is white with a faint outline and turns blue on hover. The MFC pill is
+unchanged (Cole picked it earlier). Rules at the end of site.css.
