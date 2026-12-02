@@ -1050,19 +1050,35 @@ const WORTH_MILESTONES = [
   { n: 10000, art: 'img/scouter-bg-vegeta.jpg' },   // Vegeta: "It's over 9000!" 
 ];
 
-// Profile list of milestones: reached ones with their date, the rest with how far to go.
+// Profile milestones (redesigned 2026-12-01): two rows of picture tiles,
+// figures on top and collection worth below, each using the scene its pop-up
+// shows. Reached = full colour, gold border and a tick; not reached = faint
+// grey teaser with how far to go; the next one in each row gets a progress bar.
+// Tiles load small copies from img/opt/ms/ and fall back to the full picture.
 function _milestoneListHtml(figs, worthUsd){
   const fired = _loadFiredMilestones();
   const day = iso => { try{ return new Date(iso).toLocaleDateString('en-US', {month: 'short', day: 'numeric'}); }catch(e){ return ''; } };
-  const rows = [
-    ...FIG_MILESTONES.map(m => ({id: 'figs-' + m.n, name: m.n + ' figures collected', mark: String(m.n), left: m.n - figs, unit: n => n + ' to go'})),
-    ...WORTH_MILESTONES.map(m => ({id: 'worth-' + m.n, name: 'Collection worth ' + _usd0(m.n), mark: '$', left: m.n - worthUsd, unit: n => _usd0(n) + ' to go'})),
-  ];
-  return '<div class="ams-title">Milestones</div><ul class="ms-list">' + rows.map(r => {
-    const got = !!fired[r.id] || r.left <= 0;
-    return '<li class="' + (got ? 'is-got' : '') + '"><em>' + (got ? '✓' : esc(r.mark)) + '</em><span>' + esc(r.name) + '</span><small>'
-      + (got ? (fired[r.id] ? esc(day(fired[r.id])) : 'Reached') : esc(r.unit(r.left))) + '</small></li>';
-  }).join('') + '</ul>';
+  const row = (list, kind, have) => {
+    let nextShown = false;
+    return '<div class="msg-row">' + list.map((m, i) => {
+      const id = kind + '-' + m.n, left = m.n - have, got = !!fired[id] || left <= 0;
+      const label = kind === 'figs' ? m.n + ' figures' : _usd0(m.n) + ' worth';
+      const small = 'img/opt/ms/' + m.art.replace(/^img\//, '').replace(/\.jpg$/, '.webp');
+      let cls = got ? 'is-got' : '', bar = '', sub;
+      if(got) sub = fired[id] ? 'Reached ' + day(fired[id]) : 'Reached';
+      else {
+        sub = (kind === 'figs' ? left : _usd0(left)) + ' to go';
+        if(!nextShown){
+          nextShown = true; cls = 'is-next';
+          const from = i ? list[i - 1].n : 0, pct = Math.max(0, Math.min(100, (have - from) / (m.n - from) * 100));
+          bar = '<span class="msg-bar"><i style="width:' + pct.toFixed(0) + '%"></i></span>';
+        }
+      }
+      return '<div class="msg ' + cls + '" title="' + esc(label) + ' · ' + esc(sub) + '"><span class="msg-pic"><img loading="lazy" decoding="async" src="' + small + '" onerror="this.onerror=null;this.src=\'' + m.art + '\'" alt=""><b>' + esc(label) + '</b></span>'
+        + bar + '<small>' + esc(sub) + '</small></div>';
+    }).join('') + '</div>';
+  };
+  return '<div class="ams-title">Milestones</div><div class="msg-wrap">' + row(FIG_MILESTONES, 'figs', figs) + row(WORTH_MILESTONES, 'worth', worthUsd) + '</div>';
 }
 function _loadFiredMilestones(){
   try{

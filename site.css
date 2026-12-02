@@ -4931,15 +4931,6 @@ tr.set-header .sh-row .set-collapse-btn:hover,
   #achievement-toast{left:12px;right:12px;bottom:12px;width:auto}
 }
 /* Profile: milestones list */
-.ms-list{list-style:none;margin:0 0 6px;padding:0}
-.ms-list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #22222e}
-.ms-list li:first-child{border-top:0}
-.ms-list em{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
-  background:#2a2a3a;color:#8a8a98;font:800 12px 'Nunito',system-ui,sans-serif}
-.ms-list li.is-got em{background:#FFD700;color:#111}
-.ms-list span{flex:1;font:700 13.5px 'Nunito',system-ui,sans-serif;color:#7a7a88}
-.ms-list li.is-got span{color:#fff}
-.ms-list small{color:#a9a9b8;font:600 12px 'Nunito',system-ui,sans-serif;white-space:nowrap}
 
 /* Profile buttons side by side */
 .pl-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
@@ -5020,3 +5011,22 @@ tr.set-header .sh-meta,.card-set-header .csh-meta{opacity:1;text-shadow:0 1px 1p
 .price-display.has-value.price-text-up,.price-display.has-value.price-text-down{color:var(--white)}
 .bbts-link{color:#e6e6ee;border-color:rgba(255,255,255,.22)}
 .bbts-link:hover{color:var(--cyan);border-color:var(--cyan);background:rgba(110,220,255,.12)}
+
+/* Profile milestones as picture tiles (2026-12-01): reached = colour + gold
+   border + tick; not reached = faint grey teaser; next one has a progress bar. */
+.msg-wrap{margin:0 0 8px}
+.msg-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.msg{min-width:0;text-align:center}
+.msg-pic{position:relative;display:block;aspect-ratio:2/1;border-radius:7px;overflow:hidden;background:#000;border:1px solid #2a2a3a}
+.msg-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.msg-pic b{position:absolute;left:0;right:0;bottom:0;padding:8px 4px 2px;background:linear-gradient(transparent,rgba(0,0,0,.85));font:400 17px/1 'Bebas Neue',system-ui,sans-serif;letter-spacing:.5px;color:#fff;text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msg.is-got .msg-pic{border:2px solid #FFD700;box-shadow:0 0 10px rgba(255,215,0,.35)}
+.msg.is-got .msg-pic::after{content:'✓';position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#FFD700;color:#111;font:900 11px/18px 'Nunito',sans-serif}
+.msg:not(.is-got) .msg-pic img{filter:grayscale(1) brightness(.35)}
+.msg:not(.is-got) .msg-pic b{color:#9a9aa8}
+.msg.is-next .msg-pic{border-color:#5a5a6e}
+.msg small{display:block;margin-top:3px;font:700 10.5px/1.2 'Nunito',system-ui,sans-serif;color:#a9a9b8}
+.msg.is-got small{color:#FFD700}
+.msg-bar{display:block;height:4px;margin:4px 6px 0;border-radius:3px;background:#2a2a3a;overflow:hidden}
+.msg-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a1f,#FFD700)}
+@media(max-width:520px){.msg-row{gap:5px}.msg-pic{aspect-ratio:16/10}.msg.is-got .msg-pic::after{top:2px;right:2px;width:14px;height:14px;font-size:9px;line-height:14px}.msg-pic b{font-size:12px;letter-spacing:0;padding:6px 1px 2px}.msg small{font-size:9.5px}}

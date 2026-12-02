@@ -1099,3 +1099,10 @@ unchanged (Cole picked it earlier). Rules at the end of site.css.
 The Profile window stops clicks from bubbling up, so its "⇄ Move to phone" button never
 reached the page-wide listener (the footer button worked). The Profile's own click
 handler now opens it too. Any new button inside the Profile needs handling there.
+
+## Profile milestones as picture tiles (2026-12-01)
+The eight text rows became two rows of four tiles (figures, then collection worth), each
+using its pop-up scene. Reached = colour + gold border + tick (+ date when recorded);
+not reached = faint grey teaser with "x to go"; the next one per row has a progress bar.
+About 40% shorter. Small copies live in img/opt/ms/ (400px webp), falling back to the
+full picture. Code: _milestoneListHtml() in site.js, .msg-* rules at the end of site.css.
