@@ -3125,7 +3125,11 @@ document.getElementById('sort-select').addEventListener('change', e => {
     hit.setAttribute('aria-label', sel.getAttribute('aria-label') || (host.querySelector('label') || {}).textContent || id);
     host.appendChild(hit);
     place(sel, hit);
-    if(window.ResizeObserver) new ResizeObserver(() => place(sel, hit)).observe(sel);
+    // keep the see-through button on its capsule when the capsule moves as
+    // well as when it changes size (turning a phone, opening Filters); a stale
+    // one could sit past the screen edge and let the page slide sideways
+    if(window.ResizeObserver){ const ro = new ResizeObserver(() => place(sel, hit)); ro.observe(sel); ro.observe(host); }
+    window.addEventListener('resize', () => place(sel, hit));
     hit.addEventListener('click', () => { if(open && open.sel === sel) closeAll(); else { place(sel, hit); render(sel, hit); } });
   });
   document.addEventListener('pointerdown', e => { if(open && !open.panel.contains(e.target) && e.target !== open.hit) closeAll(); });
@@ -3588,7 +3592,7 @@ function showRankUp(from, to, next, pa, pb, figs){
   // empty spot at the end of that row, next to Sort, and slides there; closing
   // slides it back to the count line.
   const home = btn.parentElement;
-  const wide = window.matchMedia('(min-width:701px)');
+  const wide = window.matchMedia('(min-width:901px)');
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
   function setOpen(open, slide){
     const before = btn.getBoundingClientRect();

@@ -1125,3 +1125,12 @@ Cole wanted a Namek-arc "scouter reads how strong they are" scene instead of Tor
 Frieza line art (didn't match the anime-frame row, cropped badly). Picked from the Dragon
 Ball Wiki Scouter page: Recoome_surprised.png (1280x719, downloaded with Cole's OK), saved
 as img/scouter-recoome-shock.jpg plus img/opt/ms/scouter-recoome-shock.webp.
+
+### Phone and tablet layout pass (2026-12-01, v 2026-12-02r)
+- **Filters between 701 and 900px** (tablets, phones turned sideways, narrow windows): the desktop row squeezed every capsule into one line, so they overlapped and their words were cut off. Up to 900px the filters now use the "Filters" panel (site.css: the `max-width:900px` / `min-width:901px` filter blocks; site.js: the More filters `wide` check is now 901px). 761–900px: Search, Sort and Filters on one line, four capsules to a row. 601–760px: two to a row at phone width, centred.
+- **Phones:** Sort and the Filters button sit side by side under Search instead of Sort stretching across the screen.
+- **Picker tap areas** (the see-through buttons over Year, Kuji set, Sort, currency, etc.) now follow their capsule when it moves, not only when it resizes. After a phone was turned, a stale one could sit past the screen edge and let the page slide sideways.
+- **Figure-card buttons:** Own, − +, Watch, Compare and Links fit on one row again from 360px up (since − + were added, Links took its own line on most phones).
+- **Top 10 on phones:** the open list sits under its own heading; Next Kuji follows it.
+- **"Prices checked" date** no longer splits across two lines.
+- Not changed: the price table between 701 and ~940px is still wider than the screen and scrolls sideways (the phone cards looked unfinished at that width; a tablet card layout would need its own design).
