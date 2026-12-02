@@ -1043,12 +1043,12 @@ const FIG_MILESTONES = [
   { n: 100, art: 'img/art-toriyama-59.jpg' },           // the entire cast together
 ];
 const WORTH_MILESTONES = [
-  // Value = power level, so each is a scouter reading from the Saiyan saga (2026-12-01):
-  { n: 500,   art: 'img/scouter-bg-piccolo.jpg' },  // Raditz scans Piccolo (322, then 408)
+  // Value = power level, so each is a scouter reading (Cole's picks, 2026-12-01):
   { n: 1000,  art: 'img/scouter-bg-kid-goku.jpg' }, // Gohan's hidden power: the scouter reads 1,307
-  // Nappa: "What!? 9000!?", so this one is $9,000 (Cole, 2026-12-01; the old
-  // $5,000 and $10,000 steps were dropped). pos keeps his face in the tile.
-  { n: 9000,  art: 'img/scouter-nappa-9000.jpg', pos: '50% 6%' },
+  { n: 5000,  art: 'img/scouter-bg-vegeta.jpg' },   // Vegeta in the scouter's sights
+  // Nappa: "What!? 9000!?" -- at $9,001 so it lines up with the "over 9000" rank.
+  { n: 9001,  art: 'img/scouter-nappa-9000.jpg', label: 'Over $9,000', pos: '50% 6%' },
+  { n: 20000, art: 'img/art-tori-frieza.jpg', pos: '50% 22%' }, // Frieza: power level 530,000
 ];
 
 // Profile milestones (redesigned 2026-12-01): two rows of picture tiles,
@@ -1063,7 +1063,7 @@ function _milestoneListHtml(figs, worthUsd){
     let nextShown = false;
     return '<div class="msg-row msg-n' + list.length + '">' + list.map((m, i) => {
       const id = kind + '-' + m.n, left = m.n - have, got = left <= 0; // what you have now, not what you once had
-      const label = kind === 'figs' ? m.n + ' figures' : _usd0(m.n) + ' worth';
+      const label = kind === 'figs' ? m.n + ' figures' : (m.label || _usd0(m.n) + ' worth');
       const small = 'img/opt/ms/' + m.art.replace(/^img\//, '').replace(/\.jpg$/, '.webp');
       let cls = got ? 'is-got' : '', bar = '', sub;
       if(got) sub = fired[id] ? 'Reached ' + day(fired[id]) : 'Reached';
@@ -1134,9 +1134,9 @@ function _checkMilestoneTriggers(prev, now){
       const nx = WORTH_MILESTONES[i + 1];
       window.showAchievement({
         label: 'Power level milestone',
-        title: 'Collection worth ' + _usd0(m.n),
-        what: 'Your figures are now worth over <b>' + _usd0(m.n) + '</b> (power level ' + Math.round(now.worthUsd).toLocaleString('en-US') + ').',
-        next: nx ? 'Next: ' + _usd0(nx.n) + ' (' + _usd0(nx.n - now.worthUsd) + ' to go)' : 'Top value milestone reached.',
+        title: 'Collection worth ' + (m.label ? m.label.toLowerCase() : _usd0(m.n)),
+        what: 'Your figures are now worth ' + (m.label ? m.label.toLowerCase().replace(/\$[\d,]+/, '<b>$&</b>') : 'over <b>' + _usd0(m.n) + '</b>') + ' (power level ' + Math.round(now.worthUsd).toLocaleString('en-US') + ').',
+        next: nx ? 'Next: ' + (nx.label || _usd0(nx.n)) + ' (' + _usd0(nx.n - now.worthUsd) + ' to go)' : 'Top value milestone reached.',
         art: m.art,
         progress: nx ? now.worthUsd / nx.n : 1,
       });

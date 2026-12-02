@@ -1113,3 +1113,9 @@ once-only pop-up record no longer counts). Value milestones are now $500, $1,000
 $9,000 (Nappa, "What!? 9000!?"); $5,000 and $10,000 were dropped. The value row has three
 tiles, centred, the same size as the figure tiles. Nappa's tile uses pos '50% 6%' so his
 face shows.
+
+## Value milestones: $1,000 / $5,000 / Over $9,000 / $20,000 (2026-12-01)
+Cole's picks: $500 dropped; $5,000 = Vegeta scouter scan (scouter-bg-vegeta); Nappa moved
+to $9,001 with the label "Over $9,000" so it matches the Super Saiyan 3 rank ($9,001);
+$20,000 = Toriyama Frieza (not $15,000, which is the Super Saiyan God rank-up screen).
+A milestone can carry `label` (tile + pop-up wording) and `pos` (picture crop).
