@@ -5078,3 +5078,25 @@ tr.set-header .sh-meta,.card-set-header .csh-meta{opacity:1;text-shadow:0 1px 1p
 }
 /* the "prices checked" date never splits across two lines (2026-12-01) */
 #stat-checked{white-space:nowrap}
+
+/* "More filters" button on phones and tablets, 2026-12-02 (Cole): beside
+   Sort it was a small dark box that was easy to miss. It now has a heading
+   lined up with "Sort", an orange outline and gold lettering, and says
+   Show / Hide; the orange count shows how many filters are switched on. */
+@media(max-width:900px){
+  #controls #filter-collapse-toggle{
+    position:relative;justify-content:center;gap:8px;
+    border:2px solid var(--orange);border-radius:999px;
+    background:rgba(255,107,0,.14);color:#FFD700;
+    box-shadow:0 3px 0 rgba(0,0,0,.55),0 0 12px rgba(255,107,0,.25);
+    font-size:16px;letter-spacing:1px;
+  }
+  #controls #filter-collapse-toggle:hover{background:rgba(255,107,0,.24)}
+  #controls #filter-collapse-toggle::before{
+    content:"More filters";position:absolute;left:0;bottom:calc(100% + 6px);
+    font:700 12px/1.2 'Nunito',system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;
+    color:var(--grey);pointer-events:none;white-space:nowrap;
+  }
+  #controls #filter-collapse-toggle .fct-chevron{margin-left:0;color:#FFD700}
+  #controls #filter-collapse-toggle[aria-expanded="true"]{background:rgba(255,107,0,.28)}
+}

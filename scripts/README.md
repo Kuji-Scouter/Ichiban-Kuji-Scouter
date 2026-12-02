@@ -1134,3 +1134,6 @@ as img/scouter-recoome-shock.jpg plus img/opt/ms/scouter-recoome-shock.webp.
 - **Top 10 on phones:** the open list sits under its own heading; Next Kuji follows it.
 - **"Prices checked" date** no longer splits across two lines.
 - Not changed: the price table between 701 and ~940px is still wider than the screen and scrolls sideways (the phone cards looked unfinished at that width; a tablet card layout would need its own design).
+
+### "More filters" button on phones (2026-12-02, v 2026-12-02s)
+- Beside Sort the Filters button was a small dark box that was easy to miss (Cole thought the filters were gone). It now has a "More filters" heading lined up with "Sort", an orange outline with gold lettering, and reads "Show filters" / "Hide filters" (site.js, the mobile filter accordion). The orange count still shows how many filters are on. Applies up to 900px; desktop unchanged.

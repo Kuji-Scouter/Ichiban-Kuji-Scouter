@@ -3166,6 +3166,8 @@ document.getElementById('grail-toggle').addEventListener('click',function(){
   toggle.addEventListener('click', () => {
     const isOpen = body.classList.toggle('is-open');
     toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    const lbl = toggle.querySelector('.fct-label');
+    if(lbl) lbl.textContent = isOpen ? 'Hide filters' : 'Show filters';
   });
   // Recompute the active-filter badge whenever an input changes.
   function refreshBadge(){
