@@ -1048,7 +1048,7 @@ const WORTH_MILESTONES = [
   { n: 5000,  art: 'img/scouter-bg-vegeta.jpg' },   // Vegeta in the scouter's sights
   // Nappa: "What!? 9000!?" -- at $9,001 so it lines up with the "over 9000" rank.
   { n: 9001,  art: 'img/scouter-nappa-9000.jpg', label: 'Over $9,000', pos: '50% 6%' },
-  { n: 20000, art: 'img/art-tori-frieza.jpg', pos: '50% 22%' }, // Frieza: power level 530,000
+  { n: 20000, art: 'img/scouter-recoome-shock.jpg', pos: '50% 35%' }, // Recoome's scouter reading, shocked (Namek arc; Dragon Ball Wiki screenshot)
 ];
 
 // Profile milestones (redesigned 2026-12-01): two rows of picture tiles,

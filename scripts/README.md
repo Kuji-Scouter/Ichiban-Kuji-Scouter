@@ -1119,3 +1119,9 @@ Cole's picks: $500 dropped; $5,000 = Vegeta scouter scan (scouter-bg-vegeta); Na
 to $9,001 with the label "Over $9,000" so it matches the Super Saiyan 3 rank ($9,001);
 $20,000 = Toriyama Frieza (not $15,000, which is the Super Saiyan God rank-up screen).
 A milestone can carry `label` (tile + pop-up wording) and `pos` (picture crop).
+
+## $20,000 milestone: Recoome's scouter reading (2026-12-01)
+Cole wanted a Namek-arc "scouter reads how strong they are" scene instead of Toriyama's
+Frieza line art (didn't match the anime-frame row, cropped badly). Picked from the Dragon
+Ball Wiki Scouter page: Recoome_surprised.png (1280x719, downloaded with Cole's OK), saved
+as img/scouter-recoome-shock.jpg plus img/opt/ms/scouter-recoome-shock.webp.
