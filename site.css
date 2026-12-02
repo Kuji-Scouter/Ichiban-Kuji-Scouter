@@ -2147,7 +2147,7 @@ button.footer-link{font-size:12px;font-weight:600;line-height:inherit}
    action column is made sticky-to-the-right (rule lower in this file)
    so those buttons stay visible even when the table itself scrolls
    horizontally on intermediate widths. */
-@media(max-width:700px){
+@media(max-width:900px){   /* 2026-12-02: tablets get the cards too (was 700px) */
   #table-wrap{display:none}
   .card-list{display:flex}
 }
@@ -5122,4 +5122,52 @@ tr.set-header .sh-meta,.card-set-header .csh-meta{opacity:1;text-shadow:0 1px 1p
   #rank-up .ru-panel{height:48%;justify-content:center;padding:6vh 5vw 4vh}
   #rank-up.s3 .ru-por{inset:0 0 46% 0}
   #rank-up .ru-big{top:44%}
+}
+
+
+/* ── Tablet cards, 2026-12-02 (Cole) ──
+   701-900px (iPads held upright, phones turned sideways): the price table
+   was wider than the screen and cut off eBay and the Own buttons. These
+   screens now get the phone figure cards, two to a row, with each set's
+   banner across the full width. The rules below are the phone card rules
+   (max-width:700px blocks above) repeated for this range: change both. */
+@media(min-width:701px) and (max-width:900px){
+  .card-list{display:flex}
+  .card-set-header.strip-on{background-size:100% 100%,100% 100%,82% auto;min-height:105px}
+  .figure-card{grid-template-columns:64px minmax(0,1fr);gap:3px 10px;padding:10px 10px 8px;align-items:start}
+  .figure-card .fc-thumb{width:64px;height:64px;grid-column:1;grid-row:1 / span 3}
+  .figure-card .fc-body{display:contents}
+  .figure-card .fc-character,.figure-card .fc-prize,.figure-card .fc-grid{grid-column:2}
+  .figure-card .fc-set{display:none}
+  .figure-card .fc-character{font-size:15px}
+  .figure-card .fc-prize{font-size:12px}
+  .figure-card .line-tag{display:inline;margin:0 0 0 8px;font-size:9.5px}
+  .figure-card .fc-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:2px 10px;margin-top:2px}
+  .figure-card .fc-grid > div:nth-child(2){display:none}
+  .figure-card .fc-grid > div:nth-child(1){order:3;text-align:right}
+  .figure-card .fc-grid .v{font-size:19px;line-height:1.1}
+  .figure-card .fc-grid .v .sparkline{width:42px;height:14px;display:inline-block;vertical-align:middle;margin-left:5px}
+  .figure-card .fc-grid .v .fc-note{display:block;white-space:nowrap;font-size:10.5px}
+  .figure-card .fc-actions{grid-column:1 / -1;gap:6px;margin-top:6px;flex-wrap:wrap}
+  .figure-card .fc-actions > *{order:2}
+  .figure-card .fc-actions .own-btn{order:0}
+  .figure-card .fc-actions .own-extras{order:1}
+  .figure-card .fc-actions .fc-more{display:inline-flex;order:3;margin-left:auto}
+  .figure-card .fc-actions button,.figure-card .fc-actions a{min-height:36px;padding:0 10px;font-size:11px}
+  .figure-card .fc-links{display:none}
+  .figure-card.links-open .fc-links{display:flex;flex-wrap:wrap;gap:6px;order:9;flex-basis:100%}
+  .card-set-header .sh-card{position:absolute;right:10px;bottom:10px;height:42px;border-width:1.5px;border-radius:5px}
+  .card-set-header{min-height:105px}
+  .figure-card .fc-actions{gap:5px}
+  .figure-card .fc-actions button,.figure-card .fc-actions a,.figure-card .fc-actions .compare-btn{padding:0 7px}
+  .card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
+  .card-list > .card-set-header{grid-column:1/-1;margin-top:6px}
+  .card-list > .figure-card{margin:0}
+}
+/* narrow tablets: each card column is small-phone width, so use the
+   small-phone button sizes (see max-width:389px above) */
+@media(min-width:701px) and (max-width:780px){
+  .figure-card .fc-actions{gap:4px}
+  .figure-card .fc-actions button,.figure-card .fc-actions a,.figure-card .fc-actions .compare-btn{padding:0 5px}
+  .figure-card .fc-actions .own-minus,.figure-card .fc-actions .own-plus{min-width:28px;width:28px;padding:0}
 }

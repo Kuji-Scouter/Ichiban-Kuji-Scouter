@@ -2183,7 +2183,7 @@ function sortLabel(){
   if(sortCol === 'price') return sortDir === 'desc' ? 'highest price first' : 'lowest price first';
   return 'sorted by ' + sortCol + ' (' + sortDir + ')';
 }
-const PHONE_VIEW = window.matchMedia('(max-width:700px)');
+const PHONE_VIEW = window.matchMedia('(max-width:900px)');
 if(PHONE_VIEW.addEventListener) PHONE_VIEW.addEventListener('change', () => renderTable());
 function renderTable(){
   // Grouped under set headings, rows don't repeat the set: the column shows saga and series.
@@ -2471,9 +2471,9 @@ function renderTable(){
     });
   }
 
-  // Speed (2026-12-01): only the view on screen is built. Phones (700px and
+  // Speed (2026-12-01): only the view on screen is built. Phones and tablets (900px and
   // below) show the card list, computers the table; building both meant
-  // ~3,000 picture slots on every filter change. Crossing 700px re-renders.
+  // ~3,000 picture slots on every filter change. Crossing 900px re-renders (2026-12-02: was 700px).
   const onPhone = PHONE_VIEW.matches;
   tbody.innerHTML = onPhone ? '' : rows.join('');
   if(!onPhone) loadSetStrips(tbody);

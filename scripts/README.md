@@ -1144,3 +1144,6 @@ as img/scouter-recoome-shock.jpg plus img/opt/ms/scouter-recoome-shock.webp.
 - Drop-down words (and "$ USD") centred in Safari (`text-align-last:center`).
 - Phone footer has room under the last line so the flying-Goku back-to-top button no longer covers the disclaimer/privacy links.
 - Rank-up pop-up on phones: bigger picture, stats centred in a shorter panel (no empty band).
+
+### Tablet cards (2026-12-02, v 2026-12-02u)
+- 701–900px (iPads upright, phones sideways) now show the phone figure cards, two to a row, instead of the price table (which was wider than the screen). site.js `PHONE_VIEW` is `(max-width:900px)`; site.css: the table/card switch is at 900px, and a "Tablet cards" block at the end repeats the phone card rules for 701–900px — **if you change a phone card rule, change it there too**. 701–780px uses the small-phone button sizes. Checked in WebKit at 700/701/768/820/900/901 with owned figures.
