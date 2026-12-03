@@ -6435,3 +6435,41 @@ function renderReleaseCalendar(){
       + '<small>' + r.prizes + ' prize' + (r.prizes === 1 ? '' : 's') + (cd ? ' · ' + esc(cd) : '') + '</small></span></a>'; }).join('');
 }
 renderReleaseCalendar();
+
+// ── Phone order, 2026-12-02 (Cole) ──────────────────────────────────
+// On phones the Top 10 bar sits right under the Top 3 (it is the rest of
+// that list), then the totals line, Collection | Profile, Next Kuji, then
+// Search. Computers and tablets keep the original order. The pieces are
+// moved (not copied), so their buttons keep working; crossing 700px puts
+// them back.
+(function(){
+  const tiles = document.getElementById('top3-tiles');
+  const line = document.querySelector('#stats-bar .top3-line');
+  const t10 = document.getElementById('top10-section');
+  const toggle = document.getElementById('top10-toggle');
+  const panels = document.getElementById('collector-panels');
+  const chip = document.getElementById('cal-chip');
+  const pop = document.getElementById('cal-pop');
+  if(!tiles || !line || !t10 || !toggle || !panels || !chip || !window.matchMedia) return;
+  const home = document.createComment('top10 home');
+  t10.before(home);
+  const nk = document.createElement('div');
+  nk.id = 'next-kuji-phone';
+  const phone = window.matchMedia('(max-width:700px)');
+  function place(){
+    if(phone.matches){
+      line.before(t10);
+      panels.after(nk);
+      nk.append(chip);
+      if(pop) nk.append(pop);
+    } else {
+      home.after(t10);
+      toggle.after(chip);
+      if(pop) chip.after(pop);
+      nk.remove();
+    }
+    document.body.classList.toggle('phone-order', phone.matches);
+  }
+  place();
+  if(phone.addEventListener) phone.addEventListener('change', place);
+})();

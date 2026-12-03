@@ -1147,3 +1147,8 @@ as img/scouter-recoome-shock.jpg plus img/opt/ms/scouter-recoome-shock.webp.
 
 ### Tablet cards (2026-12-02, v 2026-12-02u)
 - 701–900px (iPads upright, phones sideways) now show the phone figure cards, two to a row, instead of the price table (which was wider than the screen). site.js `PHONE_VIEW` is `(max-width:900px)`; site.css: the table/card switch is at 900px, and a "Tablet cards" block at the end repeats the phone card rules for 701–900px — **if you change a phone card rule, change it there too**. 701–780px uses the small-phone button sizes. Checked in WebKit at 700/701/768/820/900/901 with owned figures.
+
+### Phone order (2026-12-02, v 2026-12-02v)
+- Phones (≤700px) now scroll: Top 3 → Top 10 bar → stats line → Collection | Profile → Next Kuji → Search. Tablets and desktop are unchanged.
+- Done in site.js (the last block, "phone order"): it moves `#top10-section` into `#stats-bar` above the stats line, and moves `#cal-chip`/`#cal-pop` into a new `#next-kuji-phone` box after `#collector-panels`. Crossing 700px (rotating, resizing) puts them back where index.html has them. Styling in site.css under `#next-kuji-phone`.
+- Checked in WebKit at 390 (closed, Top 10 open, Next Kuji open) and 768, plus resize 390→1024→390.

@@ -5076,6 +5076,14 @@ tr.set-header .sh-meta,.card-set-header .csh-meta{opacity:1;text-shadow:0 1px 1p
   #top10-section{display:flex;flex-direction:column}
   #top10-toggle{order:0} #top10-body{order:1} #cal-chip{order:2} #cal-pop{order:3}
 }
+/* Phone order, 2026-12-02 (Cole): site.js moves the Top 10 bar into the
+   Top 3 block (under #3, above the totals line) and Next Kuji below
+   Collection | Profile. */
+@media(max-width:700px){
+  #stats-bar #top10-section{max-width:none;padding:0;margin:12px 0 0}
+  #next-kuji-phone{max-width:var(--container-max);margin:0 auto 16px;padding:0 clamp(12px,1.2vw,28px);display:flex;flex-direction:column}
+  #next-kuji-phone #cal-chip{margin-top:0}
+}
 /* the "prices checked" date never splits across two lines (2026-12-01) */
 #stat-checked{white-space:nowrap}
 
